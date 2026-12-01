@@ -101,7 +101,7 @@ the player's own choice  →  the server's language  →  English  →  (the key
 ```
 
 - Each player can choose their own language with `/Language <code>`. It's remembered the next time
-  they join.
+  they join; `/Language reset` goes back to the server language.
 - Players who never chose one see the **server language**.
 - Messages sent to everyone at once (join messages, game announcements…) use the server language.
 - The server console and log files always stay in English, so admins can search logs and share
@@ -109,19 +109,26 @@ the player's own choice  →  the server's language  →  English  →  (the key
 - On the very first start, the server asks which language to use (a drop-down in the desktop app,
   a numbered menu in the console).
 
+## Where the language files go
+
+Keep the `locale` folder **next to the server program** (MCGalaxy.exe / MCGalaxyCLI). English is
+built into the server, so if the folder goes missing, players still see English, never broken text,
+and the console shows a warning saying where it looked.
+
 ## In-game commands
 
 | Command | What it does |
 |---------|-------------|
 | `/Language` | Show your language and the server's |
 | `/Language list` | List the languages available on this server |
-| `/Language <code>` | Choose your own language |
+| `/Language <code>` | Choose your own language (remembered next time you join) |
+| `/Language reset` | Go back to the server's language |
 | `/Language server <code>` | Set the server's default language (Operator+) |
 | `/Language reload` | Reload all language files from disk (Operator+) |
 
 ## What's in a language file
 
-About 2,000 lines, grouped by the first part of the key:
+About 3,300 lines, grouped by the first part of the key:
 
 | Keys starting with | Text for |
 |--------------------|----------|

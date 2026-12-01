@@ -23,10 +23,12 @@ Adding a language means adding a file — no code changes, no recompiling.
 | Piece | File | What it does |
 |-------|------|--------------|
 | Lookup engine | `MCGalaxy/Locale/Locale.cs` | Loads every `locale/*.lang`, answers `Locale.Get` |
+| Built-in English | `EmbeddedResource` in `MCGalaxy/MCGalaxy_*.csproj` | Compiles `locale/en.lang` into the DLL as a safety net |
 | Server language | `MCGalaxy/Server/ServerConfig.cs` | `language` setting in `properties/server.properties` (default `en`) |
 | Player language | `MCGalaxy/Player/Player.Fields.cs` | `p.Language`; empty means "use the server language" |
 | Saved player choices | `extra/languages.txt` | Remembers each player's `/Language` choice between visits |
-| `/Language` command | `MCGalaxy/Commands/other/CmdLanguage.cs` | Show, list, set personal/server language, reload files |
+| `/Language` command | `MCGalaxy/Commands/other/CmdLanguage.cs` | Show, list, set or reset personal language, set server language, reload files |
+| Applying saved choice | `MCGalaxy/CorePlugin/ConnectHandler.cs` (`LoadLanguage`) | Restores a player's saved language when they join |
 | First-run prompt | `MCGalaxy/Server/Server.cs` (`SelectStartupLanguage`) | Asks for a language the first time the server starts |
 | GUI first-run dialog | `GUI/Popups/LanguagePrompt.cs` | Drop-down dialog used by the prompt in the desktop app |
 | Console first-run menu | `CLI/Program.cs` (`SelectLanguage`) | Numbered menu used by the prompt in the console build |
@@ -46,6 +48,19 @@ Adding a language means adding a file — no code changes, no recompiling.
 
 `Locale.Get(key)` with no player starts at step 2. Because of steps 3–4, a language file can be
 partial: anything it doesn't have shows in English.
+
+### Where the files are loaded from
+
+`Locale.Load()` (called during startup, and by `/Language reload`) looks for a `locale` folder containing
+`.lang` files, first relative to the working directory and then next to the server executable
+(`AppDomain.CurrentDomain.BaseDirectory`). The second location matters for the single-file standalone
+builds, which can't switch the working directory to their own folder, and for shortcuts that start
+the server from elsewhere. `Locale.Folder` holds the folder that was used.
+
+English is also **compiled into the server**: `locale/en.lang` is an embedded resource, loaded before
+any files. So even with no `locale` folder at all, players see English instead of key names, and the
+console logs a warning saying where it looked. An `en.lang` on disk overrides the built-in English
+key by key, so edits to it still take effect without recompiling.
 
 Keys are case-insensitive. The files are parsed by `Locale.ParseFile`: blank lines and lines starting
 with `#` are skipped, the line is split on the **first** `=`, the key is trimmed, and exactly one space
@@ -119,7 +134,13 @@ Don't rename these families without updating the code that builds them.
 Some text files in `text/` are created with default content the first time the server runs (for
 example the welcome message and the `/eat` messages). `TextFile.DefaultTextProvider` lets that
 default content come from `Locale.Get`, so a server set up in Spanish starts with Spanish files.
-Once a file exists it belongs to the server owner and is never rewritten.
+Once a file exists it belongs to the server owner and is never rewritten, with one exception: if a
+file contains nothing but translation key names (which an older build could write when it couldn't
+find the locale folder), it is regenerated. Any line a person wrote prevents that.
+
+The same "translate only the stock default" idea applies to the `default-login-message` /
+`default-logout-message` settings: while they're still `connected` / `disconnected`, the translated
+text is used; once an owner changes them, their text is shown as written.
 
 ## The GUI and first start
 

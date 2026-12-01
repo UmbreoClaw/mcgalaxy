@@ -10,7 +10,8 @@ tracks the official [ClassiCube/MCGalaxy](https://github.com/ClassiCube/MCGalaxy
 ### What it adds
 
 * **Per-player languages.** Each player picks their own language with `/Language <code>`, and it's
-  remembered between visits. Players who don't choose one see the server's language.
+  remembered between visits (`/Language reset` goes back to the default). Players who don't choose
+  one see the server's language.
 * **Server language.** Chosen on the first start (a drop-down in the desktop app, a numbered menu in
   the console), and changeable later in **Settings → Server → General**, with
   `/Language server <code>`, or with `language = <code>` in `properties/server.properties`.
@@ -20,6 +21,8 @@ tracks the official [ClassiCube/MCGalaxy](https://github.com/ClassiCube/MCGalaxy
 * **Translated desktop app.** Main window, Settings tabs and buttons follow the server language.
 * **Language-aware first-run files.** Default files such as the welcome message and `/eat`
   messages are created in the server's language.
+* **Never shows broken text.** English is built into the server itself, so a missing or misplaced
+  `locale` folder falls back to English instead of showing raw key names.
 * **Logs stay in English.** The console and log files are always English, so admins can search
   them and share them in bug reports, whatever language players use.
 * **Add a language without restarting.** Put `locale/<code>.lang` in place and run
@@ -58,6 +61,7 @@ below.
 | `docs/LOCALIZATION.md` | How the translation system works, for developers |
 | `tools/check_locale.py` | Translation checker and new-language generator |
 | `MCGalaxy/Locale/Locale.cs` | The lookup engine |
+| `Makefile` | Shortcut for building from source: `make build`, `make run`, `make publish` (copies `locale/` next to the result) |
 
 ---
 
