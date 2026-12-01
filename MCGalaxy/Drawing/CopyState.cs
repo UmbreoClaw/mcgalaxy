@@ -49,7 +49,7 @@ namespace MCGalaxy.Drawing
         public int ExtChunks { get { return (Volume + (chunkSize - 1)) / chunkSize; } }
         
         public string Summary {
-            get { return Volume + " blocks from " + CopySource + ", " + (DateTime.UtcNow - CopyTime).Shorten(true) + " ago"; }
+            get { return string.Format(Locale.Get("drawop.copy.summary"), Volume, CopySource, (DateTime.UtcNow - CopyTime).Shorten(true)); }
         }
         
         public CopyState(int x, int y, int z, int width, int height, int length) {

@@ -60,7 +60,7 @@ namespace MCGalaxy.Modules.Games.Countdown
         
         void HandlePlayerSpawning(Player p, ref Position pos, ref byte yaw, ref byte pitch, bool respawning) {
             if (!respawning || !Remaining.Contains(p)) return;
-            Map.Message(p.ColoredName + " &Sis out of countdown!");
+            Map.Message(string.Format(Locale.Get("countdown.player_out"), p.ColoredName));
             OnPlayerDied(p);
         }
         

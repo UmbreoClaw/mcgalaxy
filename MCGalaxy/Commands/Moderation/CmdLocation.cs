@@ -42,7 +42,7 @@ namespace MCGalaxy.Commands.Moderation {
             if (ip == null) return;
             
             if (IPUtil.IsPrivate(IPAddress.Parse(ip))) {
-                p.Message("&WPlayer has an internal IP, cannot trace"); return;
+                p.Message(Locale.Get("cmd.location.msg1", p)); return;
             }
 
             string json;
@@ -57,7 +57,7 @@ namespace MCGalaxy.Commands.Moderation {
             
             JsonReader reader = new JsonReader(json);
             JsonObject obj    = (JsonObject)reader.Parse();
-            if (obj == null) { p.Message("&WError parsing GeoIP info"); return; }
+            if (obj == null) { p.Message(Locale.Get("cmd.location.msg2", p)); return; }
             
             object region = null, country = null;
             obj.TryGetValue("region",   out region);
@@ -65,14 +65,14 @@ namespace MCGalaxy.Commands.Moderation {
             string fullName = CountryUtils.GetName(country.ToString());
             if (fullName != null) country = fullName;
             
-            string suffix = HasExtraPerm(p, data.Rank, 1) ? "&b{1}&S/&b{2}" : "&b{2}";
-            string nick   = name == null ? ip : "of " + p.FormatNick(name);
-            p.Message("The IP {0} &Straces to: " + suffix, nick, region, country);
+            string format = HasExtraPerm(p, data.Rank, 1) ? "cmd.location.traces_full" : "cmd.location.traces";
+            string nick   = name == null ? ip : string.Format(Locale.Get("cmd.location.ip_of", p), p.FormatNick(name));
+            p.Message(Locale.Get(format, p), nick, region, country);
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Location [name/IP]");
-            p.Message("&HTracks down location of the given IP, or IP player is on.");
+            p.Message(Locale.Get("cmd.location.help1", p));
+            p.Message(Locale.Get("cmd.location.help2", p));
         }
     }
 }

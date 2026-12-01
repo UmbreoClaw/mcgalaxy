@@ -29,7 +29,7 @@ namespace MCGalaxy.Modules.Warps
         
         static void PrintWarp(Player p, Warp warp) {
             Vec3S32 pos = warp.Pos.BlockCoords;
-            p.Message("{0} - ({1}, {2}, {3}) on {4}",
+            p.Message(Locale.Get("warps.entry", p),
                       warp.Name, pos.X, pos.Y, pos.Z, warp.Level);
         }
         
@@ -54,24 +54,24 @@ namespace MCGalaxy.Modules.Warps
             string name = args[1];
             if (IsCreateAction(cmd)) {
                 if (checkExtraPerms && !CheckExtraPerm(p, data, 1)) return;
-                if (warps.Exists(name)) { p.Message("{0} already exists", group); return; }
+                if (warps.Exists(name)) { p.Message(Locale.Get("warps.already_exists", p), group); return; }
 
                 warps.Create(name, p);
-                p.Message("{0} {1} created.", group, name);
+                p.Message(Locale.Get("warps.created", p), group, name);
             } else if (IsDeleteAction(cmd)) {
                 if (checkExtraPerms && !CheckExtraPerm(p, data, 1)) return;
                 Warp warp = warps.FindMatch(p, name);
                 if (warp == null) return;
                 
                 warps.Remove(warp, p);
-                p.Message("{0} {1} deleted.", group, warp.Name);
+                p.Message(Locale.Get("warps.deleted", p), group, warp.Name);
             } else if (IsEditAction(cmd)) {
                 if (checkExtraPerms && !CheckExtraPerm(p, data, 1)) return;
                 Warp warp = warps.FindMatch(p, name);
                 if (warp == null) return;
 
                 warps.Update(warp, p);
-                p.Message("{0} {1} moved.", group, warp.Name);
+                p.Message(Locale.Get("warps.moved", p), group, warp.Name);
             } else if (cmd.CaselessEq("goto")) {
                 Warp warp = warps.FindMatch(p, name);
                 if (warp != null) warps.Goto(warp, p);

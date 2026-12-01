@@ -76,27 +76,27 @@ namespace MCGalaxy.Blocks {
         }
         
         
-        static void SetPortal(Player p, BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "a portal",        ref s[b].IsPortal); }
-        static void SetMB(Player p,     BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "a message block", ref s[b].IsMessageBlock); }
-        static void SetRails(Player p,  BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "train rails",     ref s[b].IsRails); }
-        static void SetWater(Player p,  BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "killed by water", ref s[b].WaterKills); }
-        static void SetLava(Player p,   BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "killed by lava",  ref s[b].LavaKills); }
-        static void SetDoor(Player p,   BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "a door", ref s[b].IsDoor); }
-        static void SetTDoor(Player p,  BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "a tDoor",ref s[b].IsTDoor); }
-        static void SetKiller(Player p, BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "a killer block",  ref s[b].KillerBlock); }
-        static void SetOPBlock(Player p,BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "an OP block",     ref s[b].OPBlock); }
-        static void SetDrown(Player p,  BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "drowns players",  ref s[b].Drownable); }
-        static void SetGrass(Player p,  BlockProps[] s, BlockID b, string v) { SetBlock(p,s,b,v, "Grass form",  ref s[b].GrassBlock); }
-        static void SetDirt(Player p,   BlockProps[] s, BlockID b, string v) { SetBlock(p,s,b,v, "Dirt form",   ref s[b].DirtBlock); }
-        static void SetODoor(Player p,  BlockProps[] s, BlockID b, string v) { SetBlock(p,s,b,v, "oDoor form",  ref s[b].oDoorBlock); }
+        static void SetPortal(Player p, BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "blockopts.type.portal",        ref s[b].IsPortal); }
+        static void SetMB(Player p,     BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "blockopts.type.message_block", ref s[b].IsMessageBlock); }
+        static void SetRails(Player p,  BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "blockopts.type.rails",     ref s[b].IsRails); }
+        static void SetWater(Player p,  BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "blockopts.type.water_kills", ref s[b].WaterKills); }
+        static void SetLava(Player p,   BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "blockopts.type.lava_kills",  ref s[b].LavaKills); }
+        static void SetDoor(Player p,   BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "blockopts.type.door", ref s[b].IsDoor); }
+        static void SetTDoor(Player p,  BlockProps[] s, BlockID b, string v) { ToggleBehaviour(p,s,b, "blockopts.type.tdoor",ref s[b].IsTDoor); }
+        static void SetKiller(Player p, BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "blockopts.type.killer",  ref s[b].KillerBlock); }
+        static void SetOPBlock(Player p,BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "blockopts.type.opblock",     ref s[b].OPBlock); }
+        static void SetDrown(Player p,  BlockProps[] s, BlockID b, string v) { Toggle(p,s,b, "blockopts.type.drownable",  ref s[b].Drownable); }
+        static void SetGrass(Player p,  BlockProps[] s, BlockID b, string v) { SetBlock(p,s,b,v, "blockopts.type.grass",  ref s[b].GrassBlock); }
+        static void SetDirt(Player p,   BlockProps[] s, BlockID b, string v) { SetBlock(p,s,b,v, "blockopts.type.dirt",   ref s[b].DirtBlock); }
+        static void SetODoor(Player p,  BlockProps[] s, BlockID b, string v) { SetBlock(p,s,b,v, "blockopts.type.odoor",  ref s[b].oDoorBlock); }
         
         // NOTE: Make sure to keep this in sync with BlockBehaviour.GetDeleteHandler
         static string CheckBehaviour(BlockProps[] props, BlockID block) {
-            if (props[block].IsMessageBlock)              return "message block";
-            if (props[block].IsPortal)                    return "portal";      
-            if (props[block].IsTDoor)                     return "tDoor";
-            if (props[block].oDoorBlock != Block.Invalid) return "oDoor";
-            if (props[block].IsDoor)                      return "door";
+            if (props[block].IsMessageBlock)              return "blockopts.behaviour.message_block";
+            if (props[block].IsPortal)                    return "blockopts.behaviour.portal";      
+            if (props[block].IsTDoor)                     return "blockopts.behaviour.tdoor";
+            if (props[block].oDoorBlock != Block.Invalid) return "blockopts.behaviour.odoor";
+            if (props[block].IsDoor)                      return "blockopts.behaviour.door";
             return null;
         }
         
@@ -106,7 +106,7 @@ namespace MCGalaxy.Blocks {
             // If blocks have multiple behaviour, this would confuse users because only 1 behaviour works
             if (!on && (behaviour = CheckBehaviour(scope, block)) != null) {
                 string name = BlockProps.ScopedName(scope, p, block);
-                p.Message("&WBlock {0} cannot be made {1}, it is already a {2}", name, type, behaviour);
+                p.Message(Locale.Get("blockopts.already_behaviour", p), name, Locale.Get(type, p), Locale.Get(behaviour, p));
                 return;
             }         
             Toggle(p, scope, block, type, ref on);
@@ -115,7 +115,7 @@ namespace MCGalaxy.Blocks {
         static void Toggle(Player p, BlockProps[] scope, BlockID block, string type, ref bool on) {
             on = !on;
             string name = BlockProps.ScopedName(scope, p, block);
-            p.Message("Block {0} is {1}: {2}", name, type, on ? "&aYes" : "&cNo");
+            p.Message(Locale.Get("blockopts.toggle", p), name, Locale.Get(type, p), Locale.Get(on ? "blockopts.yes" : "blockopts.no", p));
         }
         
         static void SetAI(Player p, BlockProps[] scope, BlockID block, string msg) {
@@ -124,17 +124,17 @@ namespace MCGalaxy.Blocks {
             scope[block].AnimalAI = ai;
             
             string name = BlockProps.ScopedName(scope, p, block);
-            p.Message("Animal AI for {0} set to: {1}", name, ai);
+            p.Message(Locale.Get("blockopts.ai_set", p), name, ai);
         }
         
         static void SetDeathMsg(Player p, BlockProps[] scope, BlockID block, string msg) {
             string name = BlockProps.ScopedName(scope, p, block);
             if (msg.Length == 0) {
                 scope[block].DeathMessage = null;
-                p.Message("Death message for {0} removed.", name);
+                p.Message(Locale.Get("blockopts.deathmsg_removed", p), name);
             } else {
                 scope[block].DeathMessage = msg;
-                p.Message("Death message for {0} set to: {1}", name, msg);
+                p.Message(Locale.Get("blockopts.deathmsg_set", p), name, msg);
             }
         }
         
@@ -149,9 +149,9 @@ namespace MCGalaxy.Blocks {
             
             string name = BlockProps.ScopedName(scope, p, block);
             if (stackBlock == Block.Air) {
-                p.Message("Removed stack block for {0}", name);
+                p.Message(Locale.Get("blockopts.stack_removed", p), name);
             } else {
-                p.Message("Stack block for {0} set to: {1}",
+                p.Message(Locale.Get("blockopts.stack_set", p),
                           name, BlockProps.ScopedName(scope, p, stackBlock));
             }
         }
@@ -161,15 +161,15 @@ namespace MCGalaxy.Blocks {
             string name = BlockProps.ScopedName(scope, p, block);
             if (msg.Length == 0) {
                 target = Block.Invalid;
-                p.Message("{1} for {0} removed.", name, type);
+                p.Message(Locale.Get("blockopts.block_removed", p), name, Locale.Get(type, p));
             } else {
                 BlockID other;
                 if (!CommandParser.GetBlockIfAllowed(p, msg, "use", out other)) return;
-                if (other == block) { p.Message("ID of {0} must be different.", type); return; }
+                if (other == block) { p.Message(Locale.Get("blockopts.must_differ", p), Locale.Get(type, p)); return; }
                 
                 target = other;
-                p.Message("{2} for {0} set to: {1}",
-                          name, BlockProps.ScopedName(scope, p, other), type);
+                p.Message(Locale.Get("blockopts.block_set", p),
+                          name, BlockProps.ScopedName(scope, p, other), Locale.Get(type, p));
             }
         }
     }

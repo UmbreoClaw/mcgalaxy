@@ -58,7 +58,7 @@ namespace MCGalaxy.Network
                 case Opcode.CpeCustomBlockSupportLevel:
                     return left < 2 ? 0 : 2; // only ever one level anyways
                 default:
-                    player.Leave("Unhandled opcode \"" + buffer[offset] + "\"!", true);
+                    player.Leave(string.Format(Locale.Get("net.unhandled_opcode", player), buffer[offset]), true);
                     return left;
             }
         }
@@ -124,7 +124,7 @@ namespace MCGalaxy.Network
 
             byte action = buffer[offset + 7];
             if (action > 1) {
-                player.Leave("Unknown block action!", true); return left;
+                player.Leave(Locale.Get("net.unknown_block_action", player), true); return left;
             }
 
             BlockID held = ReadBlock(buffer, offset + 8);
@@ -229,7 +229,7 @@ namespace MCGalaxy.Network
 
             // TODO: Classic+ client seems to use a custom protocol
             if (extVersion == 0x03110003) {
-                player.Leave("Classic+ Client is unsupported");
+                player.Leave(Locale.Get("net.classicplus_unsupported", player));
                 return size;
             }
 
@@ -260,27 +260,53 @@ namespace MCGalaxy.Network
 
         int HandleNotifyAction(byte[] buffer, int offset, int left)
         {
-            const int size = 1 + 2 + 2;
+            const int size = 1 + 2 + 2; //opcode, action enum, value
             if (left < size) return 0;
 
-            NotifyActionType action = (NotifyActionType)buffer[offset + 2];
-            short value = MemUtils.ReadI16_BE(buffer, offset + 3);
+            CpeExt ext = FindExtension(CpeExt.NotifyAction);
+            if (ext == null || ext.ClientVersion < 2) {
+                //Version 1 is broken and processed only to be ignored
+                return size;
+            }
 
-            OnNotifyActionEvent.Call(player, action, value);
+            NotifyActionType type = (NotifyActionType)buffer[offset + 2];
+            ushort value = MemUtils.ReadU16_BE(buffer, offset + 3);
+
+
+            OnNotifyActionEvent.Call(player, NotifyAction.Create(type, value));
             return size;
         }
 
         int HandleNotifyPositionAction(byte[] buffer, int offset, int left)
         {
-            const int size = 1 + 2 + 2 + 2 + 2;
+            CpeExt ext = FindExtension(CpeExt.NotifyAction);
+            if (ext == null || ext.ClientVersion < 2) {
+                //Version 1 is broken and processed only to be ignored
+                const int v1size = 1 + 2 + 2 + 2 + 2; //Opcode, action enum, blockX, blockY, blockZ
+                if (left < v1size) return 0;
+                return v1size;
+            }
+
+            int size = 1 + 2 + 2 + 2 + 2; //Opcode, action enum, fShortX, fShortY, fShortZ
+            if (player.hasExtPositions) size += 6; //2-byte fShort -> 4-byte fInt
+
             if (left < size) return 0;
 
-            NotifyActionType action = (NotifyActionType)buffer[offset + 2];
-            ushort x = MemUtils.ReadU16_BE(buffer, offset + 3);
-            ushort y = MemUtils.ReadU16_BE(buffer, offset + 5);
-            ushort z = MemUtils.ReadU16_BE(buffer, offset + 7);
+            offset++; //skip over opcode
+            NotifyActionType type = (NotifyActionType)MemUtils.ReadU16_BE(buffer, offset); offset += 2;
 
-            OnNotifyPositionActionEvent.Call(player, action, x, y, z);
+            int x, y, z;
+            if (player.hasExtPositions) {
+                x = MemUtils.ReadI32_BE(buffer, offset); offset += 4;
+                y = MemUtils.ReadI32_BE(buffer, offset); offset += 4;
+                z = MemUtils.ReadI32_BE(buffer, offset); offset += 4;
+            } else {
+                x = MemUtils.ReadI16_BE(buffer, offset); offset += 2;
+                y = MemUtils.ReadI16_BE(buffer, offset); offset += 2;
+                z = MemUtils.ReadI16_BE(buffer, offset); offset += 2;
+            }
+
+            OnNotifyActionEvent.Call(player, NotifyAction.Create(type, new Position(x, y, z)));
             return size;
         }
 
@@ -515,8 +541,10 @@ namespace MCGalaxy.Network
             return true;
         }
 
-        public override void SendChangeModel(byte id, string model) {
+        public override bool SendChangeModel(byte id, string model) {
+            if (!player.hasChangeModel) return false;
             BlockID raw;
+            
             if (BlockID.TryParse(model, out raw) && raw > MaxRawBlock) {
                 BlockID block = Block.FromRaw(raw);
                 if (block >= Block.SUPPORTED_COUNT) {
@@ -525,11 +553,16 @@ namespace MCGalaxy.Network
                     model = ConvertBlock(block).ToString();
                 }                
             }
+            
             Send(Packet.ChangeModel(id, model, player.hasCP437));
+            return true;
         }
-        public override void SendEntityProperty(byte id, EntityProp prop, int value) {
+        
+        public override bool SendEntityProperty(byte id, EntityProp prop, int value) {
+            if (!Supports(CpeExt.EntityProperty)) return false;
 
             Send(Packet.EntityProperty(id, prop, value));
+            return true;
         }
 
         public override bool SendSetWeather(byte weather) {
@@ -595,11 +628,11 @@ namespace MCGalaxy.Network
             return true;
         }
 
-        public override bool SendToggleBlockList(bool toggle)
+        public override bool SendToggleBlockList(bool open)
         {
             if (!Supports(CpeExt.ToggleBlockList)) return false;
 
-            Send(Packet.ToggleBlockList(toggle));
+            Send(Packet.ToggleBlockList(open));
             return true;
         }
         #endregion
@@ -749,7 +782,7 @@ namespace MCGalaxy.Network
             return "Classic 0.28-0.30";
         }
 
-        public override unsafe void GetPositionPacket(ref byte* ptr, byte id, bool srcExtPos, bool extPos,
+        public override unsafe byte* GetPositionPacket(byte* ptr, byte id, bool srcExtPos, bool extPos,
                                                     Position pos, Position oldPos, Orientation rot, Orientation oldRot) {
             Position delta = GetDelta(pos, oldPos, srcExtPos);
             bool posChanged = delta.X != 0 || delta.Y != 0 || delta.Z != 0;
@@ -761,9 +794,13 @@ namespace MCGalaxy.Network
                 *ptr = id; ptr++;
 
                 if (extPos) {
-                    WriteI32(ref ptr, pos.X); WriteI32(ref ptr, pos.Y); WriteI32(ref ptr, pos.Z);
+                    ptr = WriteI32(ptr, pos.X);
+                    ptr = WriteI32(ptr, pos.Y);
+                    ptr = WriteI32(ptr, pos.Z);
                 } else {
-                    WriteI16(ref ptr, (short)pos.X); WriteI16(ref ptr, (short)pos.Y); WriteI16(ref ptr, (short)pos.Z);
+                    ptr = WriteI16(ptr, (short)pos.X);
+                    ptr = WriteI16(ptr, (short)pos.Y);
+                    ptr = WriteI16(ptr, (short)pos.Z);
                 }
             } else if (posChanged) {
                 byte opcode = oriChanged ? Opcode.RelPosAndOrientationUpdate : Opcode.RelPosUpdate;
@@ -782,15 +819,18 @@ namespace MCGalaxy.Network
                 *ptr = rot.RotY; ptr++;
                 *ptr = rot.HeadX; ptr++;
             }
+            return ptr;
         }
 
-        unsafe static void WriteI32(ref byte* ptr, int value) {
+        unsafe static byte* WriteI32(byte* ptr, int value) {
             *ptr = (byte)(value >> 24); ptr++; *ptr = (byte)(value >> 16); ptr++;
-            *ptr = (byte)(value >> 8); ptr++; *ptr = (byte)value; ptr++;
+            *ptr = (byte)(value >>  8); ptr++; *ptr = (byte)value;         ptr++;
+            return ptr;
         }
 
-        unsafe static void WriteI16(ref byte* ptr, short value) {
+        unsafe static byte* WriteI16(byte* ptr, short value) {
             *ptr = (byte)(value >> 8); ptr++; *ptr = (byte)value; ptr++;
+            return ptr;
         }
 
         static Position GetDelta(Position pos, Position old, bool extPositions) {

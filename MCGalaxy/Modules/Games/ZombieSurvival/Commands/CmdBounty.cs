@@ -36,20 +36,20 @@ namespace MCGalaxy.Modules.Games.ZS
             if (!CommandParser.GetInt(p, args[1], "Bounty amount", ref amount, 1, 256)) return;
             
             if (p.money < amount) {
-                p.Message("You do not have enough " + Server.Config.Currency + " to place such a large bountry."); return;
+                p.Message(Locale.Get("zs.bounty.not_enough", p), Server.Config.Currency); return;
             }
             
             BountyData old = BountyData.Find(target.name);
             if (old != null && old.Amount >= amount) {
-                p.Message("There is already a larger active bounty for " + p.FormatNick(target)); return;
+                p.Message(Locale.Get("zs.bounty.larger_exists", p), p.FormatNick(target)); return;
             }
             
             string msg;
             if (old == null) {
-                msg = string.Format("Looks like someone really wants the brains of {0}&S! A bounty of &a{1} &S{2} was placed on them.", 
+                msg = string.Format(Locale.Get("zs.bounty.placed"), 
                                     target.ColoredName, amount, Server.Config.Currency);
             } else {
-                msg = string.Format("{0} &Sis popular! The bounty on them was increased from &a{3} &Sto &a{1} &S{2}.", 
+                msg = string.Format(Locale.Get("zs.bounty.increased"), 
                                     target.ColoredName, amount, Server.Config.Currency, old.Amount);
                 BountyData.Bounties.Remove(old);
             }
@@ -60,8 +60,8 @@ namespace MCGalaxy.Modules.Games.ZS
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Bounty [name] [amount]");
-            p.Message("&HSets a bounty on the given player.");
+            p.Message(Locale.Get("zs.bounty.help1", p));
+            p.Message(Locale.Get("zs.bounty.help2", p));
         }
     }
 }

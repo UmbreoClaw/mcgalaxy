@@ -32,8 +32,7 @@ namespace MCGalaxy.Modules.Games.LS
 
         public override void OnPurchase(Player p, string args) {
             if (!LSGame.Instance.RoundInProgress) {
-                p.Message("You can only buy a life " +
-                          "when a round of lava survival is in progress."); return;
+                p.Message(Locale.Get("ls.buy_life_no_round", p)); return;
             }
             
             // TODO: Don't allow buying when Config.MaxLives == 0        
@@ -56,15 +55,14 @@ namespace MCGalaxy.Modules.Games.LS
 
         public override void OnPurchase(Player p, string args) {
             if (!LSGame.Instance.RoundInProgress) {
-                p.Message("You can only buy sponges " +
-                          "when a round of lava survival is in progress."); return;
+                p.Message(Locale.Get("ls.buy_sponges_no_round", p)); return;
             }   
             if (!CheckPrice(p)) return;
             
             // TODO avoid code duplication
             LSData data = LSGame.Get(p);
             data.SpongesLeft += 10;
-            p.Message("Sponges left: &4{0}", data.SpongesLeft);
+            p.Message(Locale.Get("ls.sponges_left", p), data.SpongesLeft);
             Economy.MakePurchase(p, Price, "%3Sponges:");
         }
     }
@@ -81,15 +79,14 @@ namespace MCGalaxy.Modules.Games.LS
 
         public override void OnPurchase(Player p, string args) {
             if (!LSGame.Instance.RoundInProgress) {
-                p.Message("You can only buy water " +
-                          "when a round of lava survival is in progress."); return;
+                p.Message(Locale.Get("ls.buy_water_no_round", p)); return;
             }   
             if (!CheckPrice(p)) return;
             
             // TODO avoid code duplication
             LSData data = LSGame.Get(p);
             data.WaterLeft += 10;
-            p.Message("Water blocks left: &4{0}", data.WaterLeft);
+            p.Message(Locale.Get("ls.water_left", p), data.WaterLeft);
             Economy.MakePurchase(p, Price, "%3Water:");
         }
     }
@@ -106,15 +103,14 @@ namespace MCGalaxy.Modules.Games.LS
 
         public override void OnPurchase(Player p, string args) {
             if (!LSGame.Instance.RoundInProgress) {
-                p.Message("You can only buy doors " +
-                          "when a round of lava survival is in progress."); return;
+                p.Message(Locale.Get("ls.buy_doors_no_round", p)); return;
             }   
             if (!CheckPrice(p)) return;
             
             // TODO avoid code duplication
             LSData data = LSGame.Get(p);
             data.DoorsLeft += 6;
-            p.Message("Door blocks left: &4{0}", data.DoorsLeft);
+            p.Message(Locale.Get("ls.doors_left", p), data.DoorsLeft);
             Economy.MakePurchase(p, Price, "%3Doors:");
         }
     }

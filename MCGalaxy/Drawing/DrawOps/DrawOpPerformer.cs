@@ -53,7 +53,7 @@ namespace MCGalaxy.Drawing.Ops
             op.Setup(p, lvl, marks);
             
             if (lvl != null && !lvl.Config.Drawing && !op.AlwaysUsable) {
-                p.Message("Drawing commands are turned off on this map.");
+                p.Message(Locale.Get("drawop.disabled", p));
                 return false;
             }
             if (lvl != null && CannotBuildIn(p, lvl)) return false;
@@ -64,12 +64,12 @@ namespace MCGalaxy.Drawing.Ops
             if (checkLimit && !op.CanDraw(marks, p, affected)) return false;
             
             if (brush != null && affected != -1) {
-                const string format = "{0}({1}): affecting up to {2} blocks";
+                string format = Locale.Get("drawop.affecting_brush", p);
                 if (!p.Ignores.DrawOutput) {
                     p.Message(format, op.Name, brush.Name, affected);
                 }
             } else if (affected != -1) {
-                const string format = "{0}: affecting up to {1} blocks";
+                string format = Locale.Get("drawop.affecting", p);
                 if (!p.Ignores.DrawOutput) {
                     p.Message(format, op.Name, affected);
                 }
@@ -198,7 +198,7 @@ namespace MCGalaxy.Drawing.Ops
                 // Potentially buffer the block change
                 if (op.TotalModified == reloadThreshold) {
                     if (!p.Ignores.DrawOutput) {
-                        p.Message("Changed over {0} blocks, preparing to reload map..", reloadThreshold);
+                        p.Message(Locale.Get("drawop.reload", p), reloadThreshold);
                     }
                     lvl.blockqueue.ClearAll();
                 } else if (op.TotalModified < reloadThreshold) {

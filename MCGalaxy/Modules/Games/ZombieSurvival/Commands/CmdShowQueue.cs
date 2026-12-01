@@ -28,20 +28,20 @@ namespace MCGalaxy.Modules.Games.ZS
         public override string type { get { return CommandTypes.Games; } }
 
         public override void Use(Player p, string message, CommandData data) {
-            ShowQueued(p, ZSGame.Instance.Picker.QueuedMap, "level");
-            ShowQueued(p, ZSGame.Instance.QueuedZombie, "zombie");
+            ShowQueued(p, ZSGame.Instance.Picker.QueuedMap, Locale.Get("zs.showqueue.type_level", p));
+            ShowQueued(p, ZSGame.Instance.QueuedZombie, Locale.Get("zs.showqueue.type_zombie", p));
         }
         
         void ShowQueued(Player p, string queued, string type) {
             if (String.IsNullOrEmpty(queued))
-                p.Message("There is no " + type + " queued.");
+                p.Message(Locale.Get("zs.showqueue.none", p), type);
             else
-                p.Message("\"" + queued + "\" is queued as the next " + type + ".");
+                p.Message(Locale.Get("zs.showqueue.queued", p), queued, type);
         }
 
         public override void Help(Player p) {
-            p.Message("&T/ShowQueue");
-            p.Message("&HLists the currently queued level and zombie.");
+            p.Message(Locale.Get("zs.showqueue.help1", p));
+            p.Message(Locale.Get("zs.showqueue.help2", p));
         }
     }
 }

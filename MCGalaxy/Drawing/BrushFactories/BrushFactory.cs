@@ -62,7 +62,7 @@ namespace MCGalaxy.Drawing.Brushes
         }
         
         public static void List(Player p) {
-            p.Message("&HAvailable brushes: &f" + Brushes.Join(b => b.Name));
+            p.Message(Locale.Get("drawop.brushes_available", p), Brushes.Join(b => b.Name));
         }
     }
     

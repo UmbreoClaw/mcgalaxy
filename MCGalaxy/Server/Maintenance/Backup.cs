@@ -52,7 +52,7 @@ namespace MCGalaxy
                 writer.WriteFooter();
                 Logger.Log(LogType.SystemActivity, "Compressed all data!");
             }
-            p.Message("Backup of (" + (files ? "everything" + (db ? "" : " but database") : "database") + ") complete!");
+            p.Message(Locale.Get(files ? (db ? "server.backup_done_all" : "server.backup_done_files") : "server.backup_done_db", p));
             Logger.Log(LogType.SystemActivity, "Server backed up!");
         }
         
@@ -115,7 +115,7 @@ namespace MCGalaxy
                 ZipReader reader = new ZipReader(src);
                 reader.FindFooter();
                 int entries = reader.FindEntries();
-                p.Message("Restoring {0} files", entries);
+                p.Message(Locale.Get("server.restoring_files", p), entries);
                 
                 for (int i = 0; i < entries; i++) {
                     string path = ExtractItem(reader, i, ref errors);                    
@@ -133,8 +133,8 @@ namespace MCGalaxy
             
             // To make life easier, we reload settings now, to make it less likely to need restart
             Server.LoadAllSettings();
-            p.Message("Server restored" + (errors > 0 ? " with errors. May be a partial restore" : ""));
-            p.Message("It is recommended that you restart the server, although this is not required.");
+            p.Message(Locale.Get(errors > 0 ? "server.restored_errors" : "server.restored", p));
+            p.Message(Locale.Get("server.restart_recommended", p));
         }
         
         static void Extract(Stream src, string path) {

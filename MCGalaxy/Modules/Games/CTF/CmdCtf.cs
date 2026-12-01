@@ -40,21 +40,21 @@ namespace MCGalaxy.Modules.Games.CTF
             
             if (prop.CaselessEq("bluespawn")) {
                 cfg.BlueSpawn = (Vec3U16)p.Pos.FeetBlockCoords;
-                p.Message("Set spawn of blue team to &b" + cfg.BlueSpawn);
+                p.Message(Locale.Get("ctf.set_blue_spawn", p), cfg.BlueSpawn);
                 SaveMapConfig(p, cfg);
             } else if (prop.CaselessEq("redspawn")) {
                 cfg.RedSpawn = (Vec3U16)p.Pos.FeetBlockCoords;
-                p.Message("Set spawn of red team to &b" + cfg.RedSpawn);
+                p.Message(Locale.Get("ctf.set_red_spawn", p), cfg.RedSpawn);
                 SaveMapConfig(p, cfg);
             } else if (prop.CaselessEq("blueflag")) {
-                p.Message("Place or delete a block to set blue team's flag.");
+                p.Message(Locale.Get("ctf.place_blue_flag", p));
                 p.MakeSelection(1, cfg, BlueFlagCallback);
             } else if (prop.CaselessEq("redflag")) {
-                p.Message("Place or delete a block to set red team's flag.");
+                p.Message(Locale.Get("ctf.place_red_flag", p));
                 p.MakeSelection(1, cfg, RedFlagCallback);
             } else if (prop.CaselessEq("divider")) {
                 cfg.ZDivider = p.Pos.BlockZ;
-                p.Message("Set Z line divider to {0}.", cfg.ZDivider);
+                p.Message(Locale.Get("ctf.set_divider", p), cfg.ZDivider);
                 SaveMapConfig(p, cfg);
             } else {
                 Help(p, "set");
@@ -65,12 +65,12 @@ namespace MCGalaxy.Modules.Games.CTF
             CTFMapConfig cfg = (CTFMapConfig)state;
             Vec3U16 P = (Vec3U16)marks[0];
             cfg.BlueFlagPos = P;
-            p.Message("Set flag position of blue team to ({0})", P);
+            p.Message(Locale.Get("ctf.set_blue_flag_pos", p), P);
             
             block = p.level.GetBlock(P.X, P.Y, P.Z);
             if (block == Block.Air) block = Block.Blue;
             cfg.BlueFlagBlock = block;
-            p.Message("Set flag block of blue team to {0}", Block.GetName(p, block));
+            p.Message(Locale.Get("ctf.set_blue_flag_block", p), Block.GetName(p, block));
             
             SaveMapConfig(p, cfg);
             return false;
@@ -80,12 +80,12 @@ namespace MCGalaxy.Modules.Games.CTF
             CTFMapConfig cfg = (CTFMapConfig)state;
             Vec3U16 P = (Vec3U16)marks[0];         
             cfg.RedFlagPos = P;
-            p.Message("Set flag position of red team to ({0})", P);
+            p.Message(Locale.Get("ctf.set_red_flag_pos", p), P);
             
             block = p.level.GetBlock(P.X, P.Y, P.Z);
             if (block == Block.Air) block = Block.Red;
             cfg.RedFlagBlock = block;
-            p.Message("Set flag block of red team to {0}", Block.GetName(p, block));
+            p.Message(Locale.Get("ctf.set_red_flag_block", p), Block.GetName(p, block));
             
             SaveMapConfig(p, cfg);
             return false;
@@ -93,27 +93,26 @@ namespace MCGalaxy.Modules.Games.CTF
         
         public override void Help(Player p, string message) {
             if (message.CaselessEq("set")) {
-                p.Message("&T/CTF set redspawn/bluespawn");
-                p.Message("&HSets spawn of red/blue team to your position.");
-                p.Message("&T/CTF set redflag/blueflag");
-                p.Message("&HSets flag position and block of red/blue team to the next block you place or delete.");
-                p.Message("&T/CTF set divider");
-                p.Message("&HSets the divider line to your current Z position.");
-                p.Message("   &HRed team tags blue team when the Z position is less than the divider, " +
-                               "blue teams tags when Z position is more.");
+                p.Message(Locale.Get("ctf.help_set1", p));
+                p.Message(Locale.Get("ctf.help_set2", p));
+                p.Message(Locale.Get("ctf.help_set3", p));
+                p.Message(Locale.Get("ctf.help_set4", p));
+                p.Message(Locale.Get("ctf.help_set5", p));
+                p.Message(Locale.Get("ctf.help_set6", p));
+                p.Message(Locale.Get("ctf.help_set7", p));
             } else {
                 Help(p);
             }
         }
                 
         public override void Help(Player p) {
-            p.Message("&T/CTF start <map> &H- Starts CTF game");
-            p.Message("&T/CTF stop &H- Stops CTF game");
-            p.Message("&T/CTF end &H- Ends current round of CTF");
-            p.Message("&T/CTF add/remove &H- Adds/removes current map from map list");
-            p.Message("&T/CTF set [property] &H- Sets a property. See &T/Help CTF set");
-            p.Message("&T/CTF status &H- View stats of both teams");
-            p.Message("&T/CTF go &H- Moves you to the current CTF map");
+            p.Message(Locale.Get("ctf.help1", p));
+            p.Message(Locale.Get("ctf.help2", p));
+            p.Message(Locale.Get("ctf.help3", p));
+            p.Message(Locale.Get("ctf.help4", p));
+            p.Message(Locale.Get("ctf.help5", p));
+            p.Message(Locale.Get("ctf.help6", p));
+            p.Message(Locale.Get("ctf.help7", p));
         }
     }
 }

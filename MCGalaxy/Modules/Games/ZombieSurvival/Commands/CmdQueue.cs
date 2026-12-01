@@ -42,10 +42,10 @@ namespace MCGalaxy.Modules.Games.ZS
         }
 
         public override void Help(Player p) {
-            p.Message("&T/Queue zombie [name]");
-            p.Message("&HNext round [name] will be infected/start zombie");
-            p.Message("&T/Queue level [level]");
-            p.Message("&HNext round [level] will be the level used");
+            p.Message(Locale.Get("zs.queue.help1", p));
+            p.Message(Locale.Get("zs.queue.help2", p));
+            p.Message(Locale.Get("zs.queue.help3", p));
+            p.Message(Locale.Get("zs.queue.help4", p));
         }
     }
 }

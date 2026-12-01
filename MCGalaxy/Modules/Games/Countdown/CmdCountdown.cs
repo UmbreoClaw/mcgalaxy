@@ -44,9 +44,9 @@ namespace MCGalaxy.Modules.Games.Countdown
         
         void HandleJoin(Player p, CountdownGame game) {
             if (!game.Running) {
-                p.Message("Cannot join as countdown is not running.");
+                p.Message(Locale.Get("countdown.join_not_running", p));
             } else if (game.RoundInProgress) {
-                p.Message("Cannot join when a round is in progress. Wait until next round.");
+                p.Message(Locale.Get("countdown.join_in_progress", p));
             } else {
                 game.PlayerJoinedGame(p);
             }
@@ -60,7 +60,7 @@ namespace MCGalaxy.Modules.Games.Countdown
         protected override void HandleSet(Player p, RoundsGame game_, string[] args) {
             if (args.Length < 4) { Help(p); return; }
             if (game_.Running) {
-                p.Message("You must stop Countdown before replacing the map."); return;
+                p.Message(Locale.Get("countdown.stop_before_replace", p)); return;
             }
             
             ushort x = 0, y = 0, z = 0;
@@ -71,7 +71,7 @@ namespace MCGalaxy.Modules.Games.Countdown
         }        
         
         protected override void HandleStart(Player p, RoundsGame game_, string[] args) {
-            if (game_.Running) { p.Message("{0} is already running", game_.GameName); return; }
+            if (game_.Running) { p.Message(Locale.Get("roundsgame.already_running", p), game_.GameName); return; }
             
             CountdownGame game   = (CountdownGame)game_;
             CountdownSpeed speed = game.Config.DefaultSpeed;
@@ -79,7 +79,7 @@ namespace MCGalaxy.Modules.Games.Countdown
             if (args.Length > 1) {
                 if (!CommandParser.GetEnum(p, args[1], "Speed", ref speed)) return;
             } else {
-                p.Message("No speed specified, playing at '{0}' speed", speed);
+                p.Message(Locale.Get("countdown.default_speed", p), speed);
             }
             
             game.SetSpeed(speed);
@@ -89,15 +89,15 @@ namespace MCGalaxy.Modules.Games.Countdown
         }       
         
         public override void Help(Player p) {
-            p.Message("&T/CD set [width] [height] [length]");
-            p.Message("&HRe-generates the countdown map (default is 32x32x32)");
-            p.Message("&T/CD start <speed> <mode> &H- Starts Countdown");
-            p.Message("&H  speed can be: slow, normal, fast, extreme or ultimate");
-            p.Message("&H  mode can be: normal or freeze");
-            p.Message("&T/CD stop &H- Stops Countdown"); 
-            p.Message("&T/CD end &H- Ends current round of Countdown");
-            p.Message("&T/CD join &H- joins the game");
-            p.Message("&T/CD status &H- lists players currently playing");
+            p.Message(Locale.Get("countdown.help1", p));
+            p.Message(Locale.Get("countdown.help2", p));
+            p.Message(Locale.Get("countdown.help3", p));
+            p.Message(Locale.Get("countdown.help4", p));
+            p.Message(Locale.Get("countdown.help5", p));
+            p.Message(Locale.Get("countdown.help6", p)); 
+            p.Message(Locale.Get("countdown.help7", p));
+            p.Message(Locale.Get("countdown.help8", p));
+            p.Message(Locale.Get("countdown.help9", p));
         }
     }
 }

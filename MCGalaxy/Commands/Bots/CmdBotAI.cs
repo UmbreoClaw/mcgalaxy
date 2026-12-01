@@ -39,11 +39,24 @@ namespace MCGalaxy.Commands.Bots
                 return;
             }
             
+            if (cmd.CaselessEq("search")) {
+                if (args.Length == 1) {
+                    p.Message(Locale.Get("cmd.botai.need_keyword", p)); return;
+                }
+                string keyword = args[1];
+                string modifier = args.Length > 2 ? args[2] : "";
+                
+                Wildcard.OutputMatches(p, keyword, "BotAI search", "botais", modifier,
+                                       ScriptFile.GetAllNames(), name => name,
+                                       null, null, StringComparer.Ordinal);
+                return;
+            }
+            
             if (args.Length < 2) { Help(p); return; }
             string ai = args[1].ToLower();
 
             if (!Formatter.ValidFilename(p, ai)) return;
-            if (ai == "hunt" || ai == "kill") { p.Message("Reserved for special AI."); return; }
+            if (ai == "hunt" || ai == "kill") { p.Message(Locale.Get("cmd.botai.msg1", p)); return; }
 
             if (IsCreateAction(cmd)) {
                 HandleAdd(p, ai, args);
@@ -57,47 +70,60 @@ namespace MCGalaxy.Commands.Bots
         }
         
         void HandleDelete(Player p, string ai, string[] args) {
-            if (!Directory.Exists("bots/deleted"))
-                Directory.CreateDirectory("bots/deleted");
-            if (!File.Exists("bots/" + ai)) {
-                p.Message("Could not find specified bot AI."); return;
+            string path = ScriptFile.GetPath(ai);
+            if (!File.Exists(path)) {
+                p.Message(Locale.Get("cmd.botai.msg2", p)); return;
             }
             
-            for (int attempt = 0; attempt < 10; attempt++) {
-                try {
-                    if (args.Length == 2) {
+            if (!Directory.Exists(ScriptFile.DELETED_DIR))
+                Directory.CreateDirectory(ScriptFile.DELETED_DIR);
+            
+            if (args.Length == 2) {
+                // TODO better solution
+                for (int attempt = 0; attempt < 10; attempt++) 
+                {
+                    try {
                         DeleteAI(p, ai, attempt); return;
-                    } else if (args[2].CaselessEq("last")) {
-                        DeleteLast(p, ai); return;
-                    } else {
-                        Help(p); return;
+                    } catch (IOException) {
                     }
-                } catch (IOException) {
-                }
-            }
+                }            
+            } else if (args[2].CaselessEq("last")) {
+                DeleteLast(p, ai);
+            } else {
+                Help(p);
+            }            
         }
         
         static void DeleteAI(Player p, string ai, int attempt) {
+            string src = ScriptFile.GetPath(ai);
+            string dst;
+            
             if (attempt == 0) {
-                File.Move("bots/" + ai, "bots/deleted/" + ai);
+                dst = ScriptFile.GetDeletedPath(ai);
             } else {
-                File.Move("bots/" + ai, "bots/deleted/" + ai + attempt);
+                dst = ScriptFile.GetDeletedPath(ai + attempt);
             }
-            p.Message("Deleted bot AI &b" + ai);
+            
+            File.Move(src, dst);
+            p.Message(Locale.Get("cmd.botai.deleted", p), ai);
         }
         
         static void DeleteLast(Player p, string ai) {
-            List<string> lines = Utils.ReadAllLinesList("bots/" + ai);
+            string path = ScriptFile.GetPath(ai);
+            
+            List<string> lines = Utils.ReadAllLinesList(path);
             if (lines.Count > 0) lines.RemoveAt(lines.Count - 1);
 
-            File.WriteAllLines("bots/" + ai, lines.ToArray());
-            p.Message("Deleted last instruction from bot AI &b" + ai);
+            File.WriteAllLines(path, lines.ToArray());
+            p.Message(Locale.Get("cmd.botai.deleted_last", p), ai);
         }
 
         void HandleAdd(Player p, string ai, string[] args) {
-            if (!File.Exists("bots/" + ai)) {
-                p.Message("Created new bot AI: &b" + ai);
-                using (StreamWriter w = new StreamWriter("bots/" + ai)) {
+            string path = ScriptFile.GetPath(ai);
+            
+            if (!File.Exists(path)) {
+                p.Message(Locale.Get("cmd.botai.created", p), ai);
+                using (StreamWriter w = new StreamWriter(path)) {
                     // For backwards compatibility
                     w.WriteLine("#Version 2");
                 }
@@ -106,22 +132,24 @@ namespace MCGalaxy.Commands.Bots
             string action = args.Length > 2 ? args[2] : "";
             string instruction = ScriptFile.Append(p, ai, action, args);
             if (instruction != null) {
-                p.Message("Appended " + instruction + " instruction to bot AI &b" + ai);
+                p.Message(Locale.Get("cmd.botai.appended", p), instruction, ai);
             }
         }
         
         void HandleList(Player p, string modifier) {
-            string[] files = Directory.GetFiles("bots");
-            Paginator.Output(p, files, f => Path.GetFileName(f),
+            string[] names = ScriptFile.GetAllNames();
+            Array.Sort(names);
+            Paginator.Output(p, names, name => name,
                              "BotAI list", "bot AIs", modifier);
         }
         
         void HandleInfo(Player p, string ai) {
-            if (!File.Exists("bots/" + ai)) {
-                p.Message("There is no bot AI with that name."); return;
+            string path = ScriptFile.GetPath(ai);
+            if (!File.Exists(path)) {
+                p.Message(Locale.Get("cmd.botai.msg3", p)); return;
             }
             
-            string[] lines = File.ReadAllLines("bots/" + ai);
+            string[] lines = File.ReadAllLines(path);
             foreach (string line in lines) 
             {
                 if (line.IsCommentLine()) continue;
@@ -130,21 +158,22 @@ namespace MCGalaxy.Commands.Bots
         }
         
         public override void Help(Player p) {
-            p.Message("&T/BotAI del [name] &H- deletes that AI");
-            p.Message("&T/BotAI del [name] last&H- deletes last instruction of that AI");
-            p.Message("&T/BotAI info [name] &H- prints list of instructions that AI has");
-            p.Message("&T/BotAI list &H- lists all current AIs");
-            p.Message("&T/BotAI add [name] [instruction] <args>");
+            p.Message(Locale.Get("cmd.botai.help1", p));
+            p.Message(Locale.Get("cmd.botai.help2", p));
+            p.Message(Locale.Get("cmd.botai.help3", p));
+            p.Message(Locale.Get("cmd.botai.help4", p));
+            p.Message(Locale.Get("cmd.botai.help_search", p));
+            p.Message(Locale.Get("cmd.botai.help5", p));
             
-            p.Message("&HInstructions: &S{0}",
+            p.Message(Locale.Get("cmd.botai.help6", p),
                       BotInstruction.Instructions.Join(ins => ins.Name));
-            p.Message("&HTo see detailed help, type &T/Help BotAI [instruction]");
+            p.Message(Locale.Get("cmd.botai.help7", p));
         }
         
         public override void Help(Player p, string message) {
             BotInstruction ins = BotInstruction.Find(message);
             if (ins == null) {
-                p.Message("&HInstructions: &S{0}, reverse",
+                p.Message(Locale.Get("cmd.botai.help8", p),
                                BotInstruction.Instructions.Join(ins2 => ins2.Name));
             } else {
                 p.MessageLines(ins.Help);

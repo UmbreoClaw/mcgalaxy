@@ -93,7 +93,7 @@ namespace MCGalaxy
             
             if (matches > 1) return null;
             if (target != null) return target.name;
-            p.Message("Searching PlayerDB for \"{0}\"..", name);
+            p.Message(Locale.Get("player.searching_db", p), name);
             return PlayerDB.MatchNames(p, name);
         }
         
@@ -182,14 +182,19 @@ namespace MCGalaxy
 
         public static string GetLoginMessage(Player p) {
             string msg = PlayerDB.GetLoginMessage(p.name);
-            return string.IsNullOrEmpty(msg) ? Server.Config.DefaultLoginMessage : msg;
+            return string.IsNullOrEmpty(msg) ? DefaultMessage(Server.Config.DefaultLoginMessage, "connected", "player.default_login") : msg;
         }
 
         public static string GetLogoutMessage(Player p) {
-            if (p.name == null) return "disconnected";
+            if (p.name == null) return Locale.Get("player.default_logout");
 
             string msg = PlayerDB.GetLogoutMessage(p.name);
-            return string.IsNullOrEmpty(msg) ? Server.Config.DefaultLogoutMessage : msg;
+            return string.IsNullOrEmpty(msg) ? DefaultMessage(Server.Config.DefaultLogoutMessage, "disconnected", "player.default_logout") : msg;
+        }
+
+        /// <summary> Uses the translated default while the server owner hasn't customised the setting. </summary>
+        static string DefaultMessage(string configured, string stock, string key) {
+            return configured == stock ? Locale.Get(key) : configured;
         }
     }
     

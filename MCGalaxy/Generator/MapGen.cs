@@ -107,9 +107,9 @@ namespace MCGalaxy.Generator
             return Generators.Join(g => g.Type == type ? g.Theme : null); 
         }
         public static void PrintThemes(Player p) {
-            p.Message("&HStandard themes: &f" + FilterThemes(GenType.Simple));
-            p.Message("&HfCraft themes: &f"   + FilterThemes(GenType.fCraft));
-            p.Message("&HAdvanced themes: &f" + FilterThemes(GenType.Advanced));
+            p.Message(Locale.Get("mapgen.themes_standard", p), FilterThemes(GenType.Simple));
+            p.Message(Locale.Get("mapgen.themes_fcraft", p),   FilterThemes(GenType.fCraft));
+            p.Message(Locale.Get("mapgen.themes_advanced", p), FilterThemes(GenType.Advanced));
         }
         
         
@@ -139,17 +139,17 @@ namespace MCGalaxy.Generator
             if (!Formatter.ValidMapName(p, name)) return null;
             
             if (LevelInfo.MapExists(name)) {
-                p.Message("&WLevel \"{0}\" already exists", name); return null;
+                p.Message(Locale.Get("mapgen.level_exists", p), name); return null;
             }
 
             if (Interlocked.CompareExchange(ref p.GeneratingMap, 1, 0) == 1) {
-                p.Message("You are already generating a map, please wait until that map has finished generating first.");
+                p.Message(Locale.Get("mapgen.already_generating", p));
                 return null;
             }
             
             Level lvl;
             try {
-                p.Message("Generating map \"{0}\"..", name);
+                p.Message(Locale.Get("mapgen.generating", p), name);
                 lvl = new Level(name, x, y, z);
                 
                 DateTime start = DateTime.UtcNow;

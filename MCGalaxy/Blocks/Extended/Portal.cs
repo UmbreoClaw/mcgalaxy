@@ -44,7 +44,7 @@ namespace MCGalaxy.Blocks.Extended {
                 }
                 
                 p.summonedMap = null;
-                if (!changedMap) { p.Message("Unable to use this portal, as this portal goes to that map."); return true; }
+                if (!changedMap) { p.Message(Locale.Get("blocks.portal.same_map", p)); return true; }
                 p.BlockUntilLoad(10);
             }
 

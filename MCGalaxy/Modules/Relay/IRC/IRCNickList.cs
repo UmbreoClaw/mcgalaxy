@@ -86,7 +86,7 @@ namespace MCGalaxy.Modules.Relay.IRC
             if (verify == IRCControllerVerify.HalfOp) {
                 string prefix = GetPrefix(chanNicks[index]);
                 if (prefix.Length == 0 || prefix == "+") { // + prefix is 'voiced user'
-                    error = "You must be at least a half-op on the channel to use commands from IRC."; return false;
+                    error = Locale.Get("relay.irc_need_halfop"); return false;
                 }
                 return true;
             } else {
@@ -97,7 +97,7 @@ namespace MCGalaxy.Modules.Relay.IRC
                     index = FindNick(userNick, chanNicks);
                     if (index != -1) return true;
                 }
-                error = "You must have joined the opchannel to use commands from IRC."; return false;
+                error = Locale.Get("relay.irc_need_opchannel"); return false;
             }
         }
         

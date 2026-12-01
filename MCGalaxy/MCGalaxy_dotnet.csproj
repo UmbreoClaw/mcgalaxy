@@ -9,4 +9,10 @@
   <ItemGroup>
     <PackageReference Include="MySql.Data" Version="8.1.0" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Built-in English: lets the server show English text even if the locale folder is missing -->
+    <EmbeddedResource Include="..\locale\en.lang">
+      <LogicalName>MCGalaxy.locale.en.lang</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

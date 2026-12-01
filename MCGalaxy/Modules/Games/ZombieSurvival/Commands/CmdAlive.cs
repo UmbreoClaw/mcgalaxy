@@ -28,15 +28,15 @@ namespace MCGalaxy.Modules.Games.ZS
         public override void Use(Player p, string message, CommandData data) {
             List<Player> alive = PlayerInfo.OnlyCanSee(p, data.Rank, 
                                                        ZSGame.Instance.Alive.Items);
-            if (alive.Count == 0) { p.Message("No one is alive."); return; }
+            if (alive.Count == 0) { p.Message(Locale.Get("zs.alive.none", p)); return; }
             
-            p.Message("Players who are &2alive &Sare:");
+            p.Message(Locale.Get("zs.alive.list", p));
             p.Message(alive.Join(pl => pl.ColoredName));
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Alive");
-            p.Message("&HShows who is alive/a human");
+            p.Message(Locale.Get("zs.alive.help1", p));
+            p.Message(Locale.Get("zs.alive.help2", p));
         }
     }
 }

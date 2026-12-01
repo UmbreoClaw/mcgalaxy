@@ -31,15 +31,15 @@ namespace MCGalaxy.DB
             name = p.FormatNick(name);
             
             if (newBlock == Block.Air) {
-                p.Message("{0} ago {1} &4deleted &S{2}{3}",
+                p.Message(Locale.Get("db.blockdb.deleted", p),
                                delta.Shorten(true, false), name,
                                Block.GetName(p, oldBlock),
-                               FormatReason(e.Flags));
+                               FormatReason(p, e.Flags));
             } else {
-                p.Message("{0} ago {1} &3placed &S{2}{3}",
+                p.Message(Locale.Get("db.blockdb.placed", p),
                                delta.Shorten(true, false), name,
                                Block.GetName(p, newBlock),
-                               FormatReason(e.Flags));
+                               FormatReason(p, e.Flags));
             }
         }
         
@@ -49,7 +49,7 @@ namespace MCGalaxy.DB
             string message = MessageBlock.Get(p.level.MapName, x, y, z);
             
             if (message == null) return;
-            p.Message("Message Block contents: {0}", message);
+            p.Message(Locale.Get("db.blockdb.mb_contents", p), message);
         }
         
         public static void OutputPortal(Player p, BlockID block, ushort x, ushort y, ushort z) {
@@ -58,22 +58,22 @@ namespace MCGalaxy.DB
             PortalExit exit = Portal.Get(p.level.MapName, x, y, z);
             
             if (exit == null) return;
-            p.Message("Portal destination: ({0}, {1}, {2}) in {3}",
+            p.Message(Locale.Get("db.blockdb.portal_dest", p),
                            exit.X, exit.Y, exit.Z, exit.Map);
         }
         
-        static string FormatReason(ushort flags) {
-            if ((flags & BlockDBFlags.Painted) != 0)   return " (Painted)";
-            if ((flags & BlockDBFlags.Drawn) != 0)     return " (Drawn)";
-            if ((flags & BlockDBFlags.Replaced) != 0)  return " (Replaced)";
-            if ((flags & BlockDBFlags.Pasted) != 0)    return " (Pasted)";
-            if ((flags & BlockDBFlags.Cut) != 0)       return " (Cut)";
-            if ((flags & BlockDBFlags.Filled) != 0)    return " (Filled)";
-            if ((flags & BlockDBFlags.Restored) != 0)  return " (Restored)";
-            if ((flags & BlockDBFlags.UndoOther) != 0) return " (UndoneOther)";
-            if ((flags & BlockDBFlags.UndoSelf) != 0)  return " (UndoneSelf)";
-            if ((flags & BlockDBFlags.RedoSelf) != 0)  return " (RedoneSelf)";
-            if ((flags & BlockDBFlags.FixGrass) != 0)  return " (FixGrass)";
+        static string FormatReason(Player p, ushort flags) {
+            if ((flags & BlockDBFlags.Painted) != 0)   return " (" + Locale.Get("db.blockdb.reason_painted", p) + ")";
+            if ((flags & BlockDBFlags.Drawn) != 0)     return " (" + Locale.Get("db.blockdb.reason_drawn", p) + ")";
+            if ((flags & BlockDBFlags.Replaced) != 0)  return " (" + Locale.Get("db.blockdb.reason_replaced", p) + ")";
+            if ((flags & BlockDBFlags.Pasted) != 0)    return " (" + Locale.Get("db.blockdb.reason_pasted", p) + ")";
+            if ((flags & BlockDBFlags.Cut) != 0)       return " (" + Locale.Get("db.blockdb.reason_cut", p) + ")";
+            if ((flags & BlockDBFlags.Filled) != 0)    return " (" + Locale.Get("db.blockdb.reason_filled", p) + ")";
+            if ((flags & BlockDBFlags.Restored) != 0)  return " (" + Locale.Get("db.blockdb.reason_restored", p) + ")";
+            if ((flags & BlockDBFlags.UndoOther) != 0) return " (" + Locale.Get("db.blockdb.reason_undoneother", p) + ")";
+            if ((flags & BlockDBFlags.UndoSelf) != 0)  return " (" + Locale.Get("db.blockdb.reason_undoneself", p) + ")";
+            if ((flags & BlockDBFlags.RedoSelf) != 0)  return " (" + Locale.Get("db.blockdb.reason_redoneself", p) + ")";
+            if ((flags & BlockDBFlags.FixGrass) != 0)  return " (" + Locale.Get("db.blockdb.reason_fixgrass", p) + ")";
             return "";
         }
     }

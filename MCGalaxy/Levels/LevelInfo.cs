@@ -124,15 +124,14 @@ namespace MCGalaxy {
         /// </summary>
         public static bool GetBackupPath(Player p, string map, string backupNumber, out string path) {
             if (!Directory.Exists(BackupBasePath(map))) {
-                p.Message("Level \"{0}\" has no backups.", map);
+                p.Message(Locale.Get("level.info.no_backups", p), map);
                 path = null;
                 return false;
             }
             if (backupNumber == LATEST_MUSEUM_FLAG) {
                 int latest = LatestBackup(map);
                 if (latest == 0) {
-                    p.Message("&WLevel \"{0}\" does not have any numbered backups, " +
-                        "so the latest backup could not be determined.", map);
+                    p.Message(Locale.Get("level.info.no_numbered_backups", p), map);
                     path = null;
                     return false;
                 }
@@ -142,7 +141,7 @@ namespace MCGalaxy {
             path = BackupFilePath(map, backupNumber);
 
             if (!File.Exists(path)) {
-                p.Message("Backup \"{0}\" for {1} could not be found.", backupNumber, map);
+                p.Message(Locale.Get("level.info.backup_not_found", p), backupNumber, map);
                 return false;
             }
 
@@ -176,7 +175,7 @@ namespace MCGalaxy {
             AccessController visit = new LevelAccessController(cfg, map, true);
             AccessController build = new LevelAccessController(cfg, map, false);
             if (!visit.CheckDetailed(p, plRank) || !build.CheckDetailed(p, plRank)) {
-                p.Message("Hence, you cannot {0}.", action); return false;
+                p.Message(Locale.Get("level.info.hence_cannot", p), action); return false;
             }
             return true;
         }
@@ -189,7 +188,7 @@ namespace MCGalaxy {
         public static bool Check(Player p, LevelPermission plRank, Level lvl, string action) {
             if (p.IsConsole) return true;
             if (!lvl.VisitAccess.CheckDetailed(p, plRank) || !lvl.BuildAccess.CheckDetailed(p, plRank)) {
-                p.Message("Hence, you cannot {0}.", action); return false;
+                p.Message(Locale.Get("level.info.hence_cannot", p), action); return false;
             }
             return true;
         }
@@ -263,7 +262,7 @@ namespace MCGalaxy {
         }
 
         public static void ListMaps(Player p, IList<string> maps, string levelsTitle, string listCmd, string itemName, string page, bool showVisitable = true) {
-            p.Message("{0} (&c[no] &Sif not visitable):", levelsTitle);
+            p.Message(Locale.Get("level.info.list_title", p), levelsTitle);
             Paginator.Output(p, maps, (file) => FormatMap(p, file, showVisitable),
                              listCmd, itemName, page);
         }

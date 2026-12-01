@@ -55,7 +55,7 @@ namespace MCGalaxy {
             
             bool special = All || IRC || Titles || Nicks || EightBall || DrawOutput || WorldChanges;
             if (special || Names.Count > 0 || IRCNicks.Count > 0) {
-                p.Message("&cType &a/ignore list &cto see who you are still ignoring");
+                p.Message(Locale.Get("player.ignores.see_list", p));
             }
         }
         
@@ -88,24 +88,24 @@ namespace MCGalaxy {
             bool any = false;
             if (Names.Count > 0) {
                 any = true;
-                p.Message("&cCurrently ignoring the following players:");
+                p.Message(Locale.Get("player.ignores.players", p));
                 p.Message(Names.Join(n => p.FormatNick(n)));
             }
             if (IRCNicks.Count > 0) {
                 any = true;
-                p.Message("&cCurrently ignoring the following IRC nicks:");
+                p.Message(Locale.Get("player.ignores.irc_nicks", p));
                 p.Message(IRCNicks.Join());
             }
             
-            if (All)          { any = true; p.Message("&cIgnoring all chat"); }
-            if (IRC)          { any = true; p.Message("&cIgnoring IRC chat"); }
-            if (Titles)       { any = true; p.Message("&cPlayer titles do not show before names in chat"); }
-            if (Nicks)        { any = true; p.Message("&cCustom player nicks do not show in chat"); }
-            if (EightBall)    { any = true; p.Message("&cIgnoring &T/8ball"); }
-            if (DrawOutput)   { any = true; p.Message("&cIgnoring draw command output"); }
-            if (WorldChanges) { any = true; p.Message("&cIgnoring world change messages"); }
+            if (All)          { any = true; p.Message(Locale.Get("player.ignores.all", p)); }
+            if (IRC)          { any = true; p.Message(Locale.Get("player.ignores.irc", p)); }
+            if (Titles)       { any = true; p.Message(Locale.Get("player.ignores.titles", p)); }
+            if (Nicks)        { any = true; p.Message(Locale.Get("player.ignores.nicks", p)); }
+            if (EightBall)    { any = true; p.Message(Locale.Get("player.ignores.8ball", p)); }
+            if (DrawOutput)   { any = true; p.Message(Locale.Get("player.ignores.drawoutput", p)); }
+            if (WorldChanges) { any = true; p.Message(Locale.Get("player.ignores.worldchanges", p)); }
 
-            if (!any) p.Message("You are not ignoring anything.");
+            if (!any) p.Message(Locale.Get("player.ignores.nothing", p));
         }
     }
 }

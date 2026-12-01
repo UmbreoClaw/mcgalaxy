@@ -47,7 +47,7 @@ namespace MCGalaxy.Games
         protected virtual bool CheckRespawnAllowed(Player p, string action) {
             if (p.Game.Referee) return true;
 
-            p.Message("&WYou cannot {0} &Wwhile a game is running", action);
+            p.Message(Locale.Get("game.cannot_while_running", p), action);
             return false;
         }
 
@@ -69,12 +69,12 @@ namespace MCGalaxy.Games
         public virtual bool ClaimsMap(string map) { return false; }
         
         public virtual void OutputMapSummary(Player p, string map, LevelConfig cfg) {
-            p.Message("This map has &a{0} likes &Sand &c{1} dislikes",
+            p.Message(Locale.Get("game.map_likes", p),
                        cfg.Likes, cfg.Dislikes);
             string[] authors = cfg.Authors.SplitComma();
             if (authors.Length == 0) return;
             
-            p.Message("It was created by {0}", authors.Join(n => p.FormatNick(n)));
+            p.Message(Locale.Get("game.map_authors", p), authors.Join(n => p.FormatNick(n)));
         }
         
         public virtual void OutputMapInfo(Player p, string map, LevelConfig cfg) { }
@@ -168,7 +168,7 @@ namespace MCGalaxy.Games
             }
             
             if (reward == 0) return;
-            p.Message("&6You gained " + reward + " " + Server.Config.Currency);
+            p.Message(Locale.Get("game.money_gained", p), reward, Server.Config.Currency);
             p.SetMoney(p.money + reward);
         }
         
@@ -178,8 +178,7 @@ namespace MCGalaxy.Games
             else Map.Config.Dislikes++;
             Map.SaveSettings();
             
-            string prefix = like ? "&a" : "&cdis";
-            p.Message("You have {0}liked &Sthis map.", prefix);
+            p.Message(Locale.Get(like ? "game.map_liked" : "game.map_disliked", p));
         }
     }
 }

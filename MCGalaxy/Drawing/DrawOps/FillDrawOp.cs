@@ -43,8 +43,7 @@ namespace MCGalaxy.Drawing.Ops
         
         public override bool CanDraw(Vec3S32[] marks, Player p, long affected) {
             if (affected > p.group.DrawLimit) {
-                p.Message("You can only fill up to {0} blocks. " +
-                          "This fill would affect more than {0} blocks.", p.group.DrawLimit);
+                p.Message(Locale.Get("drawop.fill_limit", p), p.group.DrawLimit);
                 return false;
             }
             return true;

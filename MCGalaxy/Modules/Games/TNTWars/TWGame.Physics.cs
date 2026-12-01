@@ -49,15 +49,15 @@ namespace MCGalaxy.Modules.Games.TW
         
         bool CheckTNTPlace(Player p, TWData data, ushort x, ushort y, ushort z) {
             if (InZone(x, y, z, tntFreeZones)) {
-                p.Message("TNT cannot be placed in this area"); return false;
+                p.Message(Locale.Get("tw.tnt_zone_blocked", p)); return false;
             }
             if (cfg.MaxActiveTnt == 0) return true;
             
             if (data.TNTCounter == cfg.MaxActiveTnt) {
-                p.Message("TNT Wars: Maximum amount of TNT placed"); return false;
+                p.Message(Locale.Get("tw.tnt_max_placed", p)); return false;
             }
             if (data.TNTCounter > cfg.MaxActiveTnt) {
-                p.Message("TNT Wars: You are past the maximum amount of TNT that can be placed!"); return false;
+                p.Message(Locale.Get("tw.tnt_past_max", p)); return false;
             }
             return true;
         }
@@ -165,8 +165,8 @@ namespace MCGalaxy.Modules.Games.TW
                     plData.Health -= damage;
                     plData.HarmedBy = killer;
                     
-                    killer.Message("TNT Wars: You harmed " + pl.ColoredName);
-                    pl.Message("TNT Wars: You were harmed by " + killer.ColoredName);
+                    killer.Message(Locale.Get("tw.you_harmed", killer), pl.ColoredName);
+                    pl.Message(Locale.Get("tw.harmed_by", pl), killer.ColoredName);
                 }
             }
             
@@ -177,22 +177,22 @@ namespace MCGalaxy.Modules.Games.TW
                 
                 if (plData.HarmedBy != null && plData.HarmedBy != killer) {
                     Player assistant = plData.HarmedBy;
-                    suffix = " &S(with help from " + assistant.ColoredName + ")";
+                    suffix = string.Format(Locale.Get("tw.assist_suffix"), assistant.ColoredName);
                     
                     if (TeamKill(assistant, pl)) {
-                        assistant.Message("TNT Wars: - " + cfg.AssistScore + " points for team kill assist!");
+                        assistant.Message(Locale.Get("tw.assist_teamkill_penalty", assistant), cfg.AssistScore);
                         ChangeScore(assistant, -cfg.AssistScore);
                     } else {
-                        assistant.Message("TNT Wars: + " + cfg.AssistScore + " points for assist!");
+                        assistant.Message(Locale.Get("tw.assist_points", assistant), cfg.AssistScore);
                         ChangeScore(assistant, cfg.AssistScore);
                     }
                 }
                 
                 if (TeamKill(killer, pl)) {
-                    Map.Message("TNT Wars: " + killer.ColoredName + " &Steam killed " + pl.ColoredName + suffix);
+                    Map.Message(string.Format(Locale.Get("tw.team_killed"), killer.ColoredName, pl.ColoredName, suffix));
                     penalty += cfg.ScorePerKill;
                 } else {
-                    Map.Message("TNT Wars: " + killer.ColoredName + " &Skilled " + pl.ColoredName + suffix);
+                    Map.Message(string.Format(Locale.Get("tw.killed"), killer.ColoredName, pl.ColoredName, suffix));
                     kills += 1;
                 }
                 
@@ -206,22 +206,22 @@ namespace MCGalaxy.Modules.Games.TW
             if (kills > 0 && cfg.Streaks) {
                 if (data.KillStreak >= cfg.StreakOneAmount && data.KillStreak < cfg.StreakTwoAmount && data.LastKillStreakAnnounced != cfg.StreakOneAmount)
                 {
-                    killer.Message("TNT Wars: Kill streak of " + data.KillStreak + " (Multiplier of " + cfg.StreakOneMultiplier + ")");
-                    Map.Message(killer.ColoredName + " &Shas a kill streak of " + data.KillStreak);
+                    killer.Message(Locale.Get("tw.streak1", killer), data.KillStreak, cfg.StreakOneMultiplier);
+                    Map.Message(string.Format(Locale.Get("tw.streak1_broadcast"), killer.ColoredName, data.KillStreak));
                     data.ScoreMultiplier = cfg.StreakOneMultiplier;
                     data.LastKillStreakAnnounced = cfg.StreakOneAmount;
                 }
                 else if (data.KillStreak >= cfg.StreakTwoAmount && data.KillStreak < cfg.StreakThreeAmount && data.LastKillStreakAnnounced != cfg.StreakTwoAmount)
                 {
-                    killer.Message("TNT Wars: Kill streak of " + data.KillStreak + " (Multiplier of " + cfg.StreakTwoMultiplier + " and a bigger explosion!)");
-                    Map.Message(killer.ColoredName + " &Shas a kill streak of " + data.KillStreak + " and now has a bigger explosion for " + killer.pronouns.Object + " TNT!");
+                    killer.Message(Locale.Get("tw.streak2", killer), data.KillStreak, cfg.StreakTwoMultiplier);
+                    Map.Message(string.Format(Locale.Get("tw.streak2_broadcast"), killer.ColoredName, data.KillStreak, killer.pronouns.Object));
                     data.ScoreMultiplier = cfg.StreakTwoMultiplier;
                     data.LastKillStreakAnnounced = cfg.StreakTwoAmount;
                 }
                 else if (data.KillStreak >= cfg.StreakThreeAmount && data.LastKillStreakAnnounced != cfg.StreakThreeAmount)
                 {
-                    killer.Message("TNT Wars: Kill streak of " + data.KillStreak + " (Multiplier of " + cfg.StreakThreeMultiplier + " and you now have 1 extra health!)");
-                    Map.Message(killer.ColoredName + " &Shas a kill streak of " + data.KillStreak + " and now has 1 extra health!");
+                    killer.Message(Locale.Get("tw.streak3", killer), data.KillStreak, cfg.StreakThreeMultiplier);
+                    Map.Message(string.Format(Locale.Get("tw.streak3_broadcast"), killer.ColoredName, data.KillStreak));
                     data.ScoreMultiplier = cfg.StreakThreeMultiplier;
                     data.LastKillStreakAnnounced = cfg.StreakThreeAmount;
                     
@@ -231,7 +231,7 @@ namespace MCGalaxy.Modules.Games.TW
                         data.Health += 1;
                     }
                 } else {
-                    killer.Message("TNT Wars: Kill streak of " + data.KillStreak);
+                    killer.Message(Locale.Get("tw.streak", killer), data.KillStreak);
                 }
             }
             
@@ -241,11 +241,11 @@ namespace MCGalaxy.Modules.Games.TW
             if (points > 0) {
                 points = (int)(points * data.ScoreMultiplier);
                 ChangeScore(killer, points);
-                killer.Message("TNT Wars: + " + points + " points for " + kills + " kills");
+                killer.Message(Locale.Get("tw.kill_points", killer), points, kills);
             }
             if (penalty > 0) {
                 ChangeScore(killer, -penalty);
-                killer.Message("TNT Wars: - " + penalty + " points for team killing!");
+                killer.Message(Locale.Get("tw.teamkill_penalty", killer), penalty);
             }
         }
     }

@@ -29,16 +29,16 @@ namespace MCGalaxy.Modules.Games.ZS
         public override void Use(Player p, string message, CommandData data) {
             List<string> recent = ZSGame.Instance.Picker.RecentMaps;
             if (recent.Count == 0) {
-                p.Message("No maps have been used yet.");
+                p.Message(Locale.Get("zs.lastlevels.none", p));
             } else {
-                p.Message("Recent maps played (last map is most recent):");
+                p.Message(Locale.Get("zs.lastlevels.list", p));
                 p.Message("&f" + recent.Join());
             }
         }
         
         public override void Help(Player p) {
-            p.Message("&T/LastLevels");
-            p.Message("&HShows the maps most recently used for zombie survival rounds.");
+            p.Message(Locale.Get("zs.lastlevels.help1", p));
+            p.Message(Locale.Get("zs.lastlevels.help2", p));
         }
     }
 }

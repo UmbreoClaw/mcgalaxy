@@ -21,30 +21,59 @@ using System.IO;
 
 namespace MCGalaxy.Util 
 {
+    /// <summary> Supplies a text file's default contents when it is created. </summary>
+    /// <remarks> A named delegate rather than Func, so MCGalaxy still compiles on .NET 2.0. </remarks>
+    public delegate string[] TextFileDefaults();
+
     public delegate void TextFileChanged();
     
     /// <summary> Represents a text file and associated data for it </summary>
     public sealed class TextFile 
     {
         public readonly string Filename;
-        public readonly string[] DefaultText;        
+        public readonly string[] DefaultText;
         public TextFileChanged OnTextChanged;
-        
+        // Optional provider for default text resolved at creation time (e.g. so the
+        // content can depend on the configured server language). Takes priority over DefaultText.
+        public TextFileDefaults DefaultTextProvider;
+
         public TextFile(string filename, params string[] defaultText) {
             Filename    = filename;
             DefaultText = defaultText;
         }
-        
-        public void EnsureExists() {
-            if (File.Exists(Filename)) return;
-            
-            Logger.Log(LogType.SystemActivity, Filename + " does not exist, creating");
-            using (StreamWriter w = new StreamWriter(Filename)) {
-                if (DefaultText == null) return;
 
-                for (int i = 0; i < DefaultText.Length; i++) {
-                    w.WriteLine(DefaultText[i]);
+        public void EnsureExists() {
+            if (File.Exists(Filename) && !HasOnlyKeyNames()) return;
+
+            Logger.Log(LogType.SystemActivity, File.Exists(Filename)
+                       ? Filename + " only contained translation key names, regenerating it"
+                       : Filename + " does not exist, creating");
+            string[] defaultText = DefaultTextProvider != null ? DefaultTextProvider() : DefaultText;
+            using (StreamWriter w = new StreamWriter(Filename)) {
+                if (defaultText == null) return;
+
+                for (int i = 0; i < defaultText.Length; i++) {
+                    w.WriteLine(defaultText[i]);
                 }
+            }
+        }
+        
+        /// <summary> Older builds could write raw translation key names (e.g. "welcome.default")
+        /// into default files when the locale folder wasn't found. Such a file contains nothing
+        /// but key names, so it is safe to regenerate; anything a person wrote is kept. </summary>
+        bool HasOnlyKeyNames() {
+            if (DefaultTextProvider == null) return false;
+            try {
+                bool any = false;
+                foreach (string raw in File.ReadAllLines(Filename)) {
+                    string line = raw.Trim();
+                    if (line.Length == 0) continue;
+                    if (Locale.IsMissing(line, Locale.Get(line, "en"))) return false;
+                    any = true;
+                }
+                return any;
+            } catch {
+                return false;
             }
         }
         
@@ -83,8 +112,8 @@ namespace MCGalaxy.Util
                                         "// Lines should be formatted like this:",
                                         "// $website:http://example.org",
                                         "// That would replace '$website' in any message to 'http://example.org'") },
-            { "Welcome", new TextFile(Paths.WelcomeFile, "Welcome to my server!") },
-            { "Eat", new TextFile(Paths.EatMessagesFile, "guzzled a grape", "chewed a cherry", "ate an avocado") },
+            { "Welcome", new TextFile(Paths.WelcomeFile) { DefaultTextProvider = () => new string[] { Locale.Get("welcome.default") } } },
+            { "Eat", new TextFile(Paths.EatMessagesFile) { DefaultTextProvider = DefaultEatText } },
             { "Profanity filter", new TextFile(Paths.BadWordsFile,
                                                "# This file is a list of words to remove via the profanity filter",
                                                "# Each word to remove must be on an individual line") },
@@ -100,5 +129,14 @@ namespace MCGalaxy.Util
                                     "Not likely.", "Very likely.", "Impossible!", "No.", 
                                     "Yes.", "Definitely!", "Do some more thinking.") },
         };
+
+        /// <summary> Default /eat messages, written in the server's configured language. </summary>
+        /// <remarks> The // comment lines and the @p tokens must stay intact, as /eat parses them. </remarks>
+        static string[] DefaultEatText() {
+            string[] lines = new string[11];
+            for (int i = 0; i < 8; i++) lines[i]     = Locale.Get("eat.file_comment" + (i + 1));
+            for (int i = 0; i < 3; i++) lines[8 + i] = Locale.Get("eat.default" + (i + 1));
+            return lines;
+        }
     }
 }

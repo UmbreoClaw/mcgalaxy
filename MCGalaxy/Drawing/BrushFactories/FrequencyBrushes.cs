@@ -107,12 +107,11 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Random"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [block1/frequency] [block2]..",
-            "&HDraws by randomly selecting blocks from the given [blocks].",
-            "&Hfrequency is optional (defaults to 1), and specifies the number of times " +
-            "the block should appear (as a fraction of the total of all the frequencies).",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.random.help1"),
+                Locale.Get("drawop.brush.random.help2"),
+                Locale.Get("drawop.brush.random.help3"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             List<BlockID> toAffect;
@@ -132,12 +131,11 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Gradient"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: <axis> [block1/frequency] [block2]..",
-            "&HDraws by linearly selecting blocks from the given [blocks].",
-            "&Hfrequency is optional (defaults to 1), and specifies the number of times " +
-            "the block should appear (as a fraction of the total of all the frequencies).",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.gradient.help1"),
+                Locale.Get("drawop.brush.gradient.help2"),
+                Locale.Get("drawop.brush.gradient.help3"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             CustomModelAnimAxis axis = GetAxis(ref args);

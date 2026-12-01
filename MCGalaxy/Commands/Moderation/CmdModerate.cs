@@ -25,16 +25,16 @@ namespace MCGalaxy.Commands.Moderation {
             if (message.Length > 0) { Help(p); return; }
 
             if (Server.chatmod) {
-                Chat.MessageAll("Chat moderation has been disabled. Everyone can now speak.");
+                Chat.MessageAll(Locale.Get("cmd.moderate.disabled"));
             } else {
-                Chat.MessageAll("Chat moderation engaged! Silence the plebians!");
+                Chat.MessageAll(Locale.Get("cmd.moderate.enabled"));
             }
             Server.chatmod = !Server.chatmod;
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Moderate &H- Toggles chat moderation status.");
-            p.Message("&HWhen enabled, only players with &T/Voice &Hmay speak.");
+            p.Message(Locale.Get("cmd.moderate.help1", p));
+            p.Message(Locale.Get("cmd.moderate.help2", p));
         }
     }
 }

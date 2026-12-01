@@ -48,7 +48,9 @@ namespace MCGalaxy.Modules.Security
         }
         
         void HandleConnectionReceived(Socket s, ref bool cancel, ref bool announce) {
-            IPAddress ip = SocketUtil.GetIP(s);
+            IPAddress ip = null;
+            try { ip = SocketUtil.GetIP(s); } catch (SocketException) { return; }
+            
             if (!Server.Config.IPSpamCheck || IPAddress.IsLoopback(ip)) return;
             
             DateTime now = DateTime.UtcNow;
@@ -98,7 +100,7 @@ namespace MCGalaxy.Modules.Security
             
             // do this outside lock since we want to minimise time spent locked
             TimeSpan delta = blockedUntil - now;
-            p.Leave("Too many connections too quickly! Wait " + delta.Shorten(true) + " before joining");            
+            p.Leave(string.Format(Locale.Get("ipthrottle.too_many_connections", p), delta.Shorten(true)));            
             p.cancelconnecting = true;
         }
         

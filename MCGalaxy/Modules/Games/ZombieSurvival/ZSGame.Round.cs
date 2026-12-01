@@ -52,7 +52,7 @@ namespace MCGalaxy.Modules.Games.ZS
         
         void StartRound(List<Player> players) {
             TimeSpan duration = Map.Config.RoundTime;
-            Map.Message("This round will last for &a" + duration.Shorten(true, true));
+            Map.Message(string.Format(Locale.Get("zs.round_duration"), duration.Shorten(true, true)));
             RoundEnd = DateTime.UtcNow.Add(duration);
             
             Player[] online = PlayerInfo.Online.Items;
@@ -69,7 +69,7 @@ namespace MCGalaxy.Modules.Games.ZS
                 QueuedZombie = null;
             } while (first == null || first.level != Map);
             
-            Map.Message("&c" + first.DisplayName + " &Sstarted the infection!");
+            Map.Message(string.Format(Locale.Get("zs.started_infection"), first.DisplayName));
             InfectPlayer(first, null);
         }
         
@@ -88,14 +88,14 @@ namespace MCGalaxy.Modules.Games.ZS
                 }
                 
                 if (seconds <= 5 && seconds != lastCountdown) {
-                    string suffix = seconds == 1 ? " &4second" : " &4seconds";
-                    MessageMap(CpeMessageType.Announcement, 
-                               "&4Ending in &f" + seconds + suffix);
+                    string format = seconds == 1 ? Locale.Get("zs.ending_in_second") : Locale.Get("zs.ending_in_seconds");
+                    MessageMap(CpeMessageType.Announcement,
+                               string.Format(format, seconds));
                     lastCountdown = seconds;
                 }
                 
                 // Update the round time left shown in the top right
-                string timeLeft = GetTimeLeft(seconds);
+                string timeLeft = GetTimeLeft(seconds, null);
                 if (lastTimeLeft != timeLeft) {
                     UpdateAllStatus1();
                     lastTimeLeft = timeLeft;
@@ -130,9 +130,9 @@ namespace MCGalaxy.Modules.Games.ZS
                         if (lastKiller == killer.name) {
                             infectCombo++;
                             if (infectCombo >= 2) {
-                                killer.Message("You gained " + (2 + infectCombo) + " " + Server.Config.Currency);
+                                killer.Message(Locale.Get("zs.combo_reward", killer), 2 + infectCombo, Server.Config.Currency);
                                 killer.SetMoney(killer.money + (2 + infectCombo));
-                                Map.Message("&c" + killer.DisplayName + " &Sis on a rampage! " + (infectCombo + 1) + " infections in a row!");
+                                Map.Message(string.Format(Locale.Get("zs.rampage"), killer.DisplayName, infectCombo + 1));
                             }
                         } else {
                             infectCombo = 0;
@@ -161,7 +161,7 @@ namespace MCGalaxy.Modules.Games.ZS
                 
                 DateTime end = data.InvisibilityEnd;
                 if (now >= end) {
-                    p.Message("&cYou are &bvisible &cagain");
+                    p.Message(Locale.Get("zs.visible_again", p));
                     ResetInvisibility(p, data);
                     continue;
                 }
@@ -170,7 +170,7 @@ namespace MCGalaxy.Modules.Games.ZS
                 if (left == data.InvisibilityTime) continue;
                 data.InvisibilityTime = left;
                 
-                string msg = "&bInvisibility for &a" + left;
+                string msg = string.Format(Locale.Get("zs.invisibility_left", p), left);
                 if (p.Supports(CpeExt.MessageTypes)) {
                     p.SendCpeMessage(CpeMessageType.BottomRight2, msg);
                 } else {
@@ -183,10 +183,10 @@ namespace MCGalaxy.Modules.Games.ZS
             ZSData data = Get(p);
             if (!data.PledgeSurvive) return;
             data.PledgeSurvive = false;
-            Map.Message("&c" + p.DisplayName + " &Sbroke "+p.pronouns.Object+" pledge of not being infected.");
+            Map.Message(string.Format(Locale.Get("zs.pledge_broken"), p.DisplayName, p.pronouns.Object));
             
             if (killer == null) {
-                p.Message("As this was an automatic infection, you have not lost any &3" + Server.Config.Currency);
+                p.Message(Locale.Get("zs.auto_infect_no_loss", p), Server.Config.Currency);
             } else {
                 p.SetMoney(Math.Max(p.money - 2, 0));
             }
@@ -199,13 +199,13 @@ namespace MCGalaxy.Modules.Games.ZS
             
             Player setter = PlayerInfo.FindExact(bounty.Origin);
             if (pKiller == null) {
-                Map.Message("Bounty on " + p.ColoredName + " &Sis no longer active");
+                Map.Message(string.Format(Locale.Get("zs.bounty_inactive"), p.ColoredName));
                 if (setter != null) setter.SetMoney(setter.money + bounty.Amount);
             } else if (setter == null) {
-                pKiller.Message("Cannot collect the bounty, as the player who set it is offline.");
+                pKiller.Message(Locale.Get("zs.bounty_setter_offline", pKiller));
             } else {
-                Map.Message("&c" + pKiller.DisplayName + " &Scollected the bounty of &a" +
-                              bounty.Amount + " &S" + Server.Config.Currency + " on " + p.ColoredName);
+                Map.Message(string.Format(Locale.Get("zs.bounty_collected"),
+                              pKiller.DisplayName, bounty.Amount, Server.Config.Currency, p.ColoredName));
                 pKiller.SetMoney(pKiller.money + bounty.Amount);
             }
         }
@@ -237,11 +237,11 @@ namespace MCGalaxy.Modules.Games.ZS
             
             if (!Running) return;
             Player[] alive = Alive.Items, dead = Infected.Items;
-            Map.Message("&aThe game has ended!");
+            Map.Message(Locale.Get("zs.game_ended"));
             
-            if (alive.Length == 0) Map.Message("&4Zombies have won this round.");
-            else if (alive.Length == 1) Map.Message("&2Congratulations to the sole survivor:");
-            else Map.Message("&2Congratulations to the survivors:");
+            if (alive.Length == 0) Map.Message(Locale.Get("zs.zombies_won"));
+            else if (alive.Length == 1) Map.Message(Locale.Get("zs.sole_survivor"));
+            else Map.Message(Locale.Get("zs.survivors"));
             AnnounceWinners(alive, dead);
             
             Map.Config.RoundsPlayed++;
@@ -269,18 +269,18 @@ namespace MCGalaxy.Modules.Games.ZS
                 if (Get(dead[i]).CurrentInfected == maxKills) count++;
             }
             
-            string group = count == 1 ? " zombie " : " zombies ";
-            string suffix = maxKills == 1 ? " &Skill" : " &Skills";
+            string key;
+            if (count == 1) key = maxKills == 1 ? "zs.best_zombie_kill"  : "zs.best_zombie_kills";
+            else            key = maxKills == 1 ? "zs.best_zombies_kill" : "zs.best_zombies_kills";
             StringFormatter<Player> formatter = p => Get(p).CurrentInfected == maxKills ? p.ColoredName : null;
-            Map.Message("&8Best" + group + "&S(&b" + maxKills + suffix + "&S)&8: " + dead.Join(formatter));
+            Map.Message(string.Format(Locale.Get(key), maxKills, dead.Join(formatter)));
         }
 
         void IncreaseAliveStats(Player p) {
             ZSData data = Get(p);
 
             if (data.PledgeSurvive) {
-                p.Message("You received &a5 &3" + Server.Config.Currency +
-                          " &Sfor successfully pledging that you would survive.");
+                p.Message(Locale.Get("zs.pledge_reward", p), Server.Config.Currency);
                 p.SetMoney(p.money + 5);
             }
             
@@ -305,7 +305,7 @@ namespace MCGalaxy.Modules.Games.ZS
                 data.PledgeSurvive = false;
                 
                 if (pl.Game.Referee) {
-                    pl.Message("You gained one " + Server.Config.Currency + " because you're a ref. Would you like a medal as well?");
+                    pl.Message(Locale.Get("zs.referee_reward", pl), Server.Config.Currency);
                     pl.SetMoney(pl.money + 1);
                 }
                 
@@ -316,7 +316,7 @@ namespace MCGalaxy.Modules.Games.ZS
 
         void RewardMoney(Player p, ZSData data, Player[] alive, Random rnd) {
             if (p.IsLikelyInsideBlock()) {
-                p.Message("You may not hide inside a block! No " + Server.Config.Currency + " for you.");
+                p.Message(Locale.Get("zs.hiding_in_block", p), Server.Config.Currency);
                 return;
             }
             
@@ -336,11 +336,11 @@ namespace MCGalaxy.Modules.Games.ZS
         public override void OutputTimeInfo(Player p) {
             TimeSpan delta = RoundEnd - DateTime.UtcNow;
             if (delta.TotalSeconds > 0) {
-                p.Message("&a{0} &Suntil the round ends.", delta.Shorten(true));
+                p.Message(Locale.Get("zs.until_round_ends", p), delta.Shorten(true));
             } else {
                 delta = RoundStart - DateTime.UtcNow;
                 if (delta.TotalSeconds > 0)
-                    p.Message("&a{0} &Suntil the round starts.", delta.Shorten(true));
+                    p.Message(Locale.Get("zs.until_round_starts", p), delta.Shorten(true));
             }
         }
     }

@@ -31,7 +31,7 @@ namespace MCGalaxy.Commands.Building {
 
         public override void Use(Player p, string message, CommandData data) {
             if (message.Length == 0) {
-                p.Message("Your current transform is: " + p.Transform.Name); return;
+                p.Message(Locale.Get("cmd.transform.current", p), p.Transform.Name); return;
             }
         	
             string[] args = message.SplitSpaces(2);
@@ -45,15 +45,15 @@ namespace MCGalaxy.Commands.Building {
             Transform instance = transform.Construct(p, args.Length == 1 ? "" : args[1]);
             if (instance == null) return;
             
-            p.Message("Set your transform to: " + transform.Name);
+            p.Message(Locale.Get("cmd.transform.set", p), transform.Name);
             p.Transform = instance;
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Transform [name] <transform args>");
-            p.Message("&HSets your current transform to the transform with that name.");
-            p.Message("&T/Help Transform [name]");
-            p.Message("&HOutputs the help for the transform with that name.");
+            p.Message(Locale.Get("cmd.transform.help1", p));
+            p.Message(Locale.Get("cmd.transform.help2", p));
+            p.Message(Locale.Get("cmd.transform.help3", p));
+            p.Message(Locale.Get("cmd.transform.help4", p));
             TransformFactory.List(p);
         }
         

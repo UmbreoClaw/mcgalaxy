@@ -26,7 +26,7 @@ namespace MCGalaxy.Commands.Building {
         
         protected override int MarksCount { get { return 1; } }
         protected override string SelectionType { get { return "location"; } }
-        protected override string PlaceMessage { get { return "Select where you wish your tree to grow"; } }
+        protected override string PlaceMessage { get { return "cmd.tree.place_msg"; } }
         
         protected override DrawOp GetDrawOp(DrawArgs dArgs) {
             string[] args = dArgs.Message.SplitSpaces(3);            
@@ -62,9 +62,9 @@ namespace MCGalaxy.Commands.Building {
         }
 
         public override void Help(Player p) {
-            p.Message("&T/Tree [type] <brush args> &H- Draws a tree.");
-            p.Message("&T/Tree [type] [size/height] <brush args>");
-            p.Message("&H  Types: &f{0}", Tree.TreeTypes.Join(t => t.Key));
+            p.Message(Locale.Get("cmd.tree.help1", p));
+            p.Message(Locale.Get("cmd.tree.help2", p));
+            p.Message(Locale.Get("cmd.tree.help3", p), Tree.TreeTypes.Join(t => t.Key));
             p.Message(BrushHelpLine);
         }
     }

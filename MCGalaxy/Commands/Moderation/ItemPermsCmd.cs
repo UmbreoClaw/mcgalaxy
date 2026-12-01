@@ -28,7 +28,7 @@ namespace MCGalaxy.Commands.Moderation
                                 string actionNoun, string actionAdjective) {
             string grpName = args[1];          
             if (!perms.UsableBy(data.Rank)) {
-                p.Message("You rank cannot {1} this {0}.", type, actionNoun); return null;
+                p.Message(Locale.Get("cmd.itemperms.rank_cannot", p), type, actionNoun); return null;
             }
             
             if (grpName[0] == '+') {
@@ -42,7 +42,7 @@ namespace MCGalaxy.Commands.Moderation
                 if (grp == null) return null;
 
                 if (data.Rank == grp.Permission) {
-                    p.Message("&WCannot deny permissions for your own rank"); return null;
+                    p.Message(Locale.Get("cmd.itemperms.deny_own_rank", p)); return null;
                 }
                 
                 perms.Disallow(grp.Permission);
@@ -61,7 +61,7 @@ namespace MCGalaxy.Commands.Moderation
             if (grp == null) return null;
             
             if (grp.Permission > data.Rank) {
-                p.Message("&WCannot set permissions to a rank higher than yours."); return null;
+                p.Message(Locale.Get("cmd.itemperms.rank_too_high", p)); return null;
             }
             return grp;
         }

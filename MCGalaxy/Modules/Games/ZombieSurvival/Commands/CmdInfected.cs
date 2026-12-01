@@ -29,15 +29,15 @@ namespace MCGalaxy.Modules.Games.ZS
         public override void Use(Player p, string message, CommandData data) {
             List<Player> infected = PlayerInfo.OnlyCanSee(p, data.Rank,
                                                           ZSGame.Instance.Infected.Items);
-            if (infected.Count == 0) { p.Message("No one is infected"); return; }
+            if (infected.Count == 0) { p.Message(Locale.Get("zs.infected.none", p)); return; }
             
-            p.Message("Players who are &cinfected &Sare:");
+            p.Message(Locale.Get("zs.infected.list", p));
             p.Message(infected.Join(pl => "&c" + pl.DisplayName + "&S"));
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Infected");
-            p.Message("&HShows who is infected/a zombie");
+            p.Message(Locale.Get("zs.infected.help1", p));
+            p.Message(Locale.Get("zs.infected.help2", p));
         }
     }
 }

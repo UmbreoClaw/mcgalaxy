@@ -90,6 +90,7 @@ namespace MCGalaxy.Modules.Relay.Discord
             socket.OnMessageCreate = HandleMessageEvent;
             socket.OnChannelCreate = HandleChannelEvent;
             socket.OnGatewayEvent  = HandleGatewayEvent;
+            
             socket.Connect();
         }
                 
@@ -503,8 +504,8 @@ namespace MCGalaxy.Modules.Relay.Discord
             List<OnlineListEntry> entries = PlayerInfo.GetOnlineList(p, p.Rank, out total);
             
             embed.Color  = Config.EmbedColor;
-            embed.Title  = string.Format("{0} player{1} currently online",
-                                        total, total.Plural());
+            embed.Title  = string.Format(Locale.Get(total == 1 ? "relay.discord_online_one" : "relay.discord_online_many"),
+                                        total);
             
             foreach (OnlineListEntry e in entries) 
             {
@@ -556,11 +557,11 @@ namespace MCGalaxy.Modules.Relay.Discord
             {
                 Level lvl = game.Map;
                 if (!game.Running || lvl == null) continue;
-                sb.Append(BOLD + game.GameName + BOLD + " is running on " + lvl.name + "\n");
+                sb.Append(string.Format(Locale.Get("relay.discord_game_running"), BOLD + game.GameName + BOLD, lvl.name) + "\n");
             }
             
             if (sb.Length == 0) return;
-            embed.Fields.Add("Running games", ConvertMessage(sb.ToString()));
+            embed.Fields.Add(Locale.Get("relay.discord_running_games"), ConvertMessage(sb.ToString()));
         }
         
         

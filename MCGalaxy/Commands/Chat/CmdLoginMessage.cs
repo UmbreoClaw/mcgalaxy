@@ -23,6 +23,7 @@ namespace MCGalaxy.Commands.Chatting
         public override string name { get { return "LoginMessage"; } }
         public override string shortcut { get { return "LoginMsg"; } }
         public override string type { get { return CommandTypes.Chat; } }
+        public override bool MessageBlockRestricted { get { return true; } }
         public override LevelPermission defaultRank { get { return LevelPermission.Operator; } }
         public override CommandPerm[] ExtraPerms {
             get { return new[] { new CommandPerm(LevelPermission.Operator, "can change the login message of others") }; }
@@ -42,12 +43,12 @@ namespace MCGalaxy.Commands.Chatting
         }
         
         public override void Help(Player p) {
-            p.Message("&T/LoginMessage <message>");
-            p.Message("&H Sets your login message");
-            p.Message("&T/OLoginMessage [player] <message>");
-            p.Message("&H Sets the login message of another player");
-            p.Message("&H  Leave <message> blank to reset it.");
-            p.Message("&HYour login message is currently: &S{0}", PlayerInfo.GetLoginMessage(p));
+            p.Message(Locale.Get("loginmessage.help1", p));
+            p.Message(Locale.Get("loginmessage.help2", p));
+            p.Message(Locale.Get("loginmessage.help3", p));
+            p.Message(Locale.Get("loginmessage.help4", p));
+            p.Message(Locale.Get("loginmessage.help5", p));
+            p.Message(Locale.Get("loginmessage.current", p), PlayerInfo.GetLoginMessage(p));
         }
     }
 }

@@ -33,8 +33,8 @@ namespace MCGalaxy.Modules.Compiling
                 if (comp.ShortName.CaselessEq(name)) return comp;
             }
             
-            p.Message("&WUnknown language \"{0}\"", name);
-            p.Message("&HAvailable languages: &f{0}",
+            p.Message(Locale.Get("compiler.unknown_language", p), name);
+            p.Message(Locale.Get("compiler.available_languages", p),
                       ICompiler.Compilers.Join(c => c.ShortName + " (" + c.FullName + ")"));
             return null;
         }
@@ -44,7 +44,7 @@ namespace MCGalaxy.Modules.Compiling
             string path   = compiler.CommandPath(name);
             string source = compiler.GenExampleCommand(name);
             
-            return CreateFile(p, name, path, "command &fCmd", source);
+            return CreateFile(p, name, path, Locale.Get("compiler.example_type_command", p), source);
         }
         
         public static bool CreatePlugin(Player p, string name, ICompiler compiler) {
@@ -52,17 +52,17 @@ namespace MCGalaxy.Modules.Compiling
             string creator = p.IsSuper ? Server.Config.Name : p.truename;
             string source  = compiler.GenExamplePlugin(name, creator);
             
-            return CreateFile(p, name, path, "plugin &f", source);
+            return CreateFile(p, name, path, Locale.Get("compiler.example_type_plugin", p), source);
         }
         
         static bool CreateFile(Player p, string name, string path, string type, string source) {
             if (File.Exists(path)) {
-                p.Message("File {0} already exists. Choose another name.", path); 
+                p.Message(Locale.Get("compiler.file_exists", p), path); 
                 return false;
             }
             
             File.WriteAllText(path, source);
-            p.Message("Successfully saved example {2}{0} &Sto {1}", name, path, type);
+            p.Message(Locale.Get("compiler.saved_example", p), name, path, type);
             return true;
         }
 
@@ -78,13 +78,13 @@ namespace MCGalaxy.Modules.Compiling
             {
                 if (File.Exists(path)) continue;
                 
-                p.Message("File &9{0} &Snot found.", path);
+                p.Message(Locale.Get("compiler.file_not_found", p), path);
                 return false;
             }
             
             ICompilerErrors errors = compiler.Compile(srcs, dst, true);
             if (!errors.HasErrors) {
-                p.Message("{0} compiled successfully from {1}", 
+                p.Message(Locale.Get("compiler.compiled", p), 
                         type, srcs.Join(file => Path.GetFileName(file)));
                 return true;
             }
@@ -105,9 +105,9 @@ namespace MCGalaxy.Modules.Compiling
             }
             
             if (logged < errors.Count) {
-                p.Message(" &W.. and {0} more", errors.Count - logged);
+                p.Message(Locale.Get("compiler.and_more", p), errors.Count - logged);
             }
-            p.Message("&WCompiling failed. See " + ICompiler.ERROR_LOG_PATH + " for more detail");
+            p.Message(Locale.Get("compiler.failed", p), ICompiler.ERROR_LOG_PATH);
         }
     }
 }

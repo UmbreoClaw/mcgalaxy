@@ -68,13 +68,13 @@ namespace MCGalaxy {
         }
 
         public static void ListFor(Player p) {
-            p.Message("&HPresets: &f{0}", Presets.Join(pr => pr.Key));
+            p.Message(Locale.Get("level.env.presets", p), Presets.Join(pr => pr.Key));
 
             string[] files = FileIO.TryGetFiles(FOLDER, "*" + FILE_EXTENSION);
             if (files == null) return;
 
             string all = files.Join(f => Path.GetFileNameWithoutExtension(f));
-            if (all.Length > 0) p.Message("&HCustom presets: &f" + all);
+            if (all.Length > 0) p.Message(Locale.Get("level.env.custom_presets", p), all);
         }
     }
 }

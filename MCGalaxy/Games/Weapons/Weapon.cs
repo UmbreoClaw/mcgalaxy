@@ -67,12 +67,12 @@ namespace MCGalaxy.Games
         
         /// <summary> Called when the given player engages/equips this weapon </summary>
         protected virtual void OnEnabled(Player p, bool clickToActivate) {
-            p.Message("{0} engaged, {1}fire at will", Name, clickToActivate ? "click to " : "");
+            p.Message(Locale.Get(clickToActivate ? "game.weapon.engaged_click" : "game.weapon.engaged", p), Name);
         }
         
         /// <summary> Called when given player disengages/releases this weapon </summary>
         protected virtual void OnDisabled(Player p) {
-            p.Message(Name + " disabled");    
+            p.Message(Locale.Get("game.weapon.disabled", p), Name);    
         }
         
         

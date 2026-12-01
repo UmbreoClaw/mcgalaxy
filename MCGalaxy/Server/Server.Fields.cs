@@ -22,6 +22,11 @@ using MCGalaxy.Tasks;
 
 namespace MCGalaxy 
 {
+    /// <summary> Picks the server language on first startup. Given the available locale codes,
+    /// returns the chosen code, or null to keep the default. </summary>
+    /// <remarks> A named delegate rather than Func, so MCGalaxy still compiles on .NET 2.0. </remarks>
+    public delegate string LanguageSelector(List<string> locales);
+
     public sealed partial class Server 
     {
         public static bool cancelcommand;        
@@ -40,7 +45,7 @@ namespace MCGalaxy
         public static PlayerMetaList Notes = new PlayerMetaList("text/notes.txt");
         
         /// <summary> *** DO NOT USE THIS! *** Use VersionString, as this field is a constant and is inlined if used. </summary>
-        public const string InternalVersion = "1.9.5.3";
+        public const string InternalVersion = "1.9.5.4";
         public static string Version { get { return InternalVersion; } }
         
         public static string SoftwareName = "MCGalaxy";
@@ -55,10 +60,18 @@ namespace MCGalaxy
 
         //Other
         public static bool SetupFinished, CLIMode;
+
+        /// <summary> Optional handler invoked on first-time startup (when no server.properties
+        /// exists yet) to let the user pick the server language. Given the list of available
+        /// locale codes, returns the chosen code, or null to keep the default. Frontends
+        /// (CLI/GUI) set this to provide a console prompt or a dialog. </summary>
+        public static LanguageSelector StartupLanguageSelector;
         
         public static PlayerList whiteList, invalidIds;
         public static PlayerList ignored, hidden, agreed, vip, noEmotes, lockdown;
         public static PlayerExtList models, skins, reach, rotations, modelScales;
+        /// <summary> Each player's chosen display language (set with /Language). </summary>
+        public static PlayerExtList languages;
         public static PlayerExtList bannedIP, frozen, muted, tempBans, tempRanks;
         
         public static readonly List<string> Devs = new List<string>() { "Hetal", "UclCommander" };

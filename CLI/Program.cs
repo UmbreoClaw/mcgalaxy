@@ -16,6 +16,7 @@
     permissions and limitations under the Licenses.
  */
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -54,7 +55,11 @@ namespace MCGalaxy.Cli {
         
         static void SetCurrentDirectory() {
 #if !MCG_STANDALONE
-            string path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            // Single-file (standalone) builds report an empty Location; BaseDirectory still
+            //  points at the executable's folder, so server files stay next to the executable
+            string location = Assembly.GetExecutingAssembly().Location;
+            string path = String.IsNullOrEmpty(location) ? AppDomain.CurrentDomain.BaseDirectory
+                                                        : Path.GetDirectoryName(location);
             try {
                 Environment.CurrentDirectory = path;
             } catch {
@@ -76,7 +81,9 @@ namespace MCGalaxy.Cli {
             }
         	
 #if !MCG_STANDALONE
-            Server.RestartPath = Assembly.GetEntryAssembly().Location;
+            string entry = Assembly.GetEntryAssembly().Location;
+            // Single-file builds have no separate entry assembly file: restart the executable itself
+            Server.RestartPath = String.IsNullOrEmpty(entry) ? Server.GetRuntimeExePath() : entry;
 #endif
         }
         
@@ -90,6 +97,7 @@ namespace MCGalaxy.Cli {
                 Updater.NewerVersionDetected += LogNewerVersionDetected;
                 
                 EnableCLIMode();
+                Server.StartupLanguageSelector = SelectLanguage;
                 Server.Start();
                 Console.Title = Server.Config.Name + " - " + Server.SoftwareNameVersioned;
                 Console.CancelKeyPress += OnCancelKeyPress;
@@ -102,6 +110,37 @@ namespace MCGalaxy.Cli {
             }
         }
         
+        // First-run prompt: let the user choose the server language from the console.
+        static string SelectLanguage(List<string> locales) {
+            Write("&e============================================");
+            Write("&eFirst-time setup: choose the server language");
+            Write("&e============================================");
+            for (int i = 0; i < locales.Count; i++) {
+                Write("  &b" + (i + 1) + "&S) " + locales[i]);
+            }
+            Write("&eEnter a number or language code (or press Enter for 'en'):");
+
+            string line;
+            try {
+                line = Console.ReadLine();
+            } catch {
+                return null; // non-interactive stdin - keep default
+            }
+            if (line == null) return null;
+            line = line.Trim();
+            if (line.Length == 0) return null;
+
+            int idx;
+            if (int.TryParse(line, out idx) && idx >= 1 && idx <= locales.Count) {
+                return locales[idx - 1];
+            }
+            foreach (string code in locales) {
+                if (code.CaselessEq(line)) return code;
+            }
+            Write("&cUnrecognised choice - keeping default language.");
+            return null;
+        }
+
         static void OnCancelKeyPress(object sender, ConsoleCancelEventArgs e) {
             switch (e.SpecialKey) {
                 case ConsoleSpecialKey.ControlBreak:

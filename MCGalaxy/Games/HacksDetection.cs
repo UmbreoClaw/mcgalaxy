@@ -31,8 +31,8 @@ namespace MCGalaxy.Games {
             DateTime now = DateTime.UtcNow;
             if (now < lastWarn) return;
             
-            player.Message("&4Do not {0} &W- ops have been warned.", action);
-            Chat.MessageFromOps(player, "λNICK &4appears to be " + action + "ing");
+            player.Message(Locale.Get("game.hacks_warn", player), action);
+            Chat.MessageFromOps(player, string.Format(Locale.Get("game.hacks_ops"), action));
             Logger.Log(LogType.SuspiciousActivity, "{0} appears to be {1}ing", player.name, action);
             lastWarn = now.AddSeconds(5);
         }

@@ -60,7 +60,7 @@ namespace MCGalaxy.Drawing.Ops
             }
             
             Source = null;
-            Player.Message("Finished printing image using {0} palette.", Palette.Name);
+            Player.Message(Locale.Get("drawop.imageprint.finished", Player), Palette.Name);
         }
         
         void CalcLayerColors() {

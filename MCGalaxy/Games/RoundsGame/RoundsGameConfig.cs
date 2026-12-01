@@ -95,9 +95,9 @@ namespace MCGalaxy.Games
             string coloredName = lvlCfg.Color + map;
             
             if (cfg.Maps.CaselessContains(map)) {
-                p.Message("{0} &Sis already in the list of {1} maps", coloredName, game.GameName);
+                p.Message(Locale.Get("game.rounds.map_already_listed", p), coloredName, game.GameName);
             } else {
-                p.Message("Added {0} &Sto the list of {1} maps", coloredName, game.GameName);
+                p.Message(Locale.Get("game.rounds.map_added", p), coloredName, game.GameName);
                 cfg.Maps.Add(map);
                 if (!cfg.AllowAutoload) lvlCfg.LoadOnGoto = false;
                 
@@ -112,9 +112,9 @@ namespace MCGalaxy.Games
             string coloredName = lvlCfg.Color + map;
                 
             if (!cfg.Maps.CaselessRemove(map)) {
-                p.Message("{0} &Swas not in the list of {1} maps", coloredName, game.GameName);
+                p.Message(Locale.Get("game.rounds.map_not_listed", p), coloredName, game.GameName);
             } else {
-                p.Message("Removed {0} &Sfrom the list of {1} maps", coloredName, game.GameName);
+                p.Message(Locale.Get("game.rounds.map_removed", p), coloredName, game.GameName);
                 lvlCfg.AutoUnload = true;
                 if (!cfg.AllowAutoload) lvlCfg.LoadOnGoto = true;
                 

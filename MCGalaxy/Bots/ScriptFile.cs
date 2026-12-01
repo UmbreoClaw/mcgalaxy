@@ -19,13 +19,33 @@ using System;
 using System.IO;
 using MCGalaxy.Commands;
 
-namespace MCGalaxy.Bots {
-    public static class ScriptFile {
+namespace MCGalaxy.Bots 
+{
+    public static class ScriptFile 
+    {      
+        public const string SCRIPTS_DIR = "bots";
+        public const string DELETED_DIR = "bots/deleted";
+        
+        public static string[] GetAll() { return Directory.GetFiles(SCRIPTS_DIR); }
+        
+        public static string GetPath(string ai) { return SCRIPTS_DIR + "/" + ai; }
+        
+        public static string GetDeletedPath(string ai) { return DELETED_DIR + "/" + ai; }
+        
+        public static string[] GetAllNames() {
+            string[] files = GetAll();
+            for (int i = 0; i < files.Length; i++)
+            {
+                files[i] = Path.GetFileName(files[i]);
+            }
+            return files;
+        }
+        
         
         public static bool Parse(Player p, PlayerBot bot, string ai) {
-            string path = "bots/" + ai;
+            string path = GetPath(ai);
             if (!File.Exists(path)) {
-                p.Message("Could not find specified AI."); return false;
+                p.Message(Locale.Get("bot.ai_not_found", p)); return false;
             }
             
             bool readAnyLines;
@@ -34,14 +54,14 @@ namespace MCGalaxy.Bots {
                 try {
                     readAnyLines = ProcessLines(bot, r, ai);
                 } catch (Exception ex) {
-                    p.Message("AI file corrupt.");
+                    p.Message(Locale.Get("bot.ai_corrupt", p));
                     Logger.LogError("reading bot AI", ex);
                     return false;
                 }
             }
             
             if (!readAnyLines) {
-                p.Message("No instructions in the AI.");
+                p.Message(Locale.Get("bot.ai_empty", p));
                 return false;
             }
             return true;
@@ -78,13 +98,15 @@ namespace MCGalaxy.Bots {
         }
         
         public static string Append(Player p, string ai, string cmd, string[] args) {
-            using (StreamWriter w = new StreamWriter("bots/" + ai, true)) {
+            string path = GetPath(ai);
+            
+            using (StreamWriter w = new StreamWriter(path, true)) {
                 if (cmd.Length == 0)      cmd = "walk";
                 if (cmd.CaselessEq("tp")) cmd = "teleport";
 
                 BotInstruction ins = BotInstruction.Find(cmd);
                 if (ins == null) {
-                    p.Message("Could not find instruction \"" + cmd + "\""); return null;
+                    p.Message(Locale.Get("bot.instruction_not_found", p), cmd); return null;
                 }
                 
                 CommandExtraPerms killPerms = CommandExtraPerms.Find("BotSet", 1);
@@ -96,7 +118,7 @@ namespace MCGalaxy.Bots {
                 try {
                     ins.Output(p, args, w);
                 } catch {
-                    p.Message("Invalid arguments given for instruction " + ins.Name);
+                    p.Message(Locale.Get("bot.instruction_bad_args", p), ins.Name);
                     return null;
                 }
                 return ins.Name;

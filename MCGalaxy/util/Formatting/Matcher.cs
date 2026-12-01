@@ -122,7 +122,7 @@ namespace MCGalaxy
             int matches = results.Count;
             
             if (matches == 0) {
-                p.Message("No {0} match \"{1}\".", group, name); 
+                p.Message(Locale.Get("matcher.no_match", p), Paginator.LocalizeType(p, group), name);
                 return;
             }
             if (matches == 1) return;
@@ -135,14 +135,14 @@ namespace MCGalaxy
                 if (i < limit) {
                     output.Append(itemFormatter(item)).Append("&S, ");
                 } else {
-                    output.Append("(and more), ");
+                    output.Append(Locale.Get("matcher.and_more", p)).Append(", ");
                 }
             }
             
             string count = matches > limit ? limit + "+ " : matches + " ";
             string names = output.ToString(0, output.Length - 2);
             
-            p.Message("{0}{1} match \"{2}\":", count, group, name);
+            p.Message(Locale.Get("matcher.multiple", p), count, Paginator.LocalizeType(p, group), name);
             p.Message(names);
         }
     }

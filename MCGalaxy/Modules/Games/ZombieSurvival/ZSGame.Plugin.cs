@@ -79,12 +79,12 @@ namespace MCGalaxy.Modules.Games.ZS
             model = p == dst ? p.Model : Config.ZombieModel;
         }
         
-        void HandleTabListEntryAdded(Entity e, ref string tabName, ref string tabGroup, Player dst) {
+        void HandleTabListEntryAdded(ITabListEntry e, ref string tabName, ref string tabGroup, Player dst) {
             Player p = e as Player;
             if (p == null || p.level != Map) return;
             
             if (p.Game.Referee) {
-                tabGroup = "&2Referees";
+                tabGroup = Locale.Get("zs.tab_referees", dst);
             } else if (IsInfected(p)) {
                 tabGroup = Config.ZombieTabListGroup;
                 if (Config.ZombieName.Length > 0 && !Get(dst).AkaMode) {
@@ -147,18 +147,18 @@ namespace MCGalaxy.Modules.Games.ZS
                 //  Alive list, but then becoming auto infected after level is finished sending
                 // TODO redo Player.Login.cs to not add to PlayerInfo.Online so early ??
             } else if (RoundInProgress) {
-                p.Message("You joined in the middle of a round. &cYou are now infected!");
+                p.Message(Locale.Get("zs.joined_mid_round", p));
                 data.BlocksLeft = 25;
                 InfectPlayer(p, null);
             }
 
             double startLeft = (RoundStart - DateTime.UtcNow).TotalSeconds;
             if (startLeft >= 0) {
-                p.Message("&a{0} &Sseconds left until the round starts. &aRun!", (int)startLeft);
+                p.Message(Locale.Get("zs.round_starts_in", p), (int)startLeft);
             }
             
             OutputMapSummary(p, Map.name, Map.Config);
-            p.Message("This map's win chance is &a{0}&S%", Map.WinChance);
+            p.Message(Locale.Get("zs.map_win_chance", p), Map.WinChance);
         }
         
         void HandlePlayerChat(Player p, string message) {
@@ -168,16 +168,16 @@ namespace MCGalaxy.Modules.Games.ZS
                 message = message.Substring(1);
                 
                 if (IsInfected(p)) {
-                    Chat.MessageChat(ChatScope.Level, p, "&c- to zombies - λNICK: &f" + message,
+                    Chat.MessageChat(ChatScope.Level, p, Locale.Get("zs.chat_to_zombies") + message,
                                     Map, (pl, arg) => pl.Game.Referee ||  IsInfected(pl));
                 } else {
-                    Chat.MessageChat(ChatScope.Level, p, "&a- to humans - λNICK: &f" + message,
+                    Chat.MessageChat(ChatScope.Level, p, Locale.Get("zs.chat_to_humans") + message,
                                     Map, (pl, arg) => pl.Game.Referee || !IsInfected(pl));
                 }
                 p.cancelchat = true;
             } else if (message[0] == '`') {
                 if (p.Game.Team == null) {
-                    p.Message("You are not on a team, so cannot send a team message.");
+                    p.Message(Locale.Get("zs.no_team", p));
                 } else {
                     p.Game.Team.Message(p, message.Substring(1));
                 }
@@ -214,13 +214,13 @@ namespace MCGalaxy.Modules.Games.ZS
             
             if (placing || (!placing && p.painting)) {
                 if (data.BlocksLeft <= 0) {
-                    p.Message("You have no blocks left.");
+                    p.Message(Locale.Get("zs.no_blocks_left", p));
                     p.RevertBlock(x, y, z); cancel = true; return;
                 }
 
                 data.BlocksLeft--;
                 if ((data.BlocksLeft % 10) == 0 || data.BlocksLeft <= 10) {
-                    p.Message("Blocks Left: &4" + data.BlocksLeft);
+                    p.Message(Locale.Get("zs.blocks_left", p), data.BlocksLeft);
                 }
             }
         }       
@@ -248,21 +248,24 @@ namespace MCGalaxy.Modules.Games.ZS
             if ((!nonReplacable && data.BlocksStacked == 2) || (nonReplacable && data.BlocksStacked == 1)) {
                 TimeSpan delta = DateTime.UtcNow - data.LastPillarWarn;
                 if (delta.TotalSeconds >= 5) {
-                    Chat.MessageFromOps(p, "  &cWarning: λNICK &Sis pillaring!");
+                    Chat.MessageFromOps(p, Locale.Get("zs.pillaring_ops_warn"));
                     data.LastPillarWarn = DateTime.UtcNow;
                 }
                 
-                string action = data.PillarFined ? "kicked" : "fined 10 " + Server.Config.Currency;
-                p.Message("You are pillaring! &WStop before you are " + action + "!");
+                if (data.PillarFined) {
+                    p.Message(Locale.Get("zs.pillaring_warn_kick", p));
+                } else {
+                    p.Message(Locale.Get("zs.pillaring_warn_fine", p), Server.Config.Currency);
+                }
             } else if ((!nonReplacable && data.BlocksStacked == 4) || (nonReplacable && data.BlocksStacked == 2)) {
                 if (!data.PillarFined) {
-                    Chat.MessageFromOps(p, "  &cWarning: λNICK &Sis pillaring!");
+                    Chat.MessageFromOps(p, Locale.Get("zs.pillaring_ops_warn"));
                     Command.Find("Take").Use(Player.Console, p.name + " 10 Auto fine for pillaring");
-                    p.Message("  &WThe next time you pillar, you will be &4kicked!");
+                    p.Message(Locale.Get("zs.pillaring_next_kick", p));
                 } else {
                     ModAction action = new ModAction(p.name, Player.Console, ModActionType.Kicked, "Auto kick for pillaring");
                     OnModActionEvent.Call(action);
-                    p.Kick("No pillaring allowed!");
+                    p.Kick(Locale.Get("zs.pillaring_kick", p));
                 }
                 
                 p.RevertBlock(x, y, z);

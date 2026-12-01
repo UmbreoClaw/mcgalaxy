@@ -84,18 +84,18 @@ namespace MCGalaxy.Eco
         
         public override void OnPurchase(Player p, string args) {
             if (args.Length > 0) {
-                p.Message("&WYou cannot provide a rank name, use &T/Buy rank &Wto buy the NEXT rank."); return;
+                p.Message(Locale.Get("economy.rankitem.no_name", p)); return;
             }
             
             RankEntry nextRank = NextRank(p);
             if (nextRank == null) {
-                p.Message("&WYou are already at or past the max buyable rank"); return;
+                p.Message(Locale.Get("economy.rankitem.max", p)); return;
             }
-            if (!CheckPrice(p, nextRank.Price, "the next rank")) return;
+            if (!CheckPrice(p, nextRank.Price, Locale.Get("economy.rankitem.next_rank", p))) return;
             
             Group rank = Group.Find(nextRank.Perm); // TODO: What if null reference happens here
             Command.Find("SetRank").Use(Player.Console, p.name + " " + rank.Name);
-            p.Message("You bought the rank " + rank.ColoredName);
+            p.Message(Locale.Get("economy.rankitem.bought", p), rank.ColoredName);
             Economy.MakePurchase(p, nextRank.Price, "&3Rank: " + rank.ColoredName);
         }
         
@@ -103,21 +103,21 @@ namespace MCGalaxy.Eco
             if (args[1].CaselessEq("price")) {
                 Group grp = Matcher.FindRanks(p, args[2]);
                 if (grp == null) return;
-                if (p.Rank < grp.Permission) { p.Message("&WCannot set price of a rank higher than yours."); return; }
+                if (p.Rank < grp.Permission) { p.Message(Locale.Get("economy.rankitem.price_higher", p)); return; }
                 
                 int cost = 0;
                 if (!CommandParser.GetInt(p, args[3], "Price", ref cost, 0)) return;
-                p.Message("&aSet price of rank {0} &ato &f{1} &3{2}", grp.ColoredName, cost, Server.Config.Currency);
+                p.Message(Locale.Get("economy.rankitem.price_set", p), grp.ColoredName, cost, Server.Config.Currency);
                 GetOrAdd(grp.Permission).Price = cost;
             } else if (Command.IsDeleteAction(args[1])) {
                 Group grp = Matcher.FindRanks(p, args[2]);
                 if (grp == null) return;
-                if (p.Rank < grp.Permission) { p.Message("&WCannot remove a rank higher than yours."); return; }
+                if (p.Rank < grp.Permission) { p.Message(Locale.Get("economy.rankitem.remove_higher", p)); return; }
                 
                 if (Remove(grp.Permission)) {
-                    p.Message("&aMade rank {0} &ano longer buyable", grp.ColoredName);
+                    p.Message(Locale.Get("economy.rankitem.removed", p), grp.ColoredName);
                 } else {
-                    p.Message("&WThat rank was not buyable to begin with.");
+                    p.Message(Locale.Get("economy.rankitem.not_buyable", p));
                 }
             } else {
                 OnSetupHelp(p);
@@ -126,31 +126,31 @@ namespace MCGalaxy.Eco
         
         protected internal override void OnSetupHelp(Player p) {
             base.OnSetupHelp(p);
-            p.Message("&T/Eco rank price [rank] [amount]");
-            p.Message("&HSets how many &3{0} &Hthat rank costs.", Server.Config.Currency);
-            p.Message("&T/Eco rank remove [rank]");
-            p.Message("&HMakes that rank no longer buyable");
+            p.Message(Locale.Get("economy.rankitem.help1", p));
+            p.Message(Locale.Get("economy.rankitem.help2", p), Server.Config.Currency);
+            p.Message(Locale.Get("economy.rankitem.help3", p));
+            p.Message(Locale.Get("economy.rankitem.help4", p));
         }
 
         protected internal override void OnStoreOverview(Player p) {
             RankEntry next = NextRank(p);
             if (next == null) {
-                p.Message("&6Rankup &S- &Wno further ranks to buy.");
+                p.Message(Locale.Get("economy.rankitem.no_further", p));
             } else {
-                p.Message("&6Rankup to {0} &S- &a{1} &S{2}",
+                p.Message(Locale.Get("economy.rankitem.rankup_to", p),
                                Group.GetColoredName(next.Perm), next.Price, Server.Config.Currency);
             }
         }
         
         protected internal override void OnStoreCommand(Player p) {
-            p.Message("&T/Buy rankup");
+            p.Message(Locale.Get("economy.rankitem.buy_usage", p));
             if (Ranks.Count == 0) {
-                p.Message("&WNo ranks have been setup be buyable. See &T/eco help rank"); return;
+                p.Message(Locale.Get("economy.rankitem.none_setup", p)); return;
             }
             
             LevelPermission maxRank = Ranks[Ranks.Count - 1].Perm;
-            p.Message("&fThe highest buyable rank is: {0}", Group.GetColoredName(maxRank));
-            p.Message("&WYou can only buy ranks one at a time, in sequential order.");
+            p.Message(Locale.Get("economy.rankitem.highest", p), Group.GetColoredName(maxRank));
+            p.Message(Locale.Get("economy.rankitem.one_at_time", p));
             
             foreach (RankEntry rank in Ranks) {
                 p.Message("&6{0} &S- &a{1} &S{2}",

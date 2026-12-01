@@ -50,53 +50,51 @@ namespace MCGalaxy.Modules.Games.TW
             
             //Announcing Etc.
             // TODO: tidy up
-            string Gamemode = "Free For All";
-            if (Config.Mode == TWGameMode.TDM) Gamemode = "Team Deathmatch";
-            string difficulty = "Normal";
+            string Gamemode = Locale.Get("tw.mode_ffa");
+            if (Config.Mode == TWGameMode.TDM) Gamemode = Locale.Get("tw.mode_tdm");
+            string difficulty = Locale.Get("tw.diff_normal");
             string HitsToDie = "2";
-            string explosiontime = "medium";
-            string explosionsize = "normal";
+            string explosiontime = Locale.Get("tw.fuse_medium");
+            string explosionsize = Locale.Get("tw.size_normal");
             switch (Config.Difficulty)
             {
                 case TWDifficulty.Easy:
-                    difficulty = "Easy";
-                    explosiontime = "long";
+                    difficulty = Locale.Get("tw.diff_easy");
+                    explosiontime = Locale.Get("tw.fuse_long");
                     break;
 
                 case TWDifficulty.Normal:
-                    difficulty = "Normal";
+                    difficulty = Locale.Get("tw.diff_normal");
                     break;
 
                 case TWDifficulty.Hard:
                     HitsToDie = "1";
-                    difficulty = "Hard";
+                    difficulty = Locale.Get("tw.diff_hard");
                     break;
 
                 case TWDifficulty.Extreme:
                     HitsToDie = "1";
-                    explosiontime = "short";
-                    explosionsize = "big";
-                    difficulty = "Extreme";
+                    explosiontime = Locale.Get("tw.fuse_short");
+                    explosionsize = Locale.Get("tw.size_big");
+                    difficulty = Locale.Get("tw.diff_extreme");
                     break;
             }
             
-            string teamkillling = "Disabled";
-            if (cfg.TeamKills) teamkillling = "Enabled";
-            Chat.MessageGlobal("&cTNT Wars &Son " + Map.ColoredName + " &Shas started &3" + Gamemode + " &Swith a difficulty of &3" +
-                               difficulty + " &S(&3" + HitsToDie + " &Shits to die, a &3" + explosiontime +
-                               " &Sexplosion delay and with a &3" + explosionsize + " &Sexplosion size)" +
-                               ", team killing is &3" + teamkillling + " &Sand you can place &3" + cfg.MaxActiveTnt
-                               + " &STNT at a time and there is a score limit of &3" + cfg.ScoreRequired + "&S!!");
+            string teamkillling = Locale.Get("tw.disabled");
+            if (cfg.TeamKills) teamkillling = Locale.Get("tw.enabled");
+            Chat.MessageGlobal(string.Format(Locale.Get("tw.round_started"), Map.ColoredName, Gamemode,
+                               difficulty, HitsToDie, explosiontime, explosionsize, teamkillling,
+                               cfg.MaxActiveTnt, cfg.ScoreRequired));
             
             if (Config.Mode == TWGameMode.TDM) {
-                Map.Message("Start your message with ':' to send it to team only!");
+                Map.Message(Locale.Get("tw.team_chat_hint"));
             }
             
             UpdateBlockHandlers(); // TODO: Move to after GracePeriod?
             
             GracePeriod();
             RoundInProgress = true;
-            MessageMap(CpeMessageType.Announcement, "&4TNT Wars has started!");
+            MessageMap(CpeMessageType.Announcement, Locale.Get("tw.started_announce"));
             
             while (Running && RoundInProgress && !HasSomeoneWon()) {
                 Thread.Sleep(250);
@@ -119,18 +117,18 @@ namespace MCGalaxy.Modules.Games.TW
             if (!cfg.GracePeriod) return;
             int duration = (int)cfg.GracePeriodTime.TotalSeconds;
             
-            Map.Message("Grace period of &a" + duration + " &Sseconds");
-            Map.Message("Building is disabled during this time!");
+            Map.Message(string.Format(Locale.Get("tw.grace_start"), duration));
+            Map.Message(Locale.Get("tw.grace_no_build"));
             if (!Running) return;
             
             Map.Config.Buildable = false;
             Map.Config.Deletable = false;
             Map.UpdateBlockPermissions();
-            DoCountdown("&b{0} &Sseconds left", duration, 15);
+            DoCountdown(Locale.Get("games.seconds_left"), duration, 15);
             
             if (!Running) return;
-            Map.Message("Grace period is over!");
-            Map.Message("You can now &aplace &cTNT!");
+            Map.Message(Locale.Get("tw.grace_over"));
+            Map.Message(Locale.Get("tw.grace_place_tnt"));
             RestoreBuildPerms();
         }
         
@@ -158,16 +156,16 @@ namespace MCGalaxy.Modules.Games.TW
             if (Config.Mode == TWGameMode.TDM) {
                 if (Red.Score > Blue.Score) {
                     int amount = Red.Score - Blue.Score;
-                    Map.Message(Red.ColoredName + " &Swon &cTNT Wars &Sby &f" + amount + " &Spoints!");
+                    Map.Message(string.Format(Locale.Get("tw.team_won"), Red.ColoredName, amount));
                 } else if (Blue.Score > Red.Score) {
                     int amount = Blue.Score - Red.Score;
-                    Map.Message(Blue.ColoredName + " &Swon &cTNT Wars &Sby &f" + amount + " &Spoints!");
+                    Map.Message(string.Format(Locale.Get("tw.team_won"), Blue.ColoredName, amount));
                 } else {
-                    Map.Message("The round ended in a tie!");
+                    Map.Message(Locale.Get("games.round_tie"));
                 }
             }
             
-            Map.Message("&aTop player scores:");
+            Map.Message(Locale.Get("tw.top_player_scores"));
             PlayerAndScore[] top = SortedByScore();
             int count = Math.Min(top.Length, 3);
             
@@ -176,7 +174,7 @@ namespace MCGalaxy.Modules.Games.TW
             }
             
             foreach (Player p in all) {
-                p.Message("TNT Wars: You scored &f" + Get(p).Score + " points");
+                p.Message(Locale.Get("tw.you_scored", p), Get(p).Score);
             }
         }
         

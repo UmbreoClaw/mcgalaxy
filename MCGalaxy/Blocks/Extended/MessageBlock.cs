@@ -73,12 +73,12 @@ namespace MCGalaxy.Blocks.Extended {
             
             Command cmd = Command.Find(cmdName);
             if (cmd == null) {
-                p.Message("Unknown command &T/{0} &Scannot be used in a messageblock", cmdName);
+                p.Message(Locale.Get("blocks.mb.unknown_cmd", p), cmdName);
                 return false;	
             }
             
             if (p.CanUse(cmd) && (allCmds || !cmd.MessageBlockRestricted)) return true;
-            p.Message("You cannot use &T/{0} &Sin a messageblock.", cmd.name);
+            p.Message(Locale.Get("blocks.mb.cannot_use", p), cmd.name);
             return false;
         }
         
@@ -148,8 +148,8 @@ namespace MCGalaxy.Blocks.Extended {
                                              "WHERE X=@0 AND Y=@1 AND Z=@2", x, y, z);
             if (msg == null) return null;
 
-            msg = msg.Trim().Replace("\\'", "\'");
             msg = msg.Cp437ToUnicode();
+            msg = msg.Trim().Replace("\\'", "\'");
             return msg;
         }
         

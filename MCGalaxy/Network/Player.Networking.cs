@@ -121,7 +121,7 @@ namespace MCGalaxy
             } catch (Exception ex) {
                 success = false;
                 PlayerActions.ChangeMap(this, Server.mainLevel);
-                Message("&WThere was an error sending the map, you have been sent to the main level.");
+                Message(Locale.Get("net.map_send_error", this));
                 Logger.LogError(ex);
             } finally {
                 Server.DoGC();

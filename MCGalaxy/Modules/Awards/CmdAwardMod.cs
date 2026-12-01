@@ -33,26 +33,26 @@ namespace MCGalaxy.Modules.Awards
             if (IsCreateAction(args[0])) {
                 args = args[1].Split(awardArgs, 2);
                 if (args.Length == 1) { 
-                    p.Message("&WUse a : to separate the award name from its description."); 
+                    p.Message(Locale.Get("awards.use_colon", p)); 
                     Help(p); return;
                 }
                 
                 string award = args[0].Trim();
                 string desc  = args[1].Trim();
 
-                if (award.Contains(",")) { p.Message("&WAward names cannot contain commas."); return; }
+                if (award.Contains(",")) { p.Message(Locale.Get("awards.no_commas", p)); return; }
 
                 if (!AwardsList.Add(award, desc)) {
-                    p.Message("This award already exists."); return;
+                    p.Message(Locale.Get("awards.already_exists", p)); return;
                 } else {
-                    Chat.MessageGlobal("Award added: &6{0} : {1}", award, desc);
+                    Chat.MessageGlobal(Locale.Get("awards.added"), award, desc);
                     AwardsList.Save();
                 }
             } else if (IsDeleteAction(args[0])) {
                 if (!AwardsList.Remove(args[1])) {
-                    p.Message("This award does not exist."); return;
+                    p.Message(Locale.Get("awards.does_not_exist", p)); return;
                 } else {
-                    Chat.MessageGlobal("Award removed: &6{0}", args[1]);
+                    Chat.MessageGlobal(Locale.Get("awards.removed"), args[1]);
                     AwardsList.Save();
                 }
             } else {
@@ -61,11 +61,11 @@ namespace MCGalaxy.Modules.Awards
         }
         
         public override void Help(Player p) {
-            p.Message("&T/AwardMod add [name] : [description]");
-            p.Message("&HAdds a new award");
-            p.Message("&H  e.g. &T/AwardMod add Bomb voyage : Blow up a lot of TNT");
-            p.Message("&T/AwardMod del [name]");
-            p.Message("&HDeletes the given award");
+            p.Message(Locale.Get("awardmod.help1", p));
+            p.Message(Locale.Get("awardmod.help2", p));
+            p.Message(Locale.Get("awardmod.help3", p));
+            p.Message(Locale.Get("awardmod.help4", p));
+            p.Message(Locale.Get("awardmod.help5", p));
         }
     }
 }

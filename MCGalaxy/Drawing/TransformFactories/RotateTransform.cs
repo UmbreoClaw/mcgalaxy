@@ -26,13 +26,13 @@ namespace MCGalaxy.Drawing.Transforms
         public override string Name { get { return "Rotate"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [angleX] [angleY] [angleZ]",
-            "&HRotates the output of the draw operation around its bottom left corner",
-            "&TArguments: [angleX] [angleY] [angleZ] centre",
-            "&HRotates the output of the draw operation around its centre",
-            "&H  Note: [angle] values are in degrees",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.transform.rotate.help1"),
+                Locale.Get("drawop.transform.rotate.help2"),
+                Locale.Get("drawop.transform.rotate.help3"),
+                Locale.Get("drawop.transform.rotate.help4"),
+                Locale.Get("drawop.transform.rotate.help5"),
+            }; } }
         
         public override Transform Construct(Player p, string message) {
             string[] args = message.SplitSpaces();
@@ -47,7 +47,7 @@ namespace MCGalaxy.Drawing.Transforms
 
             if (args.Length == 3) return rotater; // no centre argument
             if (!IsCentre(args[args.Length - 1])) {
-                p.Message("The mode must be either \"centre\", or not given."); return null;
+                p.Message(Locale.Get("drawop.transform.mode_centre", p)); return null;
             }
             
             rotater.CentreOrigin = true;

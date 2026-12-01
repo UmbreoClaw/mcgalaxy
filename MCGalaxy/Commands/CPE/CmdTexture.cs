@@ -34,13 +34,13 @@ namespace MCGalaxy.Commands.CPE
             
             if (args.Length == 1) {
                 if (scope == "level")
-                    p.Message("Level terrain: "   + GetPath(p.level.Config.Terrain));
+                    p.Message(Locale.Get("cmd.texture.level_terrain", p), GetPath(p, p.level.Config.Terrain));
                 else if (scope == "levelzip")
-                    p.Message("Level tex pack: "  + GetPath(p.level.Config.TexturePack));
+                    p.Message(Locale.Get("cmd.texture.level_texpack", p), GetPath(p, p.level.Config.TexturePack));
                 else if (scope == "global")
-                    p.Message("Global terrain: "  + GetPath(Server.Config.DefaultTerrain));
+                    p.Message(Locale.Get("cmd.texture.global_terrain", p), GetPath(p, Server.Config.DefaultTerrain));
                 else if (scope == "globalzip")
-                    p.Message("Global tex pack: " + GetPath(Server.Config.DefaultTexture));
+                    p.Message(Locale.Get("cmd.texture.global_texpack", p), GetPath(p, Server.Config.DefaultTexture));
                 else
                     Help(p);
                 return;
@@ -53,10 +53,10 @@ namespace MCGalaxy.Commands.CPE
                 HttpUtil.FilterURL(ref url);
                 
                 if (!(url.CaselessContains(".png") || url.CaselessContains(".zip"))) {
-                    p.Message("URL must contain either .png (for terrain) or .zip (for texture pack)"); return;
+                    p.Message(Locale.Get("cmd.texture.msg1", p)); return;
                 }
                 if (url.Length > (NetUtils.StringSize * 2)) {
-                    p.Message("The URL must be " + (NetUtils.StringSize * 2) + " characters or less."); return;
+                    p.Message(Locale.Get("cmd.texture.url_too_long", p), NetUtils.StringSize * 2); return;
                 }
             }
 
@@ -65,13 +65,13 @@ namespace MCGalaxy.Commands.CPE
                 Server.Config.DefaultTexture = "";
                 
                 if (url.Length == 0) {
-                    p.Message("Reset server textures to default");
+                    p.Message(Locale.Get("cmd.texture.msg2", p));
                 } else if (url.CaselessContains(".png")) {
                     Server.Config.DefaultTerrain = url;
-                    p.Message("Set server's default terrain to " + url);
+                    p.Message(Locale.Get("cmd.texture.set_global_terrain", p), url);
                 } else if (url.CaselessContains(".zip")) {
                     Server.Config.DefaultTexture = url;
-                    p.Message("Set server's default texture pack to " + url);
+                    p.Message(Locale.Get("cmd.texture.set_global_texpack", p), url);
                 }
                 UpdateGlobal(p);
             } else if (scope == "level" || scope == "levelzip") {
@@ -80,13 +80,13 @@ namespace MCGalaxy.Commands.CPE
                 p.level.Config.TexturePack = "";
                 
                 if (url.Length == 0) {
-                    p.Message("Reset level textures to server default");
+                    p.Message(Locale.Get("cmd.texture.msg3", p));
                 } else if (url.CaselessContains(".png")) {
                     p.level.Config.Terrain = url;
-                    p.Message("Set level's terrain to " + url);
+                    p.Message(Locale.Get("cmd.texture.set_level_terrain", p), url);
                 } else if (url.CaselessContains(".zip")) {
                     p.level.Config.TexturePack = url;
-                    p.Message("Set level's texture pack to " + url);
+                    p.Message(Locale.Get("cmd.texture.set_level_texpack", p), url);
                 }
                 UpdateLevel(p);
             } else {
@@ -94,7 +94,7 @@ namespace MCGalaxy.Commands.CPE
             }
         }
         
-        static string GetPath(string url) { return url.Length == 0 ? "(none)" : url; }
+        static string GetPath(Player p, string url) { return url.Length == 0 ? Locale.Get("cmd.texture.none", p) : url; }
         
         static void UpdateGlobal(Player p) {
             Player[] players = PlayerInfo.Online.Items;
@@ -114,10 +114,10 @@ namespace MCGalaxy.Commands.CPE
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Texture global/level [url]");
-            p.Message("&HChanges server default or current level's texture.");
-            p.Message("&H[url] must end with .png (terrain) or .zip (texture pack)");
-            p.Message("&HUsing 'reset' for [url] will reset the texture to default");
+            p.Message(Locale.Get("cmd.texture.help1", p));
+            p.Message(Locale.Get("cmd.texture.help2", p));
+            p.Message(Locale.Get("cmd.texture.help3", p));
+            p.Message(Locale.Get("cmd.texture.help4", p));
         }
     }
 }

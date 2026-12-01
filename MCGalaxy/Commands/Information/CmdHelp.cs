@@ -27,8 +27,12 @@ namespace MCGalaxy.Commands.Info
         public override string type { get { return CommandTypes.Information; } }
         public override bool UseableWhenFrozen { get { return true; } }
         public override CommandAlias[] Aliases {
-            get { return new[] { new CommandAlias("CmdHelp"), new CommandAlias("Ranks", "ranks"),
-                    new CommandAlias("Colors", "colors"), new CommandAlias("Emotes", "emotes") }; }
+            get { return new[] {
+                new CommandAlias("CmdHelp"),
+                new CommandAlias("Ranks", "ranks"),
+                new CommandAlias("Colors", "colors"),
+                new CommandAlias("Colours", "colors"),
+                new CommandAlias("Emotes", "emotes") }; }
         }
 
         public override void Use(Player p, string message, CommandData data) {
@@ -47,35 +51,35 @@ namespace MCGalaxy.Commands.Info
             } else {
                 if (CmdCommands.ListCommands(p, message)) return;
                 if (ParseCommand(p, message) || ParseBlock(p, message) || ParsePlugin(p, message)) return;
-                p.Message("Could not find command, plugin or block specified.");
+                p.Message(Locale.Get("help.not_found", p));
             }
         }
         
         static void PrintHelpMenu(Player p) {
-            p.Message("&HCommand Categories:");
+            p.Message(Locale.Get("help.command_categories", p));
             p.Message("  &T{0}", CmdCommands.GetCategories());
-            p.Message("&HOther Categories:");
+            p.Message(Locale.Get("help.other_categories", p));
             p.Message("  &TRanks Colors Emotes Shortcuts Commands");
-            p.Message("&HTo view help for a category, type &T/Help CategoryName");
-            p.Message("&HTo see detailed help for a command, type &T/Help CommandName");
-            p.Message("&HTo see your stats, type &T/Info");
-            p.Message("&HTo see loaded maps, type &T/Maps");
-            p.Message("&HTo view your personal world options, use &T/Realm");
-            p.Message("&HTo join a map, type &T/Goto WorldName");
-            p.Message("&HTo send private messages, type &T@PlayerName Message");
+            p.Message(Locale.Get("help.view_category", p));
+            p.Message(Locale.Get("help.view_command", p));
+            p.Message(Locale.Get("help.view_info", p));
+            p.Message(Locale.Get("help.view_maps", p));
+            p.Message(Locale.Get("help.view_realm", p));
+            p.Message(Locale.Get("help.join_map", p));
+            p.Message(Locale.Get("help.private_msg", p));
         }
         
         static void PrintRanks(Player p) {
             foreach (Group grp in Group.GroupList) 
             {
-                p.Message("{0} &S- Draw: {1}, Perm: {2}, max realms: {3}",
+                p.Message(Locale.Get("help.rank_line", p),
                           grp.ColoredName, grp.DrawLimit, (int)grp.Permission, grp.OverseerMaps);
             }
         }
         
         static void PrintColors(Player p) {
-            p.Message("&fTo use a color, put a '%' and then put the color code.");
-            p.Message("Colors Available:");
+            p.Message(Locale.Get("help.colors_usage", p));
+            p.Message(Locale.Get("help.colors_available", p));
             
             p.Message("0 - &0{0} &S| 1 - &1{1} &S| 2 - &2{2} &S| 3 - &3{3}",
                       Colors.Name('0'), Colors.Name('1'), Colors.Name('2'), Colors.Name('3'));
@@ -134,7 +138,7 @@ namespace MCGalaxy.Commands.Info
             BlockID block = Block.Parse(p, message);
             if (block == Block.Invalid) return false;
             
-            p.Message("Block \"{0}\" appears as &b{1}",
+            p.Message(Locale.Get("help.block_appears_as", p),
                       message, Block.GetName(p, Block.Convert(block)));
             
             BlockPerms.GetPlace(block) .MessageCannotUse(p, "use");
@@ -148,73 +152,69 @@ namespace MCGalaxy.Commands.Info
             BlockProps props = p.IsSuper ? Block.Props[b] : p.level.Props[b];
             
             if (props.IsDoor) {
-                p.Message("Door can be used as an 'openable' block if physics are enabled, will automatically toggle back to closed after a few seconds. " +
-                               "door_green toggles to red instead of air - also see, odoor and tdoor.");
+                p.Message(Locale.Get("help.phys_door", p));
             }
             if (props.oDoorBlock != Block.Invalid) {
-                p.Message("Odoor behaves like a user togglable door, does not auto close. " +
-                               "Needs to be opened with a normal /door of any type and touched by other physics blocks, such as air_door to work.");
+                p.Message(Locale.Get("help.phys_odoor", p));
             }
             if (props.IsTDoor) {
-                p.Message("Tdoor behaves like a regular /door, but allows physics blocks, e.g. active_water to flow through when opened.");
+                p.Message(Locale.Get("help.phys_tdoor", p));
             }
             if (b == Block.Door_AirActivatable) {
-                p.Message("Air_switch can be placed in front of doors to act as an automatic door opener when the player walks into the air_switch block.");
+                p.Message(Locale.Get("help.phys_air_switch", p));
             }
             if (b == Block.Fire || b == Block.LavaFire) {
-                p.Message("Fire blocks burn through wood and temporarily leaves coal and obsidian behind.");
+                p.Message(Locale.Get("help.phys_fire", p));
             }
             if (b == Block.Deadly_Air) {
-                p.Message("Nerve gas is an invisible, killer, static block.");
+                p.Message(Locale.Get("help.phys_nerve_gas", p));
             }
             if (b == Block.Train) {
-                p.Message("Place a train on {0} wool and it will move with physics on. Can ride with /ride.", Block.GetName(p, Block.Red));
+                p.Message(Locale.Get("help.phys_train", p), Block.GetName(p, Block.Red));
             }
             if (b == Block.Snake || b == Block.SnakeTail) {
-                p.Message("Snake crawls along the ground and kills players it touches if physics are on.");
+                p.Message(Locale.Get("help.phys_snake", p));
             }
             if (b == Block.ZombieBody) {
-                p.Message("Place a zombie on the map. Moves with physics and kills players on touch"); 
+                p.Message(Locale.Get("help.phys_zombie", p)); 
             }
             if (b == Block.Creeper) {
-                p.Message("Place a creeper on the map. Moves with physics and kills players on touch, also explodes like tnt.");
+                p.Message(Locale.Get("help.phys_creeper", p));
             }
             if (b == Block.Fireworks) {
-                p.Message("Place a firework. Left click to send a firework into the sky, which explodes into different colored wool.");
+                p.Message(Locale.Get("help.phys_firework", p));
             }
             if (b == Block.RocketStart) {
-                p.Message("Place a rocket starter. Left click to fire, explodes like tnt.");
+                p.Message(Locale.Get("help.phys_rocket", p));
             }
             if (b == Block.FiniteFaucet) {
-                p.Message("Place a faucet block which spews out and places water on the map a few blocks at a time.");
+                p.Message(Locale.Get("help.phys_finite_faucet", p));
             }
             if (b == Block.WaterFaucet || b == Block.LavaFaucet) {
-                p.Message("Place a faucet block which water/lava will come out of. Works like waterfall/lavafall but water/lava disappears and is redropped periodically.");
+                p.Message(Locale.Get("help.phys_faucet", p));
             }
             if (b == Block.WaterDown || b == Block.LavaDown) {
-                p.Message("Waterfall and lavafall flow straight down, catch them at the bottom, or they will flood the map like regular active_water/lava.");
+                p.Message(Locale.Get("help.phys_waterfall", p));
             }
             if (b == Block.FiniteWater || b == Block.FiniteLava) {
-                p.Message("Finite water and lava flow like active_water/lava, but never create more blocks than you place.");
+                p.Message(Locale.Get("help.phys_finite", p));
             }
             if (b == Block.Deadly_Water || b == Block.Deadly_Lava) {
-                p.Message("Hot lava and cold water are nonmoving killer blocks which kill players on touch.");
+                p.Message(Locale.Get("help.phys_hot_cold", p));
             }
             if (b == Block.Water || b == Block.Geyser || b == Block.Deadly_ActiveWater) {
-                p.Message("Active_water flows horizontally through the map, active_cold_water and geyser kill players, geyser flows upwards.");
+                p.Message(Locale.Get("help.phys_active_water", p));
             }
             if (b == Block.Lava || b == Block.Magma || b == Block.Deadly_ActiveLava || b == Block.FastLava || b == Block.Deadly_FastLava) {
-                p.Message("Active_lava and its fast counterparts flow horizontally through the map, active_hot_lava and magma kill players, " +
-                               "magma flows upwards slowly if it is placed in a spot where it cannot flow then broken out.");
+                p.Message(Locale.Get("help.phys_active_lava", p));
             }
             
             AnimalAI ai = props.AnimalAI;
             if (ai == AnimalAI.KillerAir || ai == AnimalAI.Fly || ai == AnimalAI.FleeAir) {
-                p.Message("The bird blocks are different colored blocks that fly through the air if physics is on. Killer_phoenix kills players it touches");
+                p.Message(Locale.Get("help.phys_birds", p));
             }
             if (ai == AnimalAI.FleeLava || ai == AnimalAI.FleeWater || ai == AnimalAI.KillerLava || ai == AnimalAI.KillerWater) {
-                p.Message("The fish blocks are different colored blocks that swim around in active_water (lava_shark in active_lava), " +
-                               "sharks and lava sharks eat players they touch.");
+                p.Message(Locale.Get("help.phys_fish", p));
             }
         }
         
@@ -227,7 +227,7 @@ namespace MCGalaxy.Commands.Info
         }
 
         public override void Help(Player p) {
-            p.Message("...really? Wow. Just...wow.");
+            p.Message(Locale.Get("help.help_self", p));
         }
     }
 }

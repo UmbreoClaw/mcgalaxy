@@ -23,11 +23,11 @@ using MCGalaxy.Maths;
 using MCGalaxy.Network;
 using MCGalaxy.Commands;
 
-namespace MCGalaxy {
-    
-    public sealed class PlayerBot : Entity {
-
-        public bool hunt = false, kill = false;
+namespace MCGalaxy 
+{    
+    public sealed class PlayerBot : Entity, ITabListEntry 
+    {
+        public bool hunt, kill;
 
         public string AIName = "", color;
         public string name, DisplayName;
@@ -66,7 +66,7 @@ namespace MCGalaxy {
             if (CanEditAny(p)) { return true; }
             if (Owner == p.name) { return true; }
             
-            p.Message("&WYou are not allowed to {0} bots that you did not create.", attemptedAction);
+            p.Message(Locale.Get("bot.not_allowed_edit", p), attemptedAction);
             return false;
         }
         
@@ -258,25 +258,25 @@ namespace MCGalaxy {
         }
         
         public void DisplayInfo(Player p) {
-            p.Message("Bot {0} &S({1}) has:", ColoredName, name);
-            p.Message("  Owner: &f{0}", string.IsNullOrEmpty(Owner) ? "no one" : p.FormatNick(Owner));
-            if (CreationDate != 0)             { p.Message("  Created: &f{0}", CreationDate.FromUnixTime().ToString("yyyy-MM-dd")); }
-            if (!String.IsNullOrEmpty(AIName)) { p.Message("  AI: &f{0}", AIName); }
-            if (hunt || kill)                  { p.Message("  Hunt: &f{0}&S, Kill: %f{1}", hunt, kill); }
-            if (SkinName != name)              { p.Message("  Skin: &f{0}", SkinName); }
-            if (Model != "humanoid")           { p.Message("  Model: &f{0}", Model); }
+            p.Message(Locale.Get("bot.info.header", p), ColoredName, name);
+            p.Message(Locale.Get("bot.info.owner", p), string.IsNullOrEmpty(Owner) ? Locale.Get("bot.info.no_owner", p) : p.FormatNick(Owner));
+            if (CreationDate != 0)             { p.Message(Locale.Get("bot.info.created", p), CreationDate.FromUnixTime().ToString("yyyy-MM-dd")); }
+            if (!String.IsNullOrEmpty(AIName)) { p.Message(Locale.Get("bot.info.ai", p), AIName); }
+            if (hunt || kill)                  { p.Message(Locale.Get("bot.info.hunt_kill", p), hunt, kill); }
+            if (SkinName != name)              { p.Message(Locale.Get("whois.skin", p), SkinName); }
+            if (Model != "humanoid")           { p.Message(Locale.Get("whois.model", p), Model); }
             if (!(ScaleX == 0 && ScaleY == 0 && ScaleZ == 0)) {
-                p.Message("  X scale: &a{0}&S, Y scale: &a{1}&S, Z scale: &a{2}",
-                         ScaleX == 0 ? "none" : ScaleX.ToString(),
-                         ScaleY == 0 ? "none" : ScaleY.ToString(),
-                         ScaleZ == 0 ? "none" : ScaleZ.ToString()
+                p.Message(Locale.Get("bot.info.scale", p),
+                         ScaleX == 0 ? Locale.Get("bot.info.no_scale", p) : ScaleX.ToString(),
+                         ScaleY == 0 ? Locale.Get("bot.info.no_scale", p) : ScaleY.ToString(),
+                         ScaleZ == 0 ? Locale.Get("bot.info.no_scale", p) : ScaleZ.ToString()
                         );
             }
             
             if (String.IsNullOrEmpty(ClickedOnText)) return;
             ItemPerms perms = CommandExtraPerms.Find("About", 1) ?? new ItemPerms(LevelPermission.AdvBuilder);
             if (!perms.UsableBy(p)) return; //don't show bot's ClickedOnText if player isn't allowed to see message block contents
-            p.Message("  Clicked-on text: {0}", ClickedOnText);
+            p.Message(Locale.Get("bot.info.clicked_text", p), ClickedOnText);
         }
         
         
@@ -296,5 +296,37 @@ namespace MCGalaxy {
                         pos[1] = (ushort)(pos[1] + (Math.Sign(foundPos[1] - pos[1])));
                     }
                 }*/
+        
+        
+        #region ITabListEntry
+        public override bool SharesTabListWith(Player target) {
+            return level == target.level && Server.Config.TablistBots;
+        }
+        
+        public override string GetTabListName() { return name; }
+        
+        public override string GetTabListNick(Player target) { return color + name; }
+        public override string GetTabListSuffix() { return null; }
+        
+        public override string GetTabListGroup() { return "Bots"; }
+        public override byte   GetTabListRank () { return 0; }        
+        #endregion
+        
+        
+        #region Spawning
+        public override string GetSpawnModel(Player target) {
+            return Chat.Format(Model, target, true, false);
+        }
+        
+        public override string GetSpawnSkin (Player target) {
+            return Chat.Format(SkinName, target, true, false);
+        }
+        
+        public override string GetSpawnName (Player target) {
+            if (DisplayName.CaselessEq("empty")) return "";
+            
+            return Chat.Format(color + DisplayName, target, true, false);
+        }       
+        #endregion
     }
 }

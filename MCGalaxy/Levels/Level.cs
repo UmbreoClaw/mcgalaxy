@@ -121,7 +121,7 @@ namespace MCGalaxy
             if (!VisitAccess.CheckDetailed(p, plRank)) return false;
             
             if (Server.lockdown.Contains(name)) {
-                p.Message("The level " + name + " is locked."); return false;
+                p.Message(Locale.Get("level.locked", p), name); return false;
             }
             return true;
         }
@@ -180,7 +180,7 @@ namespace MCGalaxy
             }
 
             Cleanup();
-            if (!silent) Chat.MessageOps(ColoredName + " &Swas unloaded.");
+            if (!silent) Chat.MessageOps(string.Format(Locale.Get("level.unloaded"), ColoredName));
             Logger.Log(LogType.SystemActivity, name + " was unloaded.");
             return true;
         }
@@ -189,7 +189,7 @@ namespace MCGalaxy
             Player[] players = PlayerInfo.Online.Items;
             foreach (Player p in players) {
                 if (p.level == this) {
-                    p.Message("You were moved to the main level as " + ColoredName + " &Swas unloaded.");
+                    p.Message(Locale.Get("level.moved_to_main", p), ColoredName);
                     PlayerActions.ChangeMap(p, Server.mainLevel);
                 }
             }
@@ -226,7 +226,7 @@ namespace MCGalaxy
                 }
             } catch (Exception e) {
                 Logger.Log(LogType.Warning, "FAILED TO SAVE :" + name);
-                Chat.MessageGlobal("FAILED TO SAVE {0}", ColoredName);
+                Chat.MessageGlobal(Locale.Get("level.save_failed"), ColoredName);
                 Logger.LogError(e);
                 return false;
             }

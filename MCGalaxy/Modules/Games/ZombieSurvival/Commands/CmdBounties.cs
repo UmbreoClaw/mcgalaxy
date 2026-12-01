@@ -28,7 +28,7 @@ namespace MCGalaxy.Modules.Games.ZS
         public override void Use(Player p, string message, CommandData data) {
             BountyData[] bounties = BountyData.Bounties.Items;
             if (bounties.Length == 0) {
-                p.Message("There are no active bounties."); return;
+                p.Message(Locale.Get("zs.bounties.none", p)); return;
             }
             
             foreach (BountyData bounty in bounties) 
@@ -36,14 +36,14 @@ namespace MCGalaxy.Modules.Games.ZS
                 Player pl = PlayerInfo.FindExact(bounty.Target);
                 if (pl == null) continue;
                 
-                p.Message("Bounty for {0} &Sis &a{1} &S{2}.", 
+                p.Message(Locale.Get("zs.bounties.entry", p), 
                           p.FormatNick(pl), bounty.Amount, Server.Config.Currency);
             }
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Bounties");
-            p.Message("&HOutputs a list of all active bounties on players.");
+            p.Message(Locale.Get("zs.bounties.help1", p));
+            p.Message(Locale.Get("zs.bounties.help2", p));
         }
     }
 }

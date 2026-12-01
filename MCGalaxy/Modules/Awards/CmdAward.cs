@@ -40,35 +40,35 @@ namespace MCGalaxy.Modules.Awards
             if (plName == null) return;
             
             string award  = AwardsList.FindMatch(p, args[1]);
-            if (award == null) { p.Message("Use &T/Awards &Sfor a list of awards"); return; }
+            if (award == null) { p.Message(Locale.Get("awards.use_awards_list", p)); return; }
 
             string displayName = p.FormatNick(plName);
             if (!take) {
                 if (PlayerAwards.Give(plName, award)) {
-                    Chat.MessageGlobal("{0} &Swas awarded: &b{1}", displayName, award);
+                    Chat.MessageGlobal(Locale.Get("awards.was_awarded"), displayName, award);
                     PlayerAwards.Save();
                 } else if (plName.CaselessEq(p.name)) {
-                    p.Message("You already have that award.");
+                    p.Message(Locale.Get("awards.you_already_have", p));
                 } else {
-                    p.Message("{0} &Salready has that award.", displayName);
+                    p.Message(Locale.Get("awards.already_has", p), displayName);
                 }
             } else {
                 if (PlayerAwards.Take(plName, award)) {
-                    Chat.MessageGlobal(string.Format("{0} &Shad {1} &b{2} &Saward removed", displayName, Pronouns.GetFor(plName)[0].Object, award));
+                    Chat.MessageGlobal(string.Format(Locale.Get("awards.award_removed"), displayName, Pronouns.GetFor(plName)[0].Object, award));
                     PlayerAwards.Save();
                 } else if (plName.CaselessEq(p.name)) {
-                    p.Message("You did not have that award to begin with.");
+                    p.Message(Locale.Get("awards.you_did_not_have", p));
                 } else {
-                    p.Message("{0} &Sdid not have that award to begin with.", displayName);
+                    p.Message(Locale.Get("awards.did_not_have", p), displayName);
                 }
             }
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Award give/take [player] [award]");
-            p.Message("&HGives/takes [award] award to/from [player]");
-            p.Message("&T/Award [player] [award]");
-            p.Message("&HShorthand for &T/Award give [player] [award]");
+            p.Message(Locale.Get("award.help1", p));
+            p.Message(Locale.Get("award.help2", p));
+            p.Message(Locale.Get("award.help3", p));
+            p.Message(Locale.Get("award.help4", p));
         }
     }
 }

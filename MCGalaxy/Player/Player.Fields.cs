@@ -45,6 +45,8 @@ namespace MCGalaxy {
         /// <summary> Account name of the user </summary>
         /// <remarks> Use 'truename' for displaying/logging, use 'name' for storing data </remarks>
         public string truename;
+        /// <summary> Player's preferred locale code (e.g. "es"). Empty string means use the server default. </summary>
+        public string Language = "";
         /// <summary> The underlying socket for sending/receiving raw data </summary>
         public INetSocket Socket;
         public IGameSession Session;
@@ -119,7 +121,7 @@ namespace MCGalaxy {
         public string possess = "";
         // Only used for possession.
         //Using for anything else can cause unintended effects!
-        public bool possessed;
+        public bool possessed, possessedSkin;
         
         /// <summary> Whether this player has permission to build in the current level. </summary>
         public bool AllowBuild = true;

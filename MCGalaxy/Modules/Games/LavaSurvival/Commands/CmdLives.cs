@@ -25,12 +25,12 @@ namespace MCGalaxy.Modules.Games.LS
         public override string type { get { return CommandTypes.Games; } }
         
         public override void Use(Player p, string message, CommandData data) {
-            p.Message("You " + LSGame.Instance.DescribeLives(p));
+            p.Message(Locale.Get("ls.you_lives", p), LSGame.Instance.DescribeLives(p));
         }
         
         public override void Help(Player p) {
             p.Message("&T/Alive");
-            p.Message("&HShows how many lives you currently have");
+            p.Message(Locale.Get("ls.lives_help", p));
         }
     }
 }

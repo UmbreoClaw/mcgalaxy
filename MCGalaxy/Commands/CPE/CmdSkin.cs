@@ -30,6 +30,11 @@ namespace MCGalaxy.Commands.CPE
             get { return new[] { new CommandPerm(LevelPermission.Operator, "can change the skin of others"),
                     new CommandPerm(LevelPermission.Operator, "can change the skin of bots") }; }
         }
+        public override CommandAlias[] Aliases {
+            get { return new[] {
+                new CommandAlias("OSkin", OTHER_FLAG)
+            }; }
+        }
 
         public override void Use(Player p, string message, CommandData data) {
             if (message.IndexOf(' ') == -1) {
@@ -44,7 +49,7 @@ namespace MCGalaxy.Commands.CPE
             if (skin == null) return;
             
             bot.SkinName = skin;
-            p.Message("You changed the skin of bot " + bot.ColoredName + " &Sto &c" + skin);
+            p.Message(Locale.Get("cmd.skin.bot_changed", p), bot.ColoredName, skin);
             
             bot.GlobalDespawn();
             bot.GlobalSpawn();
@@ -56,13 +61,15 @@ namespace MCGalaxy.Commands.CPE
         }
 
         public override void Help(Player p) {
-            p.Message("&T/Skin [name] [skin] &H- Sets the skin of that player.");
-            p.Message("&T/Skin bot [name] [skin] &H- Sets the skin of that bot.");
-            p.Message("&H[skin] can be:");
-            p.Message("&H - a ClassiCube player's name (e.g Hetal)");
-            p.Message("&H - a Minecraft player's name, if you put a + (e.g +Hypixel)");
-            p.Message("&H - a direct url to a skin");
-            p.Message("&HDirect url skins also apply to non human models (e.g pig)");
+            p.Message(Locale.Get("cmd.skin.help1", p));
+            p.Message(Locale.Get("cmd.skin.help2", p));
+            p.Message(Locale.Get("cmd.skin.help3", p));
+            p.Message(Locale.Get("cmd.skin.help4", p));
+            p.Message(Locale.Get("cmd.skin.help5", p));
+            p.Message(Locale.Get("cmd.skin.help6", p));
+            p.Message(Locale.Get("cmd.skin.help7", p));
+            p.Message(Locale.Get("cmd.skin.help8", p));
+            p.Message(Locale.Get("cmd.skin.help9", p));
         }
     }
 }

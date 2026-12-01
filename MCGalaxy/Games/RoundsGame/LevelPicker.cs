@@ -135,7 +135,7 @@ namespace MCGalaxy.Games
             foreach (Player pl in players) 
             {
                 if (pl.level != game.Map || pl.Supports(CpeExt.MessageTypes)) continue;
-                pl.Message("You have " + VoteTime + " seconds to vote for the next map");
+                pl.Message(Locale.Get("game.rounds.vote_time", pl), VoteTime);
             }
             
             Level map = game.Map;
@@ -146,7 +146,7 @@ namespace MCGalaxy.Games
                 foreach (Player pl in players) 
                 {
                     if (pl.level != map || !pl.Supports(CpeExt.MessageTypes)) continue;
-                    string timeLeft = "&e" + (VoteTime - i) + "s &Sleft to vote";
+                    string timeLeft = string.Format(Locale.Get("game.rounds.vote_left", pl), VoteTime - i);
                     pl.SendCpeMessage(CpeMessageType.BottomRight1, timeLeft);
                 }
                 Thread.Sleep(1000);
@@ -182,7 +182,7 @@ namespace MCGalaxy.Games
         }
         
         public override void SendVoteMessage(Player p) {
-            const string line1 = "&eLevel vote - type &a1&e, &b2&e or &c3";
+            string line1 = Locale.Get("game.rounds.vote_header", p);
             string line2 = "&a" + Candidate1 + "&e, &b" + Candidate2 + "&e, &c" + Candidate3;
             
             if (p.Supports(CpeExt.MessageTypes)) {

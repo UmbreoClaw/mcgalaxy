@@ -45,13 +45,13 @@ namespace MCGalaxy.Modules.Games.TW
         void HandleScores(Player p) {
             TWGame game = (TWGame)Game;
             if (!game.RoundInProgress) {
-                p.Message("Round is not in progress!"); return;
+                p.Message(Locale.Get("tw.round_not_in_progress", p)); return;
             }
             
             PlayerAndScore[] top = game.SortedByScore();
             int count = Math.Min(top.Length, 5);
             
-            p.Message("Top {0} scores:", count);
+            p.Message(Locale.Get("tw.top_scores", p), count);
             for (int i = 0; i < count; i++) {
                 p.Message(game.FormatTopScore(top, i));
             }
@@ -69,15 +69,15 @@ namespace MCGalaxy.Modules.Games.TW
             string prop = args[1], value = args[2];
             if (prop.CaselessEq("spawn")) {
                 if (gameCfg.Mode == TWGameMode.FFA) {
-                    p.Message("&WCannot set spawns in Free For All mode"); return;
+                    p.Message(Locale.Get("tw.no_spawns_ffa", p)); return;
                 }
                 
                 if (value.CaselessEq("red")) {
                     cfg.RedSpawn = (Vec3U16)p.Pos.FeetBlockCoords;
-                    p.Message("Set &cRed &Sspawn");
+                    p.Message(Locale.Get("tw.set_red_spawn", p));
                 } else if (value.CaselessEq("blue")) {
                     cfg.BlueSpawn = (Vec3U16)p.Pos.FeetBlockCoords;
-                    p.Message("Set &9Blue &Sspawn");
+                    p.Message(Locale.Get("tw.set_blue_spawn", p));
                 } else {
                     Help(p, "team"); return;
                 }
@@ -86,30 +86,30 @@ namespace MCGalaxy.Modules.Games.TW
                 if (!CommandParser.GetInt(p, value, "TNT at a time", ref amount, 0)) return;
                 cfg.MaxActiveTnt = amount;
                 
-                p.Message("Number of TNTs placeable by a player at a time is now {0}",
-                               amount == 0 ? "unlimited" : value);
+                p.Message(Locale.Get("tw.max_tnt_now", p),
+                               amount == 0 ? Locale.Get("tw.unlimited", p) : value);
             } else if (prop.CaselessEq("graceperiod")) {
-                SetBool(p, ref cfg.GracePeriod, value, "Grace period");
+                SetBool(p, ref cfg.GracePeriod, value, Locale.Get("tw.grace_period", p));
             } else if (prop.CaselessEq("gracetime")) {
                 TimeSpan time = default(TimeSpan);
                 if (!CommandParser.GetTimespan(p, value, ref time, "set grace time to", "s")) return;
                 cfg.GracePeriodTime = time;
                 
-                p.Message("Grace period is now {0}", time.Shorten(true, true));
+                p.Message(Locale.Get("tw.grace_time_now", p), time.Shorten(true, true));
             } else if (prop.CaselessEq("gamemode")) {
                 if (value.CaselessEq("tdm")) {
                     if (gameCfg.Mode == TWGameMode.FFA) {
-                        if (p.level != game.Map) { p.Message("Changed gamemode to Team Deathmatch"); }
+                        if (p.level != game.Map) { p.Message(Locale.Get("tw.mode_changed_tdm", p)); }
                         game.ModeTDM();
                     } else {
-                        p.Message("&cGamemode is already Team Deathmatch"); return;
+                        p.Message(Locale.Get("tw.mode_already_tdm", p)); return;
                     }
                 } else if (value.CaselessEq("ffa")) {
                     if (gameCfg.Mode == TWGameMode.TDM) {
-                        if (p.level != game.Map) { p.Message("Changed gamemode to Free For All"); }
+                        if (p.level != game.Map) { p.Message(Locale.Get("tw.mode_changed_ffa", p)); }
                         game.ModeFFA();
                     } else {
-                        p.Message("&cGamemode is already Free For All"); return;
+                        p.Message(Locale.Get("tw.mode_already_ffa", p)); return;
                     }
                 } else {
                     Help(p, "other"); return;
@@ -122,9 +122,9 @@ namespace MCGalaxy.Modules.Games.TW
                 if (args.Length < 4) { Help(p, "score"); return; }
                 if (!HandleSetScore(p, cfg, args)) return;
             } else if (prop.CaselessEq("balanceteams")) {
-                SetBool(p, ref cfg.BalanceTeams, value, "Team balancing");
+                SetBool(p, ref cfg.BalanceTeams, value, Locale.Get("tw.team_balancing", p));
             } else if (prop.CaselessEq("teamkill")) {
-                SetBool(p, ref cfg.TeamKills, value, "Team killing");
+                SetBool(p, ref cfg.TeamKills, value, Locale.Get("tw.team_killing", p));
             } else if (prop.CaselessEq("zone")) {
                 if (args.Length < 4) { Help(p, "zone"); return; }
                 
@@ -142,23 +142,23 @@ namespace MCGalaxy.Modules.Games.TW
         }
         
         static void OutputStatus(Player p, TWConfig gameCfg, TWMapConfig cfg) {
-            p.Message("Gamemode: &a{0} &Sat difficulty &a{1}",
+            p.Message(Locale.Get("tw.status_mode", p),
                            gameCfg.Mode, gameCfg.Difficulty);
-            p.Message("TNT per player at a time: &a{0}",
-                           cfg.MaxActiveTnt == 0 ? "unlimited" : cfg.MaxActiveTnt.ToString());
-            p.Message("Grace period: {0} &S(for {1} seconds)",
-                           GetBool(cfg.GracePeriod), cfg.GracePeriodTime);
-            p.Message("Team balancing: {0}&S, Team killing: {1}",
-                           GetBool(cfg.BalanceTeams), GetBool(cfg.TeamKills));
-            p.Message("Score: &a{0} &Spoints needed to win, &a{1} &Spoints per kill",
+            p.Message(Locale.Get("tw.status_tnt", p),
+                           cfg.MaxActiveTnt == 0 ? Locale.Get("tw.unlimited", p) : cfg.MaxActiveTnt.ToString());
+            p.Message(Locale.Get("tw.status_grace", p),
+                           GetBool(p, cfg.GracePeriod), cfg.GracePeriodTime);
+            p.Message(Locale.Get("tw.status_teams", p),
+                           GetBool(p, cfg.BalanceTeams), GetBool(p, cfg.TeamKills));
+            p.Message(Locale.Get("tw.status_score", p),
                            cfg.ScoreRequired, cfg.ScorePerKill);
-            p.Message("Streaks: {0}&S, Multikill bonus: {1}",
-                           GetBool(cfg.Streaks), GetBool(cfg.MultiKillBonus != 0));
-            p.Message("Assists: {0} &S(at {1} points)",
-                           GetBool(cfg.AssistScore > 0), cfg.AssistScore);
+            p.Message(Locale.Get("tw.status_streaks", p),
+                           GetBool(p, cfg.Streaks), GetBool(p, cfg.MultiKillBonus != 0));
+            p.Message(Locale.Get("tw.status_assists", p),
+                           GetBool(p, cfg.AssistScore > 0), cfg.AssistScore);
         }
         
-        static string GetBool(bool value) { return value ? "&aEnabled" : "&cDisabled"; }
+        static string GetBool(Player p, bool value) { return value ? Locale.Get("mapinfo.blockdb_enabled", p) : Locale.Get("mapinfo.blockdb_disabled", p); }
         
         bool HandleSetScore(Player p, TWMapConfig cfg, string[] args) {
             string opt = args[2], value = args[3];            
@@ -167,34 +167,34 @@ namespace MCGalaxy.Modules.Games.TW
                 if (!CommandParser.GetInt(p, value, "Points", ref score, 0)) return false;
                 cfg.ScoreRequired = score;
                 
-                p.Message("Score required to win is now &a{0} &Spoints!", score);
+                p.Message(Locale.Get("tw.score_required_now", p), score);
             } else if (opt.CaselessEq("streaks")) {
-                SetBool(p, ref cfg.Streaks, value, "Streaks");
+                SetBool(p, ref cfg.Streaks, value, Locale.Get("tw.streaks", p));
             } else if (opt.CaselessEq("multi")) {
                 int multi = 1;
                 if (!CommandParser.GetInt(p, value, "Points", ref multi, 0)) return false;
                 cfg.MultiKillBonus = multi;
                 
                 if (multi == 0) {
-                    p.Message("Multikill bonus is now &cdisabled");
+                    p.Message(Locale.Get("tw.multikill_disabled", p));
                 } else {
-                    p.Message("Scores per extra kill is now &a{0} &Spoints", multi);
+                    p.Message(Locale.Get("tw.multikill_now", p), multi);
                 }
             } else if (opt.CaselessEq("kill")) {
                 int kill = 1;
                 if (!CommandParser.GetInt(p, value, "Points", ref kill, 0)) return false;
                 cfg.ScorePerKill = kill;
                 
-                p.Message("Score per kill is now &a{0} &Spoints", kill);
+                p.Message(Locale.Get("tw.kill_score_now", p), kill);
             } else if (opt.CaselessEq("assist")) {
                 int assist = 1;
                 if (!CommandParser.GetInt(p, value, "Points", ref assist, 0)) return false;
                 cfg.AssistScore = assist;
                 
                 if (assist == 0) {
-                    p.Message("Scores per assist is now &cdisabled");
+                    p.Message(Locale.Get("tw.assist_disabled", p));
                 } else {
-                    p.Message("Score per assist is now &a{0} &Spoints", assist);
+                    p.Message(Locale.Get("tw.assist_score_now", p), assist);
                 }
             } else {
                 return false;
@@ -203,23 +203,23 @@ namespace MCGalaxy.Modules.Games.TW
         }
         
         bool HandleZone(Player p, TWGame game, bool noTntZone, string[] args) {
-            string type = noTntZone ? "no TNT" : "no blocks deleted on explosions";
+            string type = noTntZone ? Locale.Get("tw.zone_type_notnt", p) : Locale.Get("tw.zone_type_nodestroy", p);
             List<TWGame.TWZone> zones = noTntZone ? game.tntFreeZones : game.tntImmuneZones;
             string opt = args[3];
             
             if (IsCreateAction(opt)) {
-                p.Message("Place 2 blocks to create a {0} zone", type);
+                p.Message(Locale.Get("tw.zone_place_create", p), type);
                 p.MakeSelection(2, zones, AddZoneCallback);
             } else if (IsDeleteAction(opt)) {
                 if (args.Length > 4 && args[4].CaselessEq("all")) {
                     zones.Clear();
-                    p.Message("Deleted all {0} zones", type);
+                    p.Message(Locale.Get("tw.zone_deleted_all", p), type);
                 } else {
-                    p.Message("Place a block to delete a {0} zone", type);
+                    p.Message(Locale.Get("tw.zone_place_delete", p), type);
                     p.MakeSelection(1, zones, DeleteZoneCallback);
                 }
             } else if (opt.CaselessEq("check")) {
-                p.Message("Place a block to check for {0} zones", type);
+                p.Message(Locale.Get("tw.zone_place_check", p), type);
                 p.MakeSelection(1, zones, CheckZoneCallback);
             } else {
                 return false;
@@ -233,7 +233,7 @@ namespace MCGalaxy.Modules.Games.TW
 
             List<TWGame.TWZone> zones = (List<TWGame.TWZone>)state;
             zones.Add(zn);
-            p.Message("TNT Wars: Zone added!");
+            p.Message(Locale.Get("tw.zone_added", p));
             return false;
         }
         
@@ -246,12 +246,12 @@ namespace MCGalaxy.Modules.Games.TW
                 TWGame.TWZone zn = zones[i];
                 if (x >= zn.MinX && x <= zn.MaxX && y >= zn.MinY && y <= zn.MaxY && z >= zn.MinZ && z <= zn.MaxZ) {
                     zones.RemoveAt(i);
-                    p.Message("TNT Wars: Zone deleted!");
+                    p.Message(Locale.Get("tw.zone_deleted", p));
                     any = true;
                 }
             }
             
-            if (!any) p.Message("TNT Wars Error: You weren't in any zone");
+            if (!any) p.Message(Locale.Get("tw.zone_none", p));
             return false;
         }
         
@@ -262,15 +262,15 @@ namespace MCGalaxy.Modules.Games.TW
             TWGame game = TWGame.Instance;
             if (zones == game.tntFreeZones) {
                 if (game.InZone(x, y, z, zones)) {
-                    p.Message("TNT Wars: You are currently in a no TNT zone!");
+                    p.Message(Locale.Get("tw.zone_in_notnt", p));
                 } else {
-                    p.Message("TNT Wars: You are not currently in a no TNT zone!");
+                    p.Message(Locale.Get("tw.zone_not_in_notnt", p));
                 }
             } else if (zones == game.tntImmuneZones) {
                 if (game.InZone(x, y, z, zones)) {
-                    p.Message("TNT Wars: You are currently in a no TNT block explosion zone (explosions won't destroy blocks)!");
+                    p.Message(Locale.Get("tw.zone_in_nodestroy", p));
                 } else {
-                    p.Message("TNT Wars: You are currently in a TNT block explosion zone (explosions will destroy blocks)!");
+                    p.Message(Locale.Get("tw.zone_not_in_nodestroy", p));
                 }
             }
             return false;
@@ -278,60 +278,60 @@ namespace MCGalaxy.Modules.Games.TW
         
         static void SetDifficulty(TWGame game, TWDifficulty diff, Player p) {
             if (p.level != game.Map)
-                p.Message("Changed TNT wars difficulty to {0}", diff);
+                p.Message(Locale.Get("tw.difficulty_changed", p), diff);
             game.SetDifficulty(diff);
         }
         
         static void SetBool(Player p, ref bool target, string opt, string name) {
             if (!CommandParser.GetBool(p, opt, ref target)) return;
-            p.Message("{0} is now {1}", name, GetBool(target));
+            p.Message(Locale.Get("tw.setting_now", p), name, GetBool(p, target));
         }
         
         
         public override void Help(Player p, string message) {
             if (message.CaselessEq("set")) {
-                p.Message("&T/Help TW team &H- Views help for team settings");
-                p.Message("&T/Help TW score &H- Views help for score settings");
-                p.Message("&T/Help TW zone &H- Views help for zone settings");
-                p.Message("&T/Help TW other &H- Views help for other settings");
-                p.Message("&T/TW set status &H- view status of settings");
+                p.Message(Locale.Get("tw.help_set1", p));
+                p.Message(Locale.Get("tw.help_set2", p));
+                p.Message(Locale.Get("tw.help_set3", p));
+                p.Message(Locale.Get("tw.help_set4", p));
+                p.Message(Locale.Get("tw.help_set5", p));
             } else if (message.CaselessEq("team")) {
-                p.Message("&T/TW set spawn [red/blue] &H- set the spawns for red/blue team");
-                p.Message("&T/TW set balanceteams [on/off] &H- enable/disable balancing teams");
-                p.Message("&T/TW set teamkill [on/off] &H- enable/disable teamkills");
+                p.Message(Locale.Get("tw.help_team1", p));
+                p.Message(Locale.Get("tw.help_team2", p));
+                p.Message(Locale.Get("tw.help_team3", p));
             } else if (message.CaselessEq("score")) {
-                p.Message("&T/TW set score required [points] &H- Sets score required to win the round");
-                p.Message("&T/TW set score streaks [on/off] &H- enable/disable kill streaks");
-                p.Message("&T/TW set score multi [points] &H- set the score bonus per multikill");
-                p.Message("&T/TW set score kill [points] &H- set the score per kill");
-                p.Message("&T/TW set score assist [points] &H- set the score per assist");
+                p.Message(Locale.Get("tw.help_score1", p));
+                p.Message(Locale.Get("tw.help_score2", p));
+                p.Message(Locale.Get("tw.help_score3", p));
+                p.Message(Locale.Get("tw.help_score4", p));
+                p.Message(Locale.Get("tw.help_score5", p));
             } else if (message.CaselessEq("zone")) {
                 // TODO: improve this massively
-                p.Message("&T/TW set zone notnt/nodestroy add &H- Creates a new zone");
-                p.Message("&T/TW set zone notnt/nodestroy delete &H- Deletes all zones affecting a block");
-                p.Message("&T/TW set zone notnt/nodestroy delete all &H- Deletes all zones");
-                p.Message("&T/TW set zone notnt/nodestroy check &H- Lists zones affecting a block");
-                p.Message("(No TNT zones or zones where explosions do not delete blocks");
+                p.Message(Locale.Get("tw.help_zone1", p));
+                p.Message(Locale.Get("tw.help_zone2", p));
+                p.Message(Locale.Get("tw.help_zone3", p));
+                p.Message(Locale.Get("tw.help_zone4", p));
+                p.Message(Locale.Get("tw.help_zone5", p));
             } else if (message.CaselessEq("other")) {
-                p.Message("&T/TW set tnt [amount] &H- sets the amount of tnt per player at a time");
-                p.Message("&T/TW set graceperiod [on/off] &H- enable/disable the grace period");
-                p.Message("&T/TW set gracetime [amount] &H- set the grace period time (in seconds)");
-                p.Message("&T/TW set gamemode [tdm/ffa] &H- set team or free for all gamemode");
-                p.Message("&T/TW set difficulty [easy/normal/hard/extreme] &H- set difficulty");
+                p.Message(Locale.Get("tw.help_other1", p));
+                p.Message(Locale.Get("tw.help_other2", p));
+                p.Message(Locale.Get("tw.help_other3", p));
+                p.Message(Locale.Get("tw.help_other4", p));
+                p.Message(Locale.Get("tw.help_other5", p));
             } else {
                 base.Help(p, message);
             }
         }
         
         public override void Help(Player p) {
-            p.Message("&T/TW start <map> &H- Starts TNT wars");
-            p.Message("&T/TW stop &H- Stops TNT wars");
-            p.Message("&T/TW end &H- Ends current round of TNT wars");
-            p.Message("&T/TW add/remove &H- Adds/removes current map from map list");
-            p.Message("&T/TW set [property] &H- Sets a property. See &T/Help TW set");
-            p.Message("&T/TW status &H- View your current score and health");
-            p.Message("&T/TW go &H- Moves you to the current TNT wars map");
-            p.Message("&T/TW scores &H- lists players with highest scores");
+            p.Message(Locale.Get("tw.help1", p));
+            p.Message(Locale.Get("tw.help2", p));
+            p.Message(Locale.Get("tw.help3", p));
+            p.Message(Locale.Get("tw.help4", p));
+            p.Message(Locale.Get("tw.help5", p));
+            p.Message(Locale.Get("tw.help6", p));
+            p.Message(Locale.Get("tw.help7", p));
+            p.Message(Locale.Get("tw.help8", p));
         }
     }
 }

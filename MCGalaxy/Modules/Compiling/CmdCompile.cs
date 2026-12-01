@@ -74,7 +74,7 @@ namespace MCGalaxy.Modules.Compiling
             }
             paths = TryDirectory(ICompiler.PLUGINS_SOURCE_DIR, pln, paths, compiler);
             
-            CompilerOperations.Compile(p, compiler, "Plugin", paths, dstPath);
+            CompilerOperations.Compile(p, compiler, Locale.Get("compiler.type_plugin", p), paths, dstPath);
         }
         
         protected virtual void CompileCommand(Player p, string[] paths, ICompiler compiler) {
@@ -87,7 +87,7 @@ namespace MCGalaxy.Modules.Compiling
             }
             paths = TryDirectory(ICompiler.COMMANDS_SOURCE_DIR, cmd, paths, compiler);
 
-            CompilerOperations.Compile(p, compiler, "Command", paths, dstPath);
+            CompilerOperations.Compile(p, compiler, Locale.Get("compiler.type_command", p), paths, dstPath);
         }
         
         // If first source file doesn't exist, try treating it as a directory instead
@@ -102,12 +102,12 @@ namespace MCGalaxy.Modules.Compiling
 
         public override void Help(Player p) {
             ICompiler compiler = ICompiler.Compilers[0];
-            p.Message("&T/Compile [command name]");
-            p.Message("&HCompiles a .cs file containing a C# command into a DLL");
-            p.Message("&H  Compiles from &f{0}", compiler.CommandPath("&H<name>&f"));
-            p.Message("&T/Compile plugin [plugin name]");
-            p.Message("&HCompiles a .cs file containing a C# plugin into a DLL");
-            p.Message("&H  Compiles from &f{0}", compiler.PluginPath("&H<name>&f"));
+            p.Message(Locale.Get("compile.help1", p));
+            p.Message(Locale.Get("compile.help2", p));
+            p.Message(Locale.Get("compile.help3", p), compiler.CommandPath("&H<name>&f"));
+            p.Message(Locale.Get("compile.help4", p));
+            p.Message(Locale.Get("compile.help5", p));
+            p.Message(Locale.Get("compile.help3", p), compiler.PluginPath("&H<name>&f"));
         }
     }
 }

@@ -57,7 +57,7 @@ namespace MCGalaxy.Modules.Games.LS
         
         ChangeResult PlaceSponge(Player p, BlockID newBlock, ushort x, ushort y, ushort z) {
             LSData data = Get(p);
-            bool placed = TryPlaceBlock(p, ref data.SpongesLeft, "Sponges", Block.Sponge, x, y, z);
+            bool placed = TryPlaceBlock(p, ref data.SpongesLeft, Locale.Get("ls.type_sponges", p), Block.Sponge, x, y, z);
             if (!placed) return ChangeResult.Unchanged;
 
             PhysInfo C = default(PhysInfo);
@@ -68,7 +68,7 @@ namespace MCGalaxy.Modules.Games.LS
         
         ChangeResult PlaceWater(Player p, BlockID newBlock, ushort x, ushort y, ushort z) {
             LSData data = Get(p);
-            bool placed = TryPlaceBlock(p, ref data.WaterLeft, "Water blocks", Block.StillWater, x, y, z);
+            bool placed = TryPlaceBlock(p, ref data.WaterLeft, Locale.Get("ls.type_water", p), Block.StillWater, x, y, z);
             if (!placed) return ChangeResult.Unchanged;
 
             return ChangeResult.Modified;
@@ -76,7 +76,7 @@ namespace MCGalaxy.Modules.Games.LS
         
         ChangeResult PlaceDoor(Player p, BlockID newBlock, ushort x, ushort y, ushort z) {
             LSData data = Get(p);
-            bool placed = TryPlaceBlock(p, ref data.DoorsLeft, "Door blocks", Block.Door_Log, x, y, z);
+            bool placed = TryPlaceBlock(p, ref data.DoorsLeft, Locale.Get("ls.type_doors", p), Block.Door_Log, x, y, z);
             if (!placed) return ChangeResult.Unchanged;
 
             return ChangeResult.Modified;

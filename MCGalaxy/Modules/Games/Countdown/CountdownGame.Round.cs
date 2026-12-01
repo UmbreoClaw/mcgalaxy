@@ -72,27 +72,27 @@ namespace MCGalaxy.Modules.Games.Countdown
         
         void BeginRound() {
             if (Interval == 0) SetSpeed(Config.DefaultSpeed);
-            string modeSuffix = FreezeMode ? " in freeze mode" : "";
-            Map.Message("Starting " + SpeedType + " speed Countdown" + modeSuffix);
+            string modeSuffix = FreezeMode ? Locale.Get("countdown.freeze_suffix") : "";
+            Map.Message(string.Format(Locale.Get("countdown.starting"), SpeedType, modeSuffix));
             
             if (FreezeMode) {
-                Map.Message("You have 20 seconds to stand on a square");
-                Map.Message("You won't be able to move from that square once the game starts!");
-                DoCountdown("&b{0} &Sseconds left", 20, 20);
+                Map.Message(Locale.Get("countdown.freeze_20s"));
+                Map.Message(Locale.Get("countdown.freeze_warning"));
+                DoCountdown(Locale.Get("games.seconds_left"), 20, 20);
             } else {
-                Map.Message("You have 5 seconds before squares start disappearing");
-                DoCountdown("&b{0} &Sseconds left", 5, 5);
+                Map.Message(Locale.Get("countdown.squares_5s"));
+                DoCountdown(Locale.Get("games.seconds_left"), 5, 5);
             }
             
             if (!Running) return;
-            Map.Message("GO!!!!!!!");
+            Map.Message(Locale.Get("countdown.go"));
             
             Player[] players = Players.Items;
             Remaining.Clear();
             foreach (Player pl in players) { Remaining.Add(pl); }
             
             if (!Running || !FreezeMode) return;
-            Map.Message("&bPlayers Frozen");
+            Map.Message(Locale.Get("countdown.players_frozen"));
             
             foreach (Player pl in players) {
                 Position pos = pl.Pos;
@@ -154,7 +154,7 @@ namespace MCGalaxy.Modules.Games.Countdown
             
             foreach (Player pl in players) {
                 if (pl.level != Map) {
-                    pl.Message("Sending you to the correct map.");
+                    pl.Message(Locale.Get("countdown.sending_correct_map", pl));
                     PlayerActions.ChangeMap(pl, Map.name);
                 }
                 
@@ -269,15 +269,15 @@ namespace MCGalaxy.Modules.Games.Countdown
             
             switch (players.Length) {
                 case 1:
-                    Map.Message(players[0].ColoredName + " &Sis the winner!");
+                    Map.Message(string.Format(Locale.Get("countdown.winner"), players[0].ColoredName));
                     EndRound(players[0]);
                     break;
                 case 2:
-                    Map.Message("Only 2 Players left:");
-                    Map.Message(players[0].ColoredName + " &Sand " + players[1].ColoredName);
+                    Map.Message(Locale.Get("countdown.two_left"));
+                    Map.Message(string.Format(Locale.Get("countdown.two_names"), players[0].ColoredName, players[1].ColoredName));
                     break;
                 default:
-                    Map.Message(players.Length + " players left!");
+                    Map.Message(string.Format(Locale.Get("countdown.players_left_msg"), players.Length));
                     break;
             }
             UpdateAllStatus2();
@@ -293,7 +293,7 @@ namespace MCGalaxy.Modules.Games.Countdown
             if (FreezeMode) UpdateAllMotd();
             
             if (winner != null) {
-                winner.Message("Congratulations, you won this round of countdown!");
+                winner.Message(Locale.Get("countdown.you_won", winner));
                 PlayerActions.Respawn(winner);
                 
                 AwardMoney(winner, Config.RewardMin, Config.RewardMax,

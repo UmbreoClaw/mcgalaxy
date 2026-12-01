@@ -45,11 +45,11 @@ namespace MCGalaxy.Drawing.Ops
             length -= 2;
             
             if (width <= 0 || length <= 0) {
-                Player.Message("The corners of the maze need to be further apart."); return;
+                Player.Message(Locale.Get("drawop.maze.too_close", Player)); return;
             }            
-            Player.Message("Generating maze... this could take a while");
+            Player.Message(Locale.Get("drawop.maze.generating", Player));
             GenerateMaze();
-            Player.Message("Generated maze, now drawing.");
+            Player.Message(Locale.Get("drawop.maze.generated", Player));
             
             Vec3U16 min = Clamp(Min), max = Clamp(Max);
             ushort y = min.Y;
@@ -75,7 +75,7 @@ namespace MCGalaxy.Drawing.Ops
             QuadZ(min.Z, (ushort)(y + 1), min.X, (ushort)(y + 2), max.X, brush, output);
             QuadZ(max.Z, (ushort)(y + 1), min.X, (ushort)(y + 2), max.X, brush, output);
             
-            Player.Message("Maze painted. Build the entrance and exit yourself");
+            Player.Message(Locale.Get("drawop.maze.painted", Player));
         }
         
         void GenerateMaze() {

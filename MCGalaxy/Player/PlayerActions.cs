@@ -19,25 +19,17 @@ using System;
 using System.Threading;
 using MCGalaxy.Events.PlayerEvents;
 using MCGalaxy.Games;
-using MCGalaxy.Commands.World;
+using MCGalaxy.DB;
 
 namespace MCGalaxy 
 {
     public static class PlayerActions 
     {
         public static void SetSkin(string target, string skin) {
-            string rawName = Server.ToRawUsername(target);
-            
-            if (skin == rawName) {
-                Server.skins.Remove(target);
-            } else {
-                Server.skins.Update(target, skin);
-            }          
-            Server.skins.Save();
-            
+            PlayerDB.SetSkin(target, skin);
             Player who = PlayerInfo.FindExact(target);
-            if (who == null) return;
             
+            if (who == null) return;          
             who.SkinName = skin;
             Entities.GlobalRespawn(who);
         }
@@ -48,7 +40,7 @@ namespace MCGalaxy
         
         static bool ChangeMap(Player p, Level lvl, string name) {
             if (Interlocked.CompareExchange(ref p.UsingGoto, 1, 0) == 1) {
-                p.Message("Cannot use /goto, already joining a map."); return false;
+                p.Message(Locale.Get("goto.already_joining", p)); return false;
             }
             Level oldLevel = p.level;
             bool didJoin   = false;
@@ -80,7 +72,7 @@ namespace MCGalaxy
             } else {
                 lvl = Matcher.FindLevels(p, name);
                 if (lvl == null) {
-                    p.Message("There is no level \"{0}\" loaded. Did you mean..", name);
+                    p.Message(Locale.Get("player.goto.not_loaded", p), name);
                     Command.Find("Search").Use(p, "levels " + name);
                     return false;
                 }
@@ -94,7 +86,7 @@ namespace MCGalaxy
             cfg.Load(propsPath);
             
             if (!cfg.LoadOnGoto) {
-                p.Message("Level \"{0}\" cannot be loaded using &T/Goto.", map);
+                p.Message(Locale.Get("player.goto.no_load_on_goto", p), map);
                 return false;
             }
             
@@ -107,12 +99,12 @@ namespace MCGalaxy
             Level lvl = LevelInfo.FindExact(map);
             if (lvl != null) return GotoLevel(p, lvl, true);
 
-            p.Message("Level \"{0}\" failed to be auto-loaded.", map);
+            p.Message(Locale.Get("player.goto.autoload_failed", p), map);
             return false;
         }
         
         static bool GotoLevel(Player p, Level lvl, bool autoloaded) {
-            if (p.level == lvl) { p.Message("You are already in {0}&S.", lvl.ColoredName); return false; }
+            if (p.level == lvl) { p.Message(Locale.Get("player.goto.already_in", p), lvl.ColoredName); return false; }
             
             bool canJoin = lvl.CanJoin(p);
             OnJoiningLevelEvent.Call(p, lvl, ref canJoin);
@@ -156,8 +148,9 @@ namespace MCGalaxy
             if (!announce || !Server.Config.ShowWorldChanges) return;
             
             announce = !p.hidden && Server.Config.IRCShowWorldChanges;
-            string msg = p.level.IsMuseum ? "λNICK &Swent to the " : "λNICK &Swent to ";
-            Chat.MessageFrom(ChatScope.All, p, msg + lvl.ColoredName,
+            string key = p.level.IsMuseum ? "goto.went_to_museum" : "goto.went_to";
+            string msg = string.Format(Locale.Get(key), lvl.ColoredName);
+            Chat.MessageFrom(ChatScope.All, p, msg,
                              null, FilterGoto(p, prev, lvl), announce);
         }
         

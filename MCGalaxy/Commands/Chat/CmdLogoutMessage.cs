@@ -23,6 +23,7 @@ namespace MCGalaxy.Commands.Chatting
         public override string name { get { return "LogoutMessage"; } }
         public override string shortcut { get { return "LogoutMsg"; } }
         public override string type { get { return CommandTypes.Chat; } }
+        public override bool MessageBlockRestricted { get { return true; } }
         public override LevelPermission defaultRank { get { return LevelPermission.Operator; } }
         public override CommandPerm[] ExtraPerms {
             get { return new[] { new CommandPerm(LevelPermission.Operator, "can change the logout message of others") }; }
@@ -42,12 +43,12 @@ namespace MCGalaxy.Commands.Chatting
         }
 
         public override void Help(Player p) {
-            p.Message("&T/LogoutMessage <message>");
-            p.Message("&H Sets your logout message");
-            p.Message("&T/OLogoutMessage [player] <message>");
-            p.Message("&H Sets the logout message of another player");
-            p.Message("&H  Leave <message> blank to reset it.");
-            p.Message("&HYour logout message is currently: &S{0}", PlayerInfo.GetLogoutMessage(p));
+            p.Message(Locale.Get("logoutmessage.help1", p));
+            p.Message(Locale.Get("logoutmessage.help2", p));
+            p.Message(Locale.Get("logoutmessage.help3", p));
+            p.Message(Locale.Get("logoutmessage.help4", p));
+            p.Message(Locale.Get("logoutmessage.help5", p));
+            p.Message(Locale.Get("logoutmessage.current", p), PlayerInfo.GetLogoutMessage(p));
         }
     }
 }

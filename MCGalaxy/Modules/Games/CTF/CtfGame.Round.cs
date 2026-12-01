@@ -67,7 +67,7 @@ namespace MCGalaxy.Modules.Games.CTF
                     CtfData otherData = Get(other);
 
                     otherData.TagCooldown = true;
-                    other.Message(p.ColoredName + " &Stagged you!");
+                    other.Message(Locale.Get("ctf.tagged_you", other), p.ColoredName);
                     PlayerActions.Respawn(other);
                     
                     if (otherData.HasFlag) DropFlag(p, opposing);
@@ -103,25 +103,25 @@ namespace MCGalaxy.Modules.Games.CTF
             RoundInProgress = false;
             
             if (Blue.Captures > Red.Captures) {
-                Map.Message(Blue.ColoredName + " &Swon this round of CTF!");
+                Map.Message(string.Format(Locale.Get("ctf.team_won"), Blue.ColoredName));
             } else if (Red.Captures > Blue.Captures) {
-                Map.Message(Red.ColoredName + " &Swon this round of CTF!");
+                Map.Message(string.Format(Locale.Get("ctf.team_won"), Red.ColoredName));
             } else {
-                Map.Message("The round ended in a tie!");
+                Map.Message(Locale.Get("games.round_tie"));
             }
             
             Blue.Captures = 0;
             Red.Captures = 0;
             ResetFlagsState();
 
-            Map.Message("Starting next round!");
+            Map.Message(Locale.Get("ctf.next_round"));
         }
         
         
         /// <summary> Called when the given player takes the opposing team's flag. </summary>
         void TakeFlag(Player p, CtfTeam team) {
             CtfTeam opposing = Opposing(team);
-            Map.Message(team.Color + p.DisplayName + " took the " + opposing.ColoredName + " &Steam's FLAG");
+            Map.Message(string.Format(Locale.Get("ctf.took_flag"), team.Color + p.DisplayName, opposing.ColoredName));
             
             CtfData data = Get(p);
             data.HasFlag = true;
@@ -135,7 +135,7 @@ namespace MCGalaxy.Modules.Games.CTF
             
             CtfData data = Get(p);
             if (data.HasFlag) {
-                Map.Message(team.Color + p.DisplayName + " RETURNED THE FLAG!");
+                Map.Message(string.Format(Locale.Get("ctf.returned_flag"), team.Color + p.DisplayName));
                 data.HasFlag = false;
                 ResetPlayerFlag(p, data);
                 
@@ -146,7 +146,7 @@ namespace MCGalaxy.Modules.Games.CTF
                 CtfTeam opposing = Opposing(team);
                 opposing.RespawnFlag(Map);
             } else {
-                p.Message("You cannot take your own flag!");
+                p.Message(Locale.Get("ctf.own_flag", p));
             }
         }
 
@@ -158,7 +158,7 @@ namespace MCGalaxy.Modules.Games.CTF
             data.HasFlag = false;
             ResetPlayerFlag(p, data);
             
-            Map.Message(team.Color + p.DisplayName + " DROPPED THE FLAG!");
+            Map.Message(string.Format(Locale.Get("ctf.dropped_flag"), team.Color + p.DisplayName));
             data.Points -= cfg.Capture_PointsLost;
             
             CtfTeam opposing = Opposing(team);

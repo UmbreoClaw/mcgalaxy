@@ -47,7 +47,7 @@ namespace MCGalaxy {
         }
     }
     
-    public partial class Player : Entity, IDisposable {
+    public partial class Player : Entity, IDisposable, ITabListEntry {
 
         static int sessionCounter;
         public static Player Console = new ConsolePlayer();
@@ -84,7 +84,16 @@ namespace MCGalaxy {
 
         public override Level Level { get { return level; } }
         public override bool RestrictsScale { get { return true; } }
-        
+
+        public override bool ShouldFlipPitch(Player dst) {
+            if (Server.flipHead || flipHead) return true;
+
+            // flip head when infected in ZS, but doesn't support model
+            if (!dst.hasChangeModel && infected) return true;
+
+            return false;
+        }
+
         /// <summary> Whether this player can see the given player. </summary>
         public bool CanSee(Player target) { return CanSee(target, Rank); }
         /// <summary> Whether this player can see the given player, as if they were the given rank. </summary>
@@ -196,18 +205,6 @@ namespace MCGalaxy {
         public bool CanUse(string cmdName) {
             Command cmd = Command.Find(cmdName);
             return cmd != null && CanUse(cmd);
-        }
-
-        public bool MarkPossessed(string marker = "") {
-            if (marker.Length > 0) {
-                Player controller = PlayerInfo.FindExact(marker);
-                if (controller == null) return false;
-                marker = " (" + controller.color + controller.name + color + ")";
-            }
-            
-            Entities.GlobalDespawn(this, true);
-            Entities.GlobalSpawn(this, true, marker);
-            return true;
         }
 
         #region == DISCONNECTING ==
@@ -344,10 +341,10 @@ namespace MCGalaxy {
             if (IsConsole) return true;
             
             if (muted) { 
-                Message("Cannot {0} &Swhile muted", action); return false; 
+                Message(Locale.Get("player.cannot_while_muted", this), action); return false; 
             }
             if (Server.chatmod && !voice) { 
-                Message("Cannot {0} &Swhile chat moderation is on without &T/Voice&S", action); return false; 
+                Message(Locale.Get("player.cannot_while_chatmod", this), action); return false; 
             }
             if (Unverified) {
                 ExtraAuthenticator.Current.RequiresVerification(this, action);
@@ -406,10 +403,10 @@ namespace MCGalaxy {
             if (!(msg.CaselessEq(a) || msg.CaselessEq(b))) return false;
             
             if (p.voted) {
-                p.Message("&cYou have already voted!");
+                p.Message(Locale.Get("player.already_voted", p));
             } else {
                 totalVotes++;
-                p.Message("&aThanks for voting!");
+                p.Message(Locale.Get("player.thanks_for_voting", p));
                 p.voted = true;
             }
             return true;
@@ -477,9 +474,9 @@ namespace MCGalaxy {
                 
                 selIndex++;
                 if (selIndex == 1 && selTitle != null) {
-                    SendCpeMessage(CpeMessageType.BottomRight2, "Mark #1" + FormatSelectionMark(selMarks[0]));
+                    SendCpeMessage(CpeMessageType.BottomRight2, Locale.Get("player.sel.mark1", this) + FormatSelectionMark(selMarks[0]));
                 } else if (selIndex == 2 && selTitle != null) {
-                    SendCpeMessage(CpeMessageType.BottomRight1, "Mark #2" + FormatSelectionMark(selMarks[1]));
+                    SendCpeMessage(CpeMessageType.BottomRight1, Locale.Get("player.sel.mark2", this) + FormatSelectionMark(selMarks[1]));
                 }
                 if (selIndex != selMarks.Length) return;
                 
@@ -504,8 +501,8 @@ namespace MCGalaxy {
         
         void InitSelectionHUD() {
             SendCpeMessage(CpeMessageType.BottomRight3, selTitle);
-            SendCpeMessage(CpeMessageType.BottomRight2, "Mark #1: &S(Not yet set)");
-            string mark2Msg = selMarks.Length >= 2 ? "Mark #2: &S(Not yet set)" : "";
+            SendCpeMessage(CpeMessageType.BottomRight2, Locale.Get("player.sel.mark1_unset", this));
+            string mark2Msg = selMarks.Length >= 2 ? Locale.Get("player.sel.mark2_unset", this) : "";
             SendCpeMessage(CpeMessageType.BottomRight1, mark2Msg);
         }
         
@@ -513,6 +510,66 @@ namespace MCGalaxy {
             SendCpeMessage(CpeMessageType.BottomRight3, "");
             SendCpeMessage(CpeMessageType.BottomRight2, "");
             SendCpeMessage(CpeMessageType.BottomRight1, "");
+        }   
+
+        
+        #region ITabListEntry
+        public override bool SharesTabListWith(Player target) {
+            return (level == target.level || Server.Config.TablistGlobal) 
+                && target.CanSee(this);
+        }
+        
+        public override string GetTabListName() { return truename; }
+        
+        public override string GetTabListNick(Player target) { 
+            string name = target.Ignores.Nicks ? color + truename : ColoredName;
+            return Colors.Escape(name);
+        }
+        
+        public override string GetTabListSuffix() { 
+            if (hidden && IsAfk) return " &f(Hid, &7AFK)";
+            if (hidden) return " &f(Hid)";
+            if (IsAfk)  return " &7(AFK)";
+            return null;
+        }
+        
+        public override string GetTabListGroup() {
+            if (!Server.Config.TablistGlobal) return "&fPlayers";
+            
+            string map = level.name;
+            if (!level.SeesServerWideChat) map += " &S<Local chat>";
+            return "On " + map;
+        }
+        
+        public override byte GetTabListRank() {
+            if (!Server.Config.TablistRankSorted) return 1;
+            
+            // Want higher ranks at top of tab list, banned at bottom of tab list
+            const LevelPermission offset = LevelPermission.Console;
+            return (byte)(offset - Rank);
         }        
+        #endregion
+        
+        
+        #region Spawning
+        public override string GetSpawnModel(Player target) {
+            return Model;    
+        }
+        
+        public override string GetSpawnSkin (Player target) {
+            return SkinName;            
+        }
+        
+        public override string GetSpawnName (Player target) {
+            //return p.color + p.truename + possession;
+            string nametag = color + truename;
+            if (!possessed) return nametag;
+            
+            Player controller = PlayerInfo.FindExact(following);
+            if (controller == null || possessedSkin) return nametag;
+            
+            return nametag + " (" + controller.color + controller.name + color + ")";
+        }       
+        #endregion
     }
 }

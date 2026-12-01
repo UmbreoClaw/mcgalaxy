@@ -44,26 +44,26 @@ namespace MCGalaxy.Core {
                 + " on %f" + DateTime.Now.ToString(CultureInfo.InvariantCulture);
             
             Player p = PlayerInfo.FindExact(data.TargetName);
-            if (p != null) p.Message("Your balance is now &f{0} &3{1}", p.money, Server.Config.Currency);
+            if (p != null) p.Message(Locale.Get("core.eco.balance_now", p), p.money, Server.Config.Currency);
             Economy.UpdateStats(stats);
         }
         
         static void HandleTake(EcoTransaction data) {
-            MessageAll("{0} &Stook &f{2} &3{3} &Sfrom {1}{4}", data);
+            MessageAll(Locale.Get("core.eco.took"), data);
             Economy.EcoStats stats = Economy.RetrieveStats(data.TargetName);
             stats.Fine = Format(" by " + data.Source.name, data);
             Economy.UpdateStats(stats);
         }
         
         static void HandleGive(EcoTransaction data) {
-            MessageAll("{0} &Sgave {1} &f{2} &3{3}{4}", data);
+            MessageAll(Locale.Get("core.eco.gave"), data);
             Economy.EcoStats stats = Economy.RetrieveStats(data.TargetName);
             stats.Salary = Format(" by " + data.Source.name, data);
             Economy.UpdateStats(stats);
         }
         
         static void HandlePayment(EcoTransaction data) {
-            MessageAll("{0} &Spaid {1} &f{2} &3{3}{4}", data);
+            MessageAll(Locale.Get("core.eco.paid"), data);
             Economy.EcoStats stats = Economy.RetrieveStats(data.TargetName);
             stats.Salary = Format(" by " + data.Source.name, data);
             Economy.UpdateStats(stats);
@@ -97,7 +97,7 @@ namespace MCGalaxy.Core {
             if (totalLen >= 256) {
                 int truncatedLen = reason.Length - (totalLen - 255);
                 reason = reason.Substring(0, truncatedLen);
-                data.Source.Message("Reason too long, truncating to: {0}", reason);
+                data.Source.Message(Locale.Get("core.eco.reason_truncated", data.Source), reason);
             }
             return entry + " (" + reason + ")";
         }

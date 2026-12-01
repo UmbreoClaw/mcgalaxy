@@ -30,7 +30,7 @@ namespace MCGalaxy.Eco
         public static bool CheckIsEnabled(Player p, Command cmd) {
             if (Economy.Enabled) return true;
             
-            p.Message("Cannot use &T/{0} &Scurrently as economy is disabled", cmd.name);
+            p.Message(Locale.Get("economy.disabled_cmd", p), cmd.name);
             return false;
         }
         
@@ -155,7 +155,7 @@ namespace MCGalaxy.Eco
         /// <summary> Gets comma separated list of enabled items. </summary>
         public static string EnabledItemNames() {
             string items = Items.Join(x => x.Enabled ? x.ShopName : null);
-            return items.Length == 0 ? "(no enabled items)" : items;
+            return items.Length == 0 ? Locale.Get("economy.no_enabled_items") : items;
         }
         
         public static RankItem Ranks   { get { return (RankItem)Items[3]; } }

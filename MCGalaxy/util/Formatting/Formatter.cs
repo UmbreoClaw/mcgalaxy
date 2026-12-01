@@ -27,14 +27,14 @@ namespace MCGalaxy
     public static class Formatter 
     { 
         public static void PrintCommandInfo(Player p, Command cmd) {
-            p.Message("Usable by: " + cmd.Permissions.Describe());
+            p.Message(Locale.Get("help.usable_by", p), cmd.Permissions.Describe());
             PrintAliases(p, cmd);
-            
+
             List<CommandExtraPerms> extraPerms = CommandExtraPerms.FindAll(cmd.name);
             if (cmd.ExtraPerms == null) extraPerms.Clear();
             if (extraPerms.Count == 0) return;
-            
-            p.Message("&TExtra permissions:");
+
+            p.Message(Locale.Get("help.extra_perms", p));
             foreach (CommandExtraPerms extra in extraPerms) 
             {
                 p.Message("{0}) {1} {2}", extra.Num, extra.Describe(), extra.Desc);
@@ -42,14 +42,15 @@ namespace MCGalaxy
         }
         
         static void PrintAliases(Player p, Command cmd) {
-            StringBuilder dst = new StringBuilder("Shortcuts: &T");
+            string prefix = Locale.Get("help.shortcuts", p) + " &T";
+            StringBuilder dst = new StringBuilder(prefix);
             if (!String.IsNullOrEmpty(cmd.shortcut)) {
                 dst.Append('/').Append(cmd.shortcut).Append(", ");
             }
             FindAliases(Alias.coreAliases, cmd, dst);
             FindAliases(Alias.aliases, cmd, dst);
-            
-            if (dst.Length == "Shortcuts: &T".Length) return;
+
+            if (dst.Length == prefix.Length) return;
             p.Message(dst.ToString(0, dst.Length - 2));
         }
         
@@ -71,7 +72,7 @@ namespace MCGalaxy
         }
         
         public static void MessageNeedMinPerm(Player p, string action, LevelPermission perm) {
-            p.Message("Only {0}&S{1}", Group.GetColoredName(perm), action);
+            p.Message(Locale.Get("perms.need_min", p), Group.GetColoredName(perm), action);
         }
         
         
@@ -93,38 +94,38 @@ namespace MCGalaxy
         public static bool IsValidName(Player p, string name, string type, string alphabet) {
             if (name.Length > 0 && name.ContainsAllIn(alphabet)) return true;
             
-            p.Message("\"{0}\" is not a valid {1} name.", name, type);
+            p.Message(Locale.Get("util.invalid_name", p), name, type);
             return false;
         }
         
         public static bool ValidMapName(Player p, string name) {
             if (LevelInfo.ValidName(name)) return true;
-            p.Message("\"{0}\" is not a valid level name.", name);
+            p.Message(Locale.Get("util.invalid_level_name", p), name);
             return false;
         }
         
-        static char[] separators = { '/', '\\', ':' };
-        static char[] invalid    = { '<', '>', '|', '"', '*', '?' };
+        internal static char[] DIR_SEPARATORS = { '/', '\\', ':' };
+        internal static char[] PATH_INVALID   = { '<', '>', '|', '"', '*', '?' };
         /// <summary> Checks that the input is a valid filename (non-empty and no directory separator) </summary>
         /// <remarks> If the input is invalid, messages the player the reason why </remarks>
         public static bool ValidFilename(Player p, string name) {
             if (string.IsNullOrEmpty(name)) {
-                p.Message("&WFilename cannot be empty"); 
+                p.Message(Locale.Get("util.filename_empty", p)); 
                 return false;
             }
             
-            if (name.IndexOfAny(separators) >= 0) {
-                p.Message("&W\"{0}\" includes a directory separator (/, : or \\), which is not allowed", name);
+            if (name.IndexOfAny(DIR_SEPARATORS) >= 0) {
+                p.Message(Locale.Get("util.filename_dir_sep", p), name);
                 return false;
             }
 
-            if (name.IndexOfAny(invalid) >= 0) {
-                p.Message("&W\"{0}\" includes a prohibited character (<, >, |, \", *, or ?)", name);
+            if (name.IndexOfAny(PATH_INVALID) >= 0) {
+                p.Message(Locale.Get("util.filename_bad_char", p), name);
                 return false;
             }
 
             if (name.ContainsAllIn(".")) {
-                p.Message("&W\"{0}\" cannot consist entirely of dot characters", name);
+                p.Message(Locale.Get("util.filename_all_dots", p), name);
                 return false;
             }
 

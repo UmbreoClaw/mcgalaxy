@@ -29,11 +29,11 @@ namespace MCGalaxy.Modules.Relay
             RelayBot bot = Bot;
             
             if (message.CaselessEq("reset") || message.CaselessEq("reconnect")) {
-                if (!bot.Enabled) { p.Message("{0} is not enabled", bot.RelayName); }
+                if (!bot.Enabled) { p.Message(Locale.Get("relay.not_enabled", p), bot.RelayName); }
                 bot.Reset();
             } else if (message.CaselessEq("connect")) {
                 string err = bot.Connect();
-                if (err != null) p.Message("{0} bot {1}", bot.RelayName, err);
+                if (err != null) p.Message(Locale.Get("relay.bot_error", p), bot.RelayName, err);
             } else if (message.CaselessEq("disconnect")) {
                 bot.Disconnect("Disconnecting IRC bot");
             } else {
@@ -45,12 +45,12 @@ namespace MCGalaxy.Modules.Relay
             string cmd   = name;
             string relay = Bot.RelayName;
             
-            p.Message("&T/{0} connect", cmd);
-            p.Message("&HCauses the {0} bot to connect to {0}.", relay);
-            p.Message("&T/{0} disconnect", cmd);
-            p.Message("&HCauses the {0} bot to disconnect from {0}.", relay);
-            p.Message("&T/{0} reset", cmd);
-            p.Message("&HCauses the {0} bot to disconnect then reconnect.", relay);
+            p.Message(Locale.Get("relaybot.help1", p), cmd);
+            p.Message(Locale.Get("relaybot.help2", p), relay);
+            p.Message(Locale.Get("relaybot.help3", p), cmd);
+            p.Message(Locale.Get("relaybot.help4", p), relay);
+            p.Message(Locale.Get("relaybot.help5", p), cmd);
+            p.Message(Locale.Get("relaybot.help6", p), relay);
         }
     }
 }

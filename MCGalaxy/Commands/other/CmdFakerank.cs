@@ -36,21 +36,21 @@ namespace MCGalaxy.Commands.Misc {
 
         internal static void DoFakerank(Player p, Player who, Group newRank) {            
             if (newRank.Permission == LevelPermission.Banned) {
-                Chat.MessageGlobal("{0} &Swas &8banned&S.", who.ColoredName);
+                Chat.MessageGlobal(Locale.Get("fakerank.banned"), who.ColoredName);
             } else {
                 string reason    = newRank.Permission >= who.Rank ? Server.Config.DefaultPromoteMessage : Server.Config.DefaultDemoteMessage;
-                string direction = newRank.Permission >= who.Rank ? " &Swas promoted to " : " &Swas demoted to ";
-                string rankMsg   = who.ColoredName + direction + newRank.ColoredName + "&S. (" + reason + "&S)";
+                string format    = newRank.Permission >= who.Rank ? "fakerank.promoted" : "fakerank.demoted";
+                string rankMsg   = string.Format(Locale.Get(format), who.ColoredName, newRank.ColoredName, reason);
                 
                 Chat.MessageGlobal(rankMsg);
-                who.Message("You are now ranked {0}&S, type /Help for your new set of commands.", newRank.ColoredName);
+                who.Message(Locale.Get("fakerank.now_ranked", who), newRank.ColoredName);
             }
             who.UpdateColor(newRank.Color);         
         }
         
         public override void Help(Player p) {
-            p.Message("&T/FakeRank [player] [rank]");
-            p.Message("&HGives [player] the appearance of being ranked to [rank].");
+            p.Message(Locale.Get("fakerank.help1", p));
+            p.Message(Locale.Get("fakerank.help2", p));
         }
     }
 }

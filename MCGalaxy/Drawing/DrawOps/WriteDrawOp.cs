@@ -63,7 +63,7 @@ namespace MCGalaxy.Drawing.Ops
         
         void DrawLetter(Player p, char c, Brush brush, DrawOpOutput output) {
             if ((int)c >= 256 || letters[c] == 0) {
-                if (c != ' ') p.Message("\"{0}\" is not currently supported, replacing with space.", c);
+                if (c != ' ') p.Message(Locale.Get("drawop.write.unsupported", p), c);
                 pos += dir * (4 * Scale);
             } else {
                 ulong flags = letters[c]; int shift = 56;

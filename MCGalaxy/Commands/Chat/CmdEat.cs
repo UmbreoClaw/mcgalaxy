@@ -27,16 +27,16 @@ namespace MCGalaxy.Commands.Chatting
         
         // Custom command, so can still be used even when economy is disabled
         public override void Use(Player p, string message, CommandData data) {
-            Item item = Economy.GetItem("Snack");
+            Item item = Economy.GetItem(SnackItem.NAME);
             item.OnPurchase(p, message);
         }
      
         public override void Help(Player p) {
-            SimpleItem item = (SimpleItem)Economy.GetItem("Snack");
-            p.Message("&T/Eat &H- Eats a random snack.");
+            SimpleItem item = (SimpleItem)Economy.GetItem(SnackItem.NAME);
+            p.Message(Locale.Get("eat.help1", p));
             
             if (item.Price == 0) return;
-            p.Message("&HCosts {0} &3{1} &Heach time", item.Price, Server.Config.Currency);
+            p.Message(Locale.Get("eat.help2", p), item.Price, Server.Config.Currency);
         }
     }
 }

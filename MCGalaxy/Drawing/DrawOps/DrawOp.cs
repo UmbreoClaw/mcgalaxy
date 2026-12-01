@@ -101,8 +101,8 @@ namespace MCGalaxy.Drawing.Ops
         
         public virtual bool CanDraw(Vec3S32[] marks, Player p, long affected) {
             if (affected <= p.group.DrawLimit) return true;
-            p.Message("You tried to draw " + affected + " blocks.");
-            p.Message("You cannot draw more than " + p.group.DrawLimit + ".");
+            p.Message(Locale.Get("drawop.limit_tried", p), affected);
+            p.Message(Locale.Get("drawop.limit_max", p), p.group.DrawLimit);
             return false;
         }
         

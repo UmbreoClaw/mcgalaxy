@@ -77,8 +77,8 @@ namespace MCGalaxy.Eco
             if (raw.Length == 0) { OnStoreCommand(p); return; }
             LevelPreset preset = FindPreset(args[0]);
             
-            if (preset == null) { p.Message("&WThat isn't a level preset"); return; }
-            if (!CheckPrice(p, preset.price, "that map")) return;
+            if (preset == null) { p.Message(Locale.Get("economy.levelitem.not_preset", p)); return; }
+            if (!CheckPrice(p, preset.price, Locale.Get("economy.levelitem.that_map", p))) return;
             
             string name = null;
             if (args.Length > 1) {
@@ -91,7 +91,7 @@ namespace MCGalaxy.Eco
                 }
             }
             
-            p.Message("&aCreating level: '&f" + name + "&a' . . .");
+            p.Message(Locale.Get("economy.levelitem.creating", p), name);
             
             ushort x = 0, y = 0, z = 0;
             string[] xyz = { preset.x, preset.y, preset.z };
@@ -127,7 +127,7 @@ namespace MCGalaxy.Eco
         }
         
         void AddPreset(Player p, string[] args, LevelPreset preset) {
-            if (preset != null) { p.Message("&WThat preset level already exists"); return; }
+            if (preset != null) { p.Message(Locale.Get("economy.levelitem.exists", p)); return; }
             
             preset = new LevelPreset();
             preset.name = args[2];
@@ -143,25 +143,25 @@ namespace MCGalaxy.Eco
             if (!CommandParser.GetInt(p, args[7], "Price", ref preset.price, 0)) return;
 
             Presets.Add(preset);
-            p.Message("&aSuccessfully added the following map preset:");
-            p.Message("Name: &f" + preset.name);
+            p.Message(Locale.Get("economy.levelitem.added", p));
+            p.Message(Locale.Get("economy.levelitem.name", p), preset.name);
             p.Message("x:" + preset.x + ", y:" + preset.y + ", z:" + preset.z);
-            p.Message("Map Type: &f" + preset.type);
-            p.Message("Map Price: &f" + preset.price + " &3" + Server.Config.Currency);
+            p.Message(Locale.Get("economy.levelitem.type", p), preset.type);
+            p.Message(Locale.Get("economy.levelitem.price", p), preset.price, Server.Config.Currency);
         }
         
         void RemovePreset(Player p, string[] args, LevelPreset preset) {
-            if (preset == null) { p.Message("&WThat preset level doesn't exist"); return; }
+            if (preset == null) { p.Message(Locale.Get("economy.levelitem.not_exist", p)); return; }
             Presets.Remove(preset);
-            p.Message("&aSuccessfully removed preset: &f" + preset.name);
+            p.Message(Locale.Get("economy.levelitem.removed", p), preset.name);
         }
 
         void EditPreset(Player p, string[] args, LevelPreset preset) {
-            if (preset == null) { p.Message("&WThat preset level doesn't exist"); return; }
+            if (preset == null) { p.Message(Locale.Get("economy.levelitem.not_exist", p)); return; }
             
             if (args[3] == "name" || args[3] == "title") {
                 preset.name = args[4];
-                p.Message("&aSuccessfully changed preset name to &f" + preset.name);
+                p.Message(Locale.Get("economy.levelitem.name_changed", p), preset.name);
             } else if (args[3] == "x" || args[3] == "y" || args[3] == "z") {
                 string[] dims = new string[] { preset.x, preset.y, preset.z };
                 if (args[3] == "x") dims[0] = args[4];
@@ -172,39 +172,39 @@ namespace MCGalaxy.Eco
                 if (!MapGen.GetDimensions(p, dims, 0, ref x, ref y, ref z)) return;
                 preset.x = dims[0]; preset.y = dims[1]; preset.z = dims[2];
                 
-                p.Message("&aSuccessfully changed preset {0} size to &f{1}", args[3], args[4]);
+                p.Message(Locale.Get("economy.levelitem.size_changed", p), args[3], args[4]);
             } else if (args[3] == "type" || args[3] == "theme") {
                 if (MapGen.Find(args[4]) == null) { MapGen.PrintThemes(p); return; }
                 
                 preset.type = args[4];
-                p.Message("&aSuccessfully changed preset type to &f" + preset.type);
+                p.Message(Locale.Get("economy.levelitem.type_changed", p), preset.type);
             } else if (args[3] == "price") {
                 int newPrice = 0;
                 if (!CommandParser.GetInt(p, args[4], "Price", ref newPrice, 0)) return;
                 
                 preset.price = newPrice;
-                p.Message("&aSuccessfully changed preset price to &f" + preset.price + " &3" + Server.Config.Currency);
+                p.Message(Locale.Get("economy.levelitem.price_changed", p), preset.price, Server.Config.Currency);
             } else {
-                p.Message("Supported properties to edit: name, title, x, y, z, type, price");
+                p.Message(Locale.Get("economy.levelitem.supported_props", p));
             }
         }
         
         protected internal override void OnSetupHelp(Player p) {
             base.OnSetupHelp(p);
-            p.Message("&T/Eco level add [name] [x] [y] [z] [theme] [price]");
-            p.Message("&T/Eco level remove [name]");
-            p.Message("&T/Eco level edit [name] [name/x/y/z/type/price] [value]");
-            p.Message("&HAdds, removes, or edits a level preset.");
+            p.Message(Locale.Get("economy.levelitem.help1", p));
+            p.Message(Locale.Get("economy.levelitem.help2", p));
+            p.Message(Locale.Get("economy.levelitem.help3", p));
+            p.Message(Locale.Get("economy.levelitem.help4", p));
         }
         
         protected internal override void OnStoreOverview(Player p) {
-            p.Message("&6Maps &S- see &T/Store maps");
+            p.Message(Locale.Get("economy.levelitem.overview", p));
         }
         
         protected internal override void OnStoreCommand(Player p) {
-            p.Message("&aAvailable maps to buy:");
+            p.Message(Locale.Get("economy.levelitem.available", p));
             if (Presets.Count == 0) {
-                p.Message("&6-None-"); return;
+                p.Message(Locale.Get("economy.levelitem.none", p)); return;
             }
             
             foreach (LevelPreset preset in Presets) {

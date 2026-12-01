@@ -80,7 +80,7 @@ namespace MCGalaxy.Modules.Games.ZS
         public ZSGame() { Picker = new SimpleLevelPicker(); }
         
         protected override string WelcomeMessage {
-            get { return "&2Zombie Survival &Sis running! Type &T/ZS go &Sto join"; }
+            get { return Locale.Get("zs.welcome"); }
         }
         
         public DateTime RoundEnd;
@@ -127,7 +127,7 @@ namespace MCGalaxy.Modules.Games.ZS
         }
         
         public override void OutputStatus(Player p) {
-            p.Message("{0} out of {1} players are alive",
+            p.Message(Locale.Get("zs.status_alive", p),
                            Alive.Count, Alive.Count + Infected.Count);
         }
         
@@ -243,7 +243,7 @@ namespace MCGalaxy.Modules.Games.ZS
             
             // Auto continue infection
             Player zombie = alive[rnd.Next(alive.Length)];
-            Map.Message("&c" + zombie.DisplayName + " &Scontinued the infection!");
+            Map.Message(string.Format(Locale.Get("zs.continued_infection"), zombie.DisplayName));
             InfectPlayer(zombie, null);
         }
         
@@ -254,7 +254,7 @@ namespace MCGalaxy.Modules.Games.ZS
                 if (!(b.Origin.CaselessEq(p.name) || b.Target.CaselessEq(p.name))) continue;
                 
                 string nick = p.FormatNick(b.Target);
-                Map.Message("Bounty on " + nick + " &Sis no longer active.");
+                Map.Message(string.Format(Locale.Get("zs.bounty_inactive_left"), nick));
                 BountyData.Bounties.Remove(b);
                 
                 Player setter = PlayerInfo.FindExact(b.Origin);
@@ -278,7 +278,7 @@ namespace MCGalaxy.Modules.Games.ZS
             data.Invisible = true;
             data.InvisibilityEnd = DateTime.UtcNow.AddSeconds(duration);
 
-            Map.Message(p.ColoredName + " &Svanished. &a*POOF*");
+            Map.Message(string.Format(Locale.Get("zs.vanished"), p.ColoredName));
             Entities.GlobalDespawn(p, false, false);
         }
         
@@ -286,46 +286,44 @@ namespace MCGalaxy.Modules.Games.ZS
             int chance = new Random().Next(1, 101);
             if (chance <= Config.ReviveChance) {
                 DisinfectPlayer(p);
-                Map.Message(p.ColoredName + " &Sused a revive potion. &aIt was super effective!");
+                Map.Message(string.Format(Locale.Get("zs.revive_success"), p.ColoredName));
             } else {
-                Map.Message(p.ColoredName + " &Stried using a revive potion. &cIt was not very effective..");
+                Map.Message(string.Format(Locale.Get("zs.revive_fail"), p.ColoredName));
             }
         }
 
         
         public override void OutputMapInfo(Player p, string map, LevelConfig cfg) {
             int winChance = cfg.RoundsPlayed == 0 ? 100 : (cfg.RoundsHumanWon * 100) / cfg.RoundsPlayed;
-            p.Message("&a{0} &Srounds played total, &a{1}% &Swin chance for humans.",
+            p.Message(Locale.Get("zs.map_info", p),
                       cfg.RoundsPlayed, winChance);
         }
         
-        static string GetTimeLeft(int seconds) {
+        static string GetTimeLeft(int seconds, Player p) {
             if (seconds < 0) return "";
-            if (seconds <= 10) return "10s left";
-            if (seconds <= 30) return "30s left";
-            if (seconds <= 60) return "1m left";
-            return ((seconds + 59) / 60) + "m left";
+            if (seconds <= 10) return Locale.Get("zs.time_left_10s", p);
+            if (seconds <= 30) return Locale.Get("zs.time_left_30s", p);
+            if (seconds <= 60) return Locale.Get("zs.time_left_1m", p);
+            return string.Format(Locale.Get("zs.time_left_mins", p), (seconds + 59) / 60);
         }
         
         protected override string FormatStatus1(Player p) {
             int left = (int)(RoundEnd - DateTime.UtcNow).TotalSeconds;
-            string timespan = GetTimeLeft(left);
-            
-            string format = timespan.Length == 0 ? "&a{0} &Salive &S(map: {1})" :
-                "&a{0} &Salive &S({2}, map: {1})";
+            string timespan = GetTimeLeft(left, p);
+
+            string format = timespan.Length == 0 ? Locale.Get("zs.status1", p) :
+                Locale.Get("zs.status1_time", p);
             return string.Format(format, Alive.Count, Map.MapName, timespan);
         }
         
         protected override string FormatStatus2(Player p) {
-            string pillar = "&SPillaring " + (Map.Config.Pillaring ? "&aYes" : "&cNo");
-            string type = "&S, Type is &a" + Map.Config.BuildType;
-            return pillar + type;
+            string format = Map.Config.Pillaring ? Locale.Get("zs.status2_pillar_yes", p) : Locale.Get("zs.status2_pillar_no", p);
+            return string.Format(format, Map.Config.BuildType);
         }
 
         protected override string FormatStatus3(Player p) {
-            string money = "&a" + p.money + " &S" + Server.Config.Currency;
-            string state = ", you are " + (IsInfected(p) ? "&cdead" : "&aalive");
-            return money + state;
+            string format = IsInfected(p) ? Locale.Get("zs.status3_dead", p) : Locale.Get("zs.status3_alive", p);
+            return string.Format(format, p.money, Server.Config.Currency);
         }
         
         
@@ -333,10 +331,10 @@ namespace MCGalaxy.Modules.Games.ZS
             Player target = PlayerInfo.FindMatches(p, name);
             if (target == null) return false;
             
-            p.Message("{0} &Swas queued.", p.FormatNick(target));
+            p.Message(Locale.Get("zs.zombie_queued", p), p.FormatNick(target));
             QueuedZombie = target.name;
             
-            if (Map != null) Map.Message(target.ColoredName + " &Swas queued as the next zombie.");
+            if (Map != null) Map.Message(string.Format(Locale.Get("zs.zombie_queued_next"), target.ColoredName));
             return true;
         }
         
@@ -344,10 +342,10 @@ namespace MCGalaxy.Modules.Games.ZS
             string map = Matcher.FindMaps(p, name);
             if (map == null) return false;
                 
-            p.Message(map + " was queued.");
+            p.Message(Locale.Get("zs.level_queued", p), map);
             Picker.QueuedMap = map.ToLower();
             
-            if (Map != null) Map.Message(map + " was queued as the next map.");
+            if (Map != null) Map.Message(string.Format(Locale.Get("zs.level_queued_next"), map));
             return true;
         }
         
