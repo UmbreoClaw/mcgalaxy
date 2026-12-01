@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright 2015-2024 MCGalaxy
 
     Dual-licensed under the Educational Community License, Version 2.0 and
@@ -17,6 +17,7 @@
  */
 using System;
 using MCGalaxy.Bots;
+using MCGalaxy.DB;
 
 namespace MCGalaxy.Commands.CPE
 {
@@ -59,18 +60,8 @@ namespace MCGalaxy.Commands.CPE
             } else {
                 who.Message(Locale.Get("cmd.modelscale.msg2", who), axis, res);
             }
-
-            UpdateSavedScale(who);
-            Server.modelScales.Save();
-        }
-
-        internal static void UpdateSavedScale(Player p) {
-            if (p.ScaleX != 0 || p.ScaleY != 0 || p.ScaleZ != 0) {
-                Server.modelScales.Update(p.name, p.ScaleX + " " + p.ScaleY + " " + p.ScaleZ);
-            } else {
-                Server.modelScales.Remove(p.name);
-            }
-            Server.modelScales.Save();
+            
+            PlayerDB.SetModelScale(who.name, who.ScaleX, who.ScaleY, who.ScaleZ);
         }
 
         bool ParseArgs(Player dst, Entity e, string args, out string axis, out string res) {

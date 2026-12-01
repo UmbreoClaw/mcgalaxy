@@ -30,6 +30,11 @@ namespace MCGalaxy.Commands.CPE
             get { return new[] { new CommandPerm(LevelPermission.Operator, "can change the rotation of others"),
                     new CommandPerm(LevelPermission.Operator, "can change the rotation of bots") }; }
         }
+        public override CommandAlias[] Aliases {
+            get { return new[] {
+                new CommandAlias("OEntityRot", OTHER_FLAG)
+            }; }
+        }
 
         public override void Use(Player p, string message, CommandData data) {
             if (message.IndexOf(' ') == -1) {
@@ -79,6 +84,8 @@ namespace MCGalaxy.Commands.CPE
             p.Message(Locale.Get("cmd.entityrot.help2", p));
             p.Message(Locale.Get("cmd.entityrot.help3", p));
             p.Message(Locale.Get("cmd.entityrot.help4", p));
+            p.Message(Locale.Get("cmd.entityrot.help5", p));
+            p.Message(Locale.Get("cmd.entityrot.help6", p));
         }
     }
 }

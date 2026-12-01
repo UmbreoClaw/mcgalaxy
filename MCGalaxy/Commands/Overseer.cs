@@ -465,6 +465,10 @@ namespace MCGalaxy.Commands.World {
                 p.Message(Locale.Get("cmd.overseer.msg23", p));
                 return;
             }
+            if (!p.CanSpeak()) {
+                p.Message("&WYou cannot rename os realms when muted.");
+                return;
+            }
 
             if (args.Length > 0 && !Formatter.IsValidName(p, args, "os name", Player.USERNAME_ALPHABET)) {
                 return;

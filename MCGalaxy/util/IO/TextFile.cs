@@ -88,7 +88,7 @@ namespace MCGalaxy.Util
                                         "// $website:http://example.org",
                                         "// That would replace '$website' in any message to 'http://example.org'") },
             { "Welcome", new TextFile(Paths.WelcomeFile) { DefaultTextProvider = () => new string[] { Locale.Get("welcome.default") } } },
-            { "Eat", new TextFile(Paths.EatMessagesFile, "guzzled a grape", "chewed a cherry", "ate an avocado") },
+            { "Eat", new TextFile(Paths.EatMessagesFile) { DefaultTextProvider = DefaultEatText } },
             { "Profanity filter", new TextFile(Paths.BadWordsFile,
                                                "# This file is a list of words to remove via the profanity filter",
                                                "# Each word to remove must be on an individual line") },
@@ -104,5 +104,14 @@ namespace MCGalaxy.Util
                                     "Not likely.", "Very likely.", "Impossible!", "No.", 
                                     "Yes.", "Definitely!", "Do some more thinking.") },
         };
+
+        /// <summary> Default /eat messages, written in the server's configured language. </summary>
+        /// <remarks> The // comment lines and the @p tokens must stay intact, as /eat parses them. </remarks>
+        static string[] DefaultEatText() {
+            string[] lines = new string[11];
+            for (int i = 0; i < 8; i++) lines[i]     = Locale.Get("eat.file_comment" + (i + 1));
+            for (int i = 0; i < 3; i++) lines[8 + i] = Locale.Get("eat.default" + (i + 1));
+            return lines;
+        }
     }
 }

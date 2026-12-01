@@ -30,6 +30,11 @@ namespace MCGalaxy.Commands.CPE
             get { return new[] { new CommandPerm(LevelPermission.Operator, "can change the skin of others"),
                     new CommandPerm(LevelPermission.Operator, "can change the skin of bots") }; }
         }
+        public override CommandAlias[] Aliases {
+            get { return new[] {
+                new CommandAlias("OSkin", OTHER_FLAG)
+            }; }
+        }
 
         public override void Use(Player p, string message, CommandData data) {
             if (message.IndexOf(' ') == -1) {
@@ -63,6 +68,8 @@ namespace MCGalaxy.Commands.CPE
             p.Message(Locale.Get("cmd.skin.help5", p));
             p.Message(Locale.Get("cmd.skin.help6", p));
             p.Message(Locale.Get("cmd.skin.help7", p));
+            p.Message(Locale.Get("cmd.skin.help8", p));
+            p.Message(Locale.Get("cmd.skin.help9", p));
         }
     }
 }

@@ -80,30 +80,21 @@ namespace MCGalaxy
             const string alphabet = Player.USERNAME_ALPHABET + "+"; // compatibility with ClassiCubeAccountPlus
             return IsValidName(p, name, type, alphabet);
         }
-        /// <summary>
-        /// Binary compatibility with plugins before feedback was introduced
-        /// </summary>
+
         public static bool ValidPlayerName(Player p, string name) {
-            return ValidPlayerName(p, name, false);
-        }
-        public static bool ValidPlayerName(Player p, string name, bool feedback) {
             string alphabet = Player.USERNAME_ALPHABET + "+"; // compatibility with ClassiCubeAccountPlus
             
             foreach (AuthService service in AuthService.Services)
             {
                 alphabet += service.NameSuffix;
             }
-            return IsValidName(p, name, "player", alphabet, feedback);
+            return IsValidName(p, name, "player", alphabet);
         }
-        /// <summary>
-        /// Binary compatibility with plugins before feedback was introduced
-        /// </summary>
+        
         public static bool IsValidName(Player p, string name, string type, string alphabet) {
-            return IsValidName(p, name, type, alphabet, false);
-        }
-        public static bool IsValidName(Player p, string name, string type, string alphabet, bool feedback) {
             if (name.Length > 0 && name.ContainsAllIn(alphabet)) return true;
-            if (feedback) p.Message("\"{0}\" is not a valid {1} name.", name, type);
+            
+            p.Message("\"{0}\" is not a valid {1} name.", name, type);
             return false;
         }
         
@@ -113,8 +104,8 @@ namespace MCGalaxy
             return false;
         }
         
-        static char[] separators = { '/', '\\', ':' };
-        static char[] invalid    = { '<', '>', '|', '"', '*', '?' };
+        internal static char[] DIR_SEPARATORS = { '/', '\\', ':' };
+        internal static char[] PATH_INVALID   = { '<', '>', '|', '"', '*', '?' };
         /// <summary> Checks that the input is a valid filename (non-empty and no directory separator) </summary>
         /// <remarks> If the input is invalid, messages the player the reason why </remarks>
         public static bool ValidFilename(Player p, string name) {
@@ -123,12 +114,12 @@ namespace MCGalaxy
                 return false;
             }
             
-            if (name.IndexOfAny(separators) >= 0) {
+            if (name.IndexOfAny(DIR_SEPARATORS) >= 0) {
                 p.Message("&W\"{0}\" includes a directory separator (/, : or \\), which is not allowed", name);
                 return false;
             }
 
-            if (name.IndexOfAny(invalid) >= 0) {
+            if (name.IndexOfAny(PATH_INVALID) >= 0) {
                 p.Message("&W\"{0}\" includes a prohibited character (<, >, |, \", *, or ?)", name);
                 return false;
             }
