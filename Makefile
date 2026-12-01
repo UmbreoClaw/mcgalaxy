@@ -40,7 +40,13 @@ endif
 
 # ── main targets ──────────────────────────────────────────────────────────────
 
-.PHONY: all build run clean publish check-toolchain
+.PHONY: all build run clean publish check-toolchain info
+
+# The server reads its languages from a locale/ folder next to the executable,
+# so every build output gets a fresh copy of it.
+define copy_locale
+	rm -rf $(1)/locale && cp -r locale $(1)/locale
+endef
 
 all: build
 
@@ -53,10 +59,12 @@ build: check-toolchain
 ifeq ($(TOOLCHAIN),dotnet)
 	dotnet restore $(CLI_PROJ)
 	dotnet build   $(CLI_PROJ) --no-restore
+	$(call copy_locale,$(OUTDIR))
 	@echo ""
 	@echo "Build complete: $(OUTDIR)/MCGalaxyCLI"
 else
 	msbuild MCGalaxy.sln /p:Configuration=Release
+	$(call copy_locale,$(OUTDIR))
 	@echo ""
 	@echo "Build complete: $(OUTDIR)/"
 endif
@@ -75,6 +83,7 @@ ifeq ($(TOOLCHAIN),dotnet)
 	  -r $(shell uname -s | tr '[:upper:]' '[:lower:]' | sed 's/darwin/osx/')-$(shell uname -m | sed 's/aarch64/arm64/;s/x86_64/x64/') \
 	  --self-contained \
 	  -o build/publish
+	$(call copy_locale,build/publish)
 	@echo ""
 	@echo "Standalone binary: build/publish/MCGalaxyCLI"
 else

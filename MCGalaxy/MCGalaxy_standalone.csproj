@@ -5,4 +5,10 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <DefineConstants>$(DefineConstants);MCG_DOTNET;MCG_STANDALONE</DefineConstants>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Built-in English: lets the server show English text even if the locale folder is missing -->
+    <EmbeddedResource Include="..\locale\en.lang">
+      <LogicalName>MCGalaxy.locale.en.lang</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

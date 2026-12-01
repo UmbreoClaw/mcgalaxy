@@ -71,29 +71,96 @@ namespace MCGalaxy
             return new List<string>(locales.Keys);
         }
 
+        // English is compiled into the server (see the EmbeddedResource for locale/en.lang in
+        // the .csproj files), so players never see raw key names even if the locale folder is
+        // missing or the server was started from a different working directory.
+        const string EmbeddedEnglish = "MCGalaxy.locale.en.lang";
+
+        static Locale()
+        {
+            var initial = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> english = LoadEmbeddedEnglish();
+            if (english.Count > 0) initial["en"] = english;
+            locales = initial;
+        }
+
+        /// <summary> The folder .lang files were loaded from, or null if none was found. </summary>
+        public static string Folder { get; private set; }
+
         /// <summary> Loads all .lang files from the locale directory. Safe to call on startup. </summary>
         public static void Load()
         {
-            string dir = Paths.LocaleDir;
-            if (!Directory.Exists(dir)) {
-                try { Directory.CreateDirectory(dir); } catch { }
-            }
-
             var loaded = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> english = LoadEmbeddedEnglish();
 
-            string[] files;
-            try { files = Directory.GetFiles(dir, "*.lang"); }
-            catch { files = new string[0]; }
+            string dir = FindFolder();
+            Folder = dir;
+            string[] files = new string[0];
+            if (dir != null) {
+                try { files = Directory.GetFiles(dir, "*.lang"); } catch { }
+            }
 
             foreach (string file in files) {
                 string code = Path.GetFileNameWithoutExtension(file);
-                loaded[code] = ParseFile(file);
+                Dictionary<string, string> parsed = ParseFile(file);
+
+                if (code.Equals("en", StringComparison.OrdinalIgnoreCase)) {
+                    // An edited en.lang on disk overrides the built-in English key by key
+                    foreach (var pair in parsed) english[pair.Key] = pair.Value;
+                } else {
+                    loaded[code] = parsed;
+                }
             }
+            if (english.Count > 0) loaded["en"] = english;
 
             locales = loaded;
 
-            if (loaded.Count > 0)
-                Logger.Log(LogType.SystemActivity, "Loaded {0} locale(s)", loaded.Count);
+            if (dir == null) {
+                Logger.Log(LogType.Warning, "Locale folder not found (looked for '{0}' in {1} and {2}). " +
+                           "Only built-in English is available; put the locale folder next to the server " +
+                           "executable to enable other languages.",
+                           Paths.LocaleDir, Environment.CurrentDirectory, AppDomain.CurrentDomain.BaseDirectory);
+            } else {
+                Logger.Log(LogType.SystemActivity, "Loaded {0} locale(s) from {1}", loaded.Count, dir);
+            }
+        }
+
+        /// <summary> Finds the locale folder: first relative to the working directory (normal
+        /// case), then next to the server executable (e.g. single-file builds started from
+        /// elsewhere, or a shortcut with a different working directory). </summary>
+        static string FindFolder()
+        {
+            string[] candidates = {
+                Paths.LocaleDir,
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory ?? "", Paths.LocaleDir),
+            };
+            foreach (string dir in candidates) {
+                try {
+                    if (Directory.Exists(dir) && Directory.GetFiles(dir, "*.lang").Length > 0)
+                        return Path.GetFullPath(dir);
+                } catch { }
+            }
+            return null;
+        }
+
+        static Dictionary<string, string> LoadEmbeddedEnglish()
+        {
+            try {
+                using (Stream s = typeof(Locale).Assembly.GetManifestResourceStream(EmbeddedEnglish)) {
+                    if (s == null) return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    using (StreamReader r = new StreamReader(s, Encoding.UTF8)) {
+                        return ParseLines(r.ReadToEnd().Split('\n'));
+                    }
+                }
+            } catch {
+                return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        /// <summary> Whether the given text is exactly a key name, i.e. a lookup that found nothing. </summary>
+        public static bool IsMissing(string key, string value)
+        {
+            return string.Equals(key, value, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary> Reloads all locale files from disk without a gap where keys go missing. </summary>
@@ -107,13 +174,20 @@ namespace MCGalaxy
 
         static Dictionary<string, string> ParseFile(string path)
         {
-            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
             string[] lines;
             try { lines = File.ReadAllLines(path, Encoding.UTF8); }
-            catch { return dict; }
+            catch { return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); }
+            return ParseLines(lines);
+        }
 
-            foreach (string line in lines) {
+        static Dictionary<string, string> ParseLines(string[] lines)
+        {
+            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (string raw in lines) {
+                // Tolerate Windows line endings and a UTF-8 byte order mark
+                string line = raw.TrimEnd('\r').TrimStart('﻿');
+
                 // Skip blank lines and comments. Only leading whitespace is ignored
                 // here - the value itself must keep any indentation it has.
                 int start = 0;

@@ -39,9 +39,11 @@ namespace MCGalaxy.Util
         }
 
         public void EnsureExists() {
-            if (File.Exists(Filename)) return;
+            if (File.Exists(Filename) && !HasOnlyKeyNames()) return;
 
-            Logger.Log(LogType.SystemActivity, Filename + " does not exist, creating");
+            Logger.Log(LogType.SystemActivity, File.Exists(Filename)
+                       ? Filename + " only contained translation key names, regenerating it"
+                       : Filename + " does not exist, creating");
             string[] defaultText = DefaultTextProvider != null ? DefaultTextProvider() : DefaultText;
             using (StreamWriter w = new StreamWriter(Filename)) {
                 if (defaultText == null) return;
@@ -49,6 +51,25 @@ namespace MCGalaxy.Util
                 for (int i = 0; i < defaultText.Length; i++) {
                     w.WriteLine(defaultText[i]);
                 }
+            }
+        }
+        
+        /// <summary> Older builds could write raw translation key names (e.g. "welcome.default")
+        /// into default files when the locale folder wasn't found. Such a file contains nothing
+        /// but key names, so it is safe to regenerate; anything a person wrote is kept. </summary>
+        bool HasOnlyKeyNames() {
+            if (DefaultTextProvider == null) return false;
+            try {
+                bool any = false;
+                foreach (string raw in File.ReadAllLines(Filename)) {
+                    string line = raw.Trim();
+                    if (line.Length == 0) continue;
+                    if (Locale.IsMissing(line, Locale.Get(line, "en"))) return false;
+                    any = true;
+                }
+                return any;
+            } catch {
+                return false;
             }
         }
         
