@@ -121,7 +121,7 @@ and the console shows a warning saying where it looked.
 |---------|-------------|
 | `/Language` | Show your language and the server's |
 | `/Language list` | List the languages available on this server |
-| `/Language <code>` | Choose your own language (remembered next time you join) |
+| `/Language <code>` | Choose your own language (remembered next time you join; players only, the console always shows English) |
 | `/Language reset` | Go back to the server's language |
 | `/Language server <code>` | Set the server's default language (Operator+) |
 | `/Language reload` | Reload all language files from disk (Operator+) |

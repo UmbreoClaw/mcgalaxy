@@ -44,6 +44,7 @@ namespace MCGalaxy.Commands.Misc
             }
 
             if (sub.CaselessEq("reset")) {
+                if (NoPersonalLanguage(p)) return;
                 ResetPlayerLocale(p);
                 return;
             }
@@ -63,11 +64,21 @@ namespace MCGalaxy.Commands.Misc
             }
 
             // /Language [code] — set personal language
+            if (NoPersonalLanguage(p)) return;
             SetPlayerLocale(p, sub);
+        }
+
+        /// <summary> The console (and IRC/Discord relay users) have no personal language:
+        /// console output always stays English, matching the server log. </summary>
+        static bool NoPersonalLanguage(Player p) {
+            if (!p.IsSuper) return false;
+            p.Message(Locale.Get("locale.console_no_personal", p), Server.Config.Language);
+            return true;
         }
 
         static void ShowCurrent(Player p) {
             string server = Server.Config.Language;
+            if (p.IsSuper) { p.Message(Locale.Get("locale.current_server", p), server); return; }
             string player = string.IsNullOrEmpty(p.Language) ? server : p.Language;
             if (string.IsNullOrEmpty(p.Language)) {
                 p.Message(Locale.Get("locale.current_server", p), server);

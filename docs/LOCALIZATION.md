@@ -78,7 +78,7 @@ This is the main rule to follow when writing code:
 | Message to one player | `p.Message(Locale.Get("key", p), args...)` | that player's |
 | Broadcast to many players (`Chat.MessageGlobal`, `MessageFrom`, `level.Message`, …) | `Locale.Get("key")` | server's |
 | Console and log files (`Logger.Log`) | plain English string, **no** `Locale.Get` | always English |
-| Reply to the console (`p` is `Player.Console`) | `Locale.Get("key", p)` as usual | English, automatically |
+| Reply to the console (`p` is `Player.Console`) | `Locale.Get("key", p)` as usual | English, automatically (the console can't pick a personal language) |
 
 Logs deliberately stay English so admins get one consistent, searchable log and bug reports
 are readable by everyone. When a message goes to chat *and* to the log, build two strings:

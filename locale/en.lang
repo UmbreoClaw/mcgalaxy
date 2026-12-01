@@ -1771,6 +1771,7 @@ loaded.help1 = &T/Loaded
 loaded.help2 = &HLists loaded levels and their physics levels.
 loaded.use_levels = Use &T/Levels &Sfor all levels.
 locale.available = Available locales: &T{0}
+locale.console_no_personal = &WThe console always shows English, so it has no personal language. Use &T/Language server [code] &Wto change what players see (now &T{0}&W).
 locale.current_player = Your language: &T{0} &S(server default: &T{1}&S)
 locale.current_server = Current server language: &T{0}
 locale.help1 = &T/Language

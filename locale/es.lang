@@ -1772,6 +1772,7 @@ loaded.help1 = &T/Loaded
 loaded.help2 = &HLista los niveles cargados y sus niveles de física.
 loaded.use_levels = Usa &T/Levels &Spara ver todos los niveles.
 locale.available = Idiomas disponibles: &T{0}
+locale.console_no_personal = &WLa consola siempre muestra inglés, así que no tiene idioma personal. Usa &T/Language server [código] &Wpara cambiar lo que ven los jugadores (ahora &T{0}&W).
 locale.current_player = Tu idioma: &T{0} &S(idioma del servidor: &T{1}&S)
 locale.current_server = Idioma actual del servidor: &T{0}
 locale.help1 = &T/Language

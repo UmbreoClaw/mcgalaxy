@@ -4,6 +4,9 @@ HOW TO RUN MCGALAXY
 Every download contains a "locale" folder with the language files. Keep it in the same folder as
 the program. You can choose the server language the first time the server starts.
 
+The server keeps all of its files (settings, maps, logs, the database) in the same folder as the
+program, no matter where you start it from. To move or back up a server, copy that whole folder.
+
 Pick the download that matches your computer:
 
   Download name                      Runs on                                   How to start it
