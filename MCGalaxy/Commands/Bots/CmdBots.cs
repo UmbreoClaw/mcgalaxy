@@ -41,7 +41,7 @@ namespace MCGalaxy.Commands.Bots
             string cmd = (lvl == p.level) ? "bots" : "bots " + lvl.name;
             string modifier = args.Length > offset ? args[offset] : "";
 
-            p.Message("Bots in " + lvl.ColoredName + ":");
+            p.Message(Locale.Get("cmd.bots.in_level", p), lvl.ColoredName);
             Paginator.Output(p, bots, FormatBot, cmd, "Bots", modifier);
         }
         

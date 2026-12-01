@@ -102,8 +102,7 @@ namespace MCGalaxy.Commands.CPE
                 BlockDefinition old = args.defs[target];
                 
                 if (ExistsInScope(old, target, args)) {
-                    p.Message("There is already a custom block with the id {0}" +
-                              ", you must either use a different id or use \"{1} remove {0}\"", id, args.cmd);
+                    p.Message(Locale.Get("cmd.customblockcommand.already_exists", p), id, args.cmd);
                     return;
                 }
             } else {
@@ -271,7 +270,7 @@ namespace MCGalaxy.Commands.CPE
             } else if (def.InventoryOrder == 0) {
                 p.Message(Locale.Get("cmd.customblockcommand.msg23", p));
             } else {
-                p.Message("  Order: " + def.InventoryOrder);
+                p.Message(Locale.Get("cmd.customblockcommand.order", p), def.InventoryOrder);
             }
             if (def.Brightness > 0) {
                 string word = def.UseLampBrightness ? "LampLight" : "LavaLight";
@@ -572,7 +571,7 @@ namespace MCGalaxy.Commands.CPE
                     def.SetBrightness(sunBrightness, true);
                     break;
                 default:
-                    p.Message("Unrecognised property: " + arg); return false;
+                    p.Message(Locale.Get("cmd.customblockcommand.unknown_property", p), arg); return false;
             }
             
             p.Message(Locale.Get("cmd.customblockcommand.msg29", p), arg, blockName, value);
@@ -586,7 +585,7 @@ namespace MCGalaxy.Commands.CPE
         static void EditHandler(Player p, string[] parts, BlockDefinitionsArgs args) {
             if (parts.Length <= 3) {
                 if (parts.Length == 1) {
-                    p.Message("Valid properties: " + helpSections.Keys.Join());
+                    p.Message(Locale.Get("cmd.customblockcommand.valid_properties", p), helpSections.Keys.Join());
                 } else if (parts.Length == 3) {
                     Help(p, args.cmd, "edit " + parts[2]);
                 } else {
@@ -928,7 +927,7 @@ namespace MCGalaxy.Commands.CPE
             prop = MapPropertyName(prop.ToLower());
 
             if (!helpSections.ContainsKey(prop)) {
-                p.Message("Valid properties: " + helpSections.Keys.Join());
+                p.Message(Locale.Get("cmd.customblockcommand.valid_properties", p), helpSections.Keys.Join());
             } else {
                 SendEditHelp(p, prop);
             }

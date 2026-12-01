@@ -30,11 +30,11 @@ namespace MCGalaxy.Modules.Moderation.Notes
         
         public override void Use(Player p, string message, CommandData data) {
             if (!Server.Config.LogNotes) {
-                p.Message("Notes logging must be enabled to note players."); return;
+                p.Message(Locale.Get("notes.logging_required", p)); return;
             }
             if (message.Length == 0) { Help(p); return; }
             string[] args = message.SplitSpaces(2);
-            if (args.Length == 1) { p.Message("&WYou must provide text for the note."); return; }
+            if (args.Length == 1) { p.Message(Locale.Get("notes.need_text", p)); return; }
 
             string note = args[1];
             string target = ModActionCmd.FindName(p, "note", "/"+name, "", args[0], ref note);
@@ -52,9 +52,9 @@ namespace MCGalaxy.Modules.Moderation.Notes
         }
 
         public override void Help(Player p) {
-            p.Message("&T/Note [player] [text]");
-            p.Message("&HAdds a note to [player]'s /notes");
-            p.Message("&HFor [text], @number can be used as a shortcut for that rule.");
+            p.Message(Locale.Get("note.help1", p));
+            p.Message(Locale.Get("note.help2", p));
+            p.Message(Locale.Get("note.help3", p));
         }
     }
     
@@ -66,9 +66,9 @@ namespace MCGalaxy.Modules.Moderation.Notes
         protected override ModActionType modActionType { get { return ModActionType.OpNoted; } }
         
         public override void Help(Player p) {
-            p.Message("&T/OpNote [player] [text]");
-            p.Message("&HAdds a note to [player]'s /notes that only ops may see.");
-            p.Message("&HFor [text], @number can be used as a shortcut for that rule.");
+            p.Message(Locale.Get("opnote.help1", p));
+            p.Message(Locale.Get("opnote.help2", p));
+            p.Message(Locale.Get("note.help3", p));
         }
     }
 }

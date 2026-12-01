@@ -55,7 +55,7 @@ namespace MCGalaxy.Commands {
             if (args[0].CaselessEq(OTHER_FLAG)) {
                 if (args.Length == 1) {
                     target = null; value = null;
-                    p.Message("You must provide the name of the player that are you are changing the {0} of.", dataType);
+                    p.Message(Locale.Get("cmd.entityprop.need_player", p), dataType);
                     return false;
                 }
                 string[] otherArgs = args[1].SplitSpaces(2);

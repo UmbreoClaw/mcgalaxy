@@ -44,11 +44,11 @@ namespace MCGalaxy.Modules.Compiling
         }
 
         public override void Help(Player p) {
-            p.Message("&T/CmdCreate [name]");
-            p.Message("&HCreates an example C# command named Cmd[name]");
-            p.Message("&H  This can be used as the basis for creating a new command");
-            p.Message("&T/CmdCreate plugin [name]");
-            p.Message("&HCreate a example C# plugin named [name]");
+            p.Message(Locale.Get("cmdcreate.help1", p));
+            p.Message(Locale.Get("cmdcreate.help2", p));
+            p.Message(Locale.Get("cmdcreate.help3", p));
+            p.Message(Locale.Get("cmdcreate.help4", p));
+            p.Message(Locale.Get("cmdcreate.help5", p));
         }
     }
 }

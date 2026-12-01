@@ -113,9 +113,9 @@ namespace MCGalaxy.Modules.Relay
         /// <returns> null if connecting succeeded, otherwise the reason why connecting failed </returns>
         /// <remarks> e.g. is not enabled, is already connected, server shutting down </remarks>
         public string Connect() {
-            if (!Enabled)  return "is not enabled";
-            if (Connected) return "is already connected";
-            if (Server.shuttingDown) return "cannot connect as server shutting down";
+            if (!Enabled)  return Locale.Get("relay.connect_not_enabled");
+            if (Connected) return Locale.Get("relay.connect_already");
+            if (Server.shuttingDown) return Locale.Get("relay.connect_shutting_down");
             canReconnect = true;
             retries      = 0;
             
@@ -125,7 +125,7 @@ namespace MCGalaxy.Modules.Relay
             } catch (Exception e) {
                 Logger.Log(LogType.RelayActivity, "Failed to connect to {0}!", RelayName);
                 Logger.LogError(e);
-                return "failed to connect - " + e.Message;
+                return Locale.Get("relay.connect_failed") + e.Message;
             }
             return null;
         }
@@ -379,7 +379,7 @@ namespace MCGalaxy.Modules.Relay
             
             if (opchat) {
                 Logger.Log(LogType.RelayChat, "(OPs): ({0}) {1}: {2}", RelayName, user.Nick, msg);
-                Chat.MessageOps(string.Format("To Ops &f-&I({0}) {1}&f- {2}", RelayName, user.Nick,
+                Chat.MessageOps(string.Format(Locale.Get("relay.to_ops"), RelayName, user.Nick,
                                               Server.Config.ProfanityFiltering ? ProfanityFilter.Parse(msg) : msg));
             } else if (chat) {
                 Logger.Log(LogType.RelayChat, "({0}) {1}: {2}", RelayName, user.Nick, msg);
@@ -429,7 +429,7 @@ namespace MCGalaxy.Modules.Relay
         bool ExecuteCommand(RelayUser user, string channel, string cmdName, string cmdArgs) {
             Command cmd = Command.Find(cmdName);
             Player p = new RelayPlayer(channel, user, this);
-            if (cmd == null) { p.Message("Unknown command \"{0}\"", cmdName); return false; }
+            if (cmd == null) { p.Message(Locale.Get("relay.unknown_command", p), cmdName); return false; }
 
             string logCmd = cmdArgs.Length == 0 ? cmdName : cmdName + " " + cmdArgs;
             Logger.Log(LogType.CommandUsage, "/{0} (by {1} from {2})", logCmd, user.Nick, RelayName);
@@ -440,12 +440,12 @@ namespace MCGalaxy.Modules.Relay
                     return false;
                 }
                 if (!cmd.SuperUseable) {
-                    p.Message(cmd.name + " can only be used in-game.");
+                    p.Message(Locale.Get("relay.ingame_only", p), cmd.name);
                     return false;
                 }
                 cmd.Use(p, cmdArgs);
             } catch (Exception ex) {
-                p.Message("CMD Error: " + ex);
+                p.Message(Locale.Get("relay.cmd_error", p), ex);
                 Logger.LogError(ex);
             }
             return true;
@@ -460,7 +460,7 @@ namespace MCGalaxy.Modules.Relay
                 if ((DateTime.UtcNow - lastWarn).TotalSeconds <= 60) return false;
                 
                 lastWarn = DateTime.UtcNow;
-                error    = "Only " + RelayName + " Controllers are allowed to use in-game commands from " + RelayName;
+                error    = string.Format(Locale.Get("relay.only_controllers"), RelayName);
                 return false;
             }
             
@@ -468,7 +468,7 @@ namespace MCGalaxy.Modules.Relay
             if (!CheckController(user.ID, ref error)) return false;
 
             if (BannedCommands.CaselessContains(cmd)) {
-                error = "You are not allowed to use this command from " + RelayName + ".";
+                error = string.Format(Locale.Get("relay.cmd_banned"), RelayName);
                 return false;
             }
             return true;

@@ -81,7 +81,7 @@ namespace MCGalaxy.Commands.World {
             p.Message(Locale.Get("cmd.blockproperties.help1", p), name);
             
             if (props.KillerBlock)          p.Message(Locale.Get("cmd.blockproperties.msg1", p));
-            if (props.DeathMessage != null) p.Message("  Death message: &S" + props.DeathMessage);
+            if (props.DeathMessage != null) p.Message(Locale.Get("cmd.blockproperties.death_message", p), props.DeathMessage);
             
             if (props.IsDoor)  p.Message(Locale.Get("cmd.blockproperties.msg2", p));
             if (props.IsTDoor) p.Message(Locale.Get("cmd.blockproperties.msg3", p));

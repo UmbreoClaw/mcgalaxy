@@ -91,7 +91,7 @@ namespace MCGalaxy.Commands.Moderation {
 
             string namesStr = names.Join(name => p.FormatNick(name));
             if (op.found) { // TODO bug assumes no other queued drawops
-                Chat.MessageGlobal("Undid {1}&S's changes for the past &b{0}", delta.Shorten(true), namesStr);
+                Chat.MessageGlobal(Locale.Get("cmd.undoplayer.undid"), delta.Shorten(true), namesStr);
                 Logger.Log(LogType.UserActivity, "Actions of {0} for the past {1} were undone.", names.Join(), delta.Shorten(true));
             } else {
                 p.Message(Locale.Get("cmd.undoplayer.msg3", p), delta.Shorten(true), namesStr);

@@ -79,7 +79,7 @@ namespace MCGalaxy.Commands.Moderation {
             z.Config.Name = args[offset];
             if (!PermissionCmd.Do(p, args, offset + 1, false, z.Access, data, p.level)) return;
             
-            p.Message("Creating zone " + z.ColoredName);
+            p.Message(Locale.Get("cmd.zonecmds.creating", p), z.ColoredName);
             p.Message(Locale.Get("cmd.zonecmds.msg3", p));
             p.MakeSelection(2, "Selecting region for &SNew zone", z, AddZone);
         }
@@ -95,7 +95,7 @@ namespace MCGalaxy.Commands.Moderation {
 
             zone.AddTo(p.level);
             p.level.Save(true);
-            p.Message("Created zone " + zone.ColoredName);
+            p.Message(Locale.Get("cmd.zonecmds.created", p), zone.ColoredName);
             return false;
         }
         

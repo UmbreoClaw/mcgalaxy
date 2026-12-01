@@ -31,7 +31,7 @@ namespace MCGalaxy
         }
         
         protected void SuperRequiresArgs(Player p, string type) {
-            p.Message("When using /{0} from {2}, you must provide a {1}.", name, type, p.SuperName);
+            p.Message(Locale.Get("cmd.helpers.super_requires_args", p), name, type, p.SuperName);
         }
         
         protected bool HasExtraPerm(Player p, string cmd, LevelPermission plRank, int num) {
@@ -63,9 +63,9 @@ namespace MCGalaxy
             if (canAffectOwnRank && plRank == data.Rank) return true;
             
             if (canAffectOwnRank) {
-                p.Message("Can only {0} players ranked {1} &Sor below", action, p.group.ColoredName);
+                p.Message(Locale.Get("cmd.helpers.rank_or_below", p), action, p.group.ColoredName);
             } else {
-                p.Message("Can only {0} players ranked below {1}", action, p.group.ColoredName);
+                p.Message(Locale.Get("cmd.helpers.rank_below", p), action, p.group.ColoredName);
             }
             return false;
         }

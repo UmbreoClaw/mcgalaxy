@@ -30,34 +30,33 @@ namespace MCGalaxy.Modules.Games.ZS
         public override void Use(Player p, string message, CommandData data_) {
             ZSData data = ZSGame.Get(p);
             if (data.PledgeSurvive) {
-                p.Message("You cannot un-pledge that you will be infected."); return;
+                p.Message(Locale.Get("zs.human.cannot_unpledge", p)); return;
             }
             if (ZSGame.IsInfected(p)) {
-                p.Message("You cannot use &T/human &Sas you are currently infected."); return;
+                p.Message(Locale.Get("zs.human.infected", p)); return;
             }
             
             if (Economy.Enabled && p.money < 5) {
-                p.Message("You need to have at least 5 &3" + Server.Config.Currency + 
-                                   " &Sto pledge that you will not be infected."); return;
+                p.Message(Locale.Get("zs.human.need_money", p), Server.Config.Currency); return;
             }
             if (!ZSGame.Instance.RoundInProgress) {
-                p.Message("Can only use &T/human &Swhen a round is in progress."); return;
+                p.Message(Locale.Get("zs.human.no_round", p)); return;
             }
             
             TimeSpan delta = ZSGame.Instance.RoundEnd - DateTime.UtcNow;
             if (delta < TimeSpan.FromMinutes(3)) {
-                p.Message("Cannot use &T/human &Sin last three minutes of a round."); return;
+                p.Message(Locale.Get("zs.human.too_late", p)); return;
             }
 
             data.PledgeSurvive = true;
             ZSGame.Instance.Map
-                .Message(p.ColoredName + " &Spledges that " + p.pronouns.Subject + " will not succumb to the infection!");
+                .Message(string.Format(Locale.Get("zs.human.pledged"), p.ColoredName, p.pronouns.Subject));
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Human &H- pledges that you will not be infected.");
-            p.Message("&HIf you survive, you receive an &aextra 5 &3" + Server.Config.Currency);
-            p.Message("&HHowever, if you are infected, you will &close 2 &3" + Server.Config.Currency);
+            p.Message(Locale.Get("zs.human.help1", p));
+            p.Message(Locale.Get("zs.human.help2", p), Server.Config.Currency);
+            p.Message(Locale.Get("zs.human.help3", p), Server.Config.Currency);
         }
     }
 }

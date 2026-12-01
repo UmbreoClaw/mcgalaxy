@@ -38,28 +38,28 @@ namespace MCGalaxy.Modules.Relay
             switch (cmd) {
                 case "reload":
                     bot.LoadControllers();
-                    p.Message("{0} controllers reloaded!", bot.RelayName);
+                    p.Message(Locale.Get("relay.controllers_reloaded", p), bot.RelayName);
                     break;
                     
                 case "add":
-                    if (arg.Length == 0) { p.Message("You need to provide a name to add."); return; }
+                    if (arg.Length == 0) { p.Message(Locale.Get("relay.need_name_add", p)); return; }
                     
                     if (!bot.Controllers.Add(arg)) {
-                        p.Message("{0} is already in the {1} controllers list.", arg, bot.RelayName);
+                        p.Message(Locale.Get("relay.controller_already", p), arg, bot.RelayName);
                     } else {
                         bot.Controllers.Save();
-                        p.Message("{0} added to the {1} controllers list.", arg, bot.RelayName);
+                        p.Message(Locale.Get("relay.controller_added", p), arg, bot.RelayName);
                     }
                     break;
                     
                 case "remove":
-                    if (arg.Length == 0) { p.Message("You need to provide a name to remove."); return; }
+                    if (arg.Length == 0) { p.Message(Locale.Get("relay.need_name_remove", p)); return; }
                     
                     if (!bot.Controllers.Remove(arg)) {
-                        p.Message("{0} is not in the {1} controllers list.", arg, bot.RelayName);
+                        p.Message(Locale.Get("relay.controller_not_in", p), arg, bot.RelayName);
                     } else {
                         bot.Controllers.Save();
-                        p.Message("{0} removed from the {1} controllers list.", arg, bot.RelayName);
+                        p.Message(Locale.Get("relay.controller_removed", p), arg, bot.RelayName);
                     }
                     break;
                     
@@ -70,7 +70,7 @@ namespace MCGalaxy.Modules.Relay
                     
                 case "rank":
                     if (arg.Length == 0) {
-                        p.Message("{0} controllers have the rank {1}", bot.RelayName,
+                        p.Message(Locale.Get("relay.controllers_rank", p), bot.RelayName,
                                   Group.GetColoredName(Server.Config.IRCControllerRank));
                         return;
                     }
@@ -78,16 +78,15 @@ namespace MCGalaxy.Modules.Relay
                     Group grp = Matcher.FindRanks(p, arg);
                     if (grp == null) return;
                     if (Server.Config.IRCControllerRank > data.Rank) {
-                        p.Message("Cannot change the {0} controllers rank, " +
-                                  "as it is currently a rank higher than yours.", bot.RelayName); return;
+                        p.Message(Locale.Get("relay.cannot_change_rank", p), bot.RelayName); return;
                     }
                     if (grp.Permission > data.Rank) {
-                        p.Message("Cannot set the {0} controllers rank to a rank higher than yours.", bot.RelayName); return;
+                        p.Message(Locale.Get("relay.cannot_set_rank_higher", p), bot.RelayName); return;
                     }
                     
                     Server.Config.IRCControllerRank = grp.Permission;
                     SrvProperties.Save();
-                    p.Message("Set {0} controller rank to {1}&S.", bot.RelayName, grp.ColoredName);
+                    p.Message(Locale.Get("relay.rank_set", p), bot.RelayName, grp.ColoredName);
                     break;
                     
                 default:
@@ -99,12 +98,12 @@ namespace MCGalaxy.Modules.Relay
             string cmd   = name;
             string relay = Bot.RelayName;
             
-            p.Message("&T/{0} add/remove [name]", cmd);
-            p.Message("&HAdds or removes [name] from list of {0} controllers", relay);
-            p.Message("&T/{0} reload/list", cmd);
-            p.Message("&HReloads or outputs list of {0} controllers", relay);
-            p.Message("&T/{0} rank [rank]", cmd);
-            p.Message("&HSets which rank {0} controllers are treated as having", relay);
+            p.Message(Locale.Get("relaycontrollers.help1", p), cmd);
+            p.Message(Locale.Get("relaycontrollers.help2", p), relay);
+            p.Message(Locale.Get("relaycontrollers.help3", p), cmd);
+            p.Message(Locale.Get("relaycontrollers.help4", p), relay);
+            p.Message(Locale.Get("relaycontrollers.help5", p), cmd);
+            p.Message(Locale.Get("relaycontrollers.help6", p), relay);
         }
     }
 }

@@ -60,7 +60,7 @@ namespace MCGalaxy.Commands.Moderation {
             Server.Config.WhitelistedOnly = enabled;
             SrvProperties.Save();
 
-            Chat.MessageAll("Whitelisted only mode " + desc);
+            Chat.MessageAll(string.Format(Locale.Get("cmd.whitelist.mode"), desc));
             Logger.Log(LogType.SystemActivity, "Whitelisted only mode is now " + desc);
         }
         
@@ -70,7 +70,7 @@ namespace MCGalaxy.Commands.Moderation {
             if (!Server.whiteList.Add(name)) {
                 p.Message(Locale.Get("cmd.whitelist.msg2", p), p.FormatNick(name));
             } else {
-                Chat.MessageFromOps(p, "λNICK &Sadded &f" + name + " &Sto the whitelist.");
+                Chat.MessageFromOps(p, string.Format(Locale.Get("cmd.whitelist.added"), name));
                 Server.whiteList.Save();
                 Logger.Log(LogType.UserActivity, "WHITELIST: Added " + name);
             }
@@ -83,7 +83,7 @@ namespace MCGalaxy.Commands.Moderation {
                 p.Message(Locale.Get("cmd.whitelist.msg3", p), p.FormatNick(name));
             } else {
                 Server.whiteList.Save();
-                Chat.MessageFromOps(p, "λNICK &Sremoved &f" + name + " &Sfrom the whitelist.");
+                Chat.MessageFromOps(p, string.Format(Locale.Get("cmd.whitelist.removed"), name));
                 Logger.Log(LogType.UserActivity, "WHITELIST: Removed " + name);
             }
         }

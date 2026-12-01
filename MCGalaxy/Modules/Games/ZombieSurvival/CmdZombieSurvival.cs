@@ -42,33 +42,33 @@ namespace MCGalaxy.Modules.Games.ZS
             LevelConfig lCfg = p.level.Config;
             
             if (prop.CaselessEq("map")) {
-                p.Message("Pillaring allowed: &b" + lCfg.Pillaring);
-                p.Message("Build type: &b" + lCfg.BuildType);
-                p.Message("Round time: &b{0}" + lCfg.RoundTime.Shorten(true, true));
+                p.Message(Locale.Get("zs.cmd.pillaring_allowed", p), lCfg.Pillaring);
+                p.Message(Locale.Get("zs.cmd.build_type", p), lCfg.BuildType);
+                p.Message(Locale.Get("zs.cmd.round_time", p), lCfg.RoundTime.Shorten(true, true));
                 return;
             }
             if (args.Length < 3) { Help(p, "set"); return; }  
             
             if (prop.CaselessEq("hitbox")) {
                 if (!CommandParser.GetReal(p, args[2], "Hitbox detection", ref cfg.HitboxDist, 0, 4)) return;
-                p.Message("Set hitbox detection to &a" + cfg.HitboxDist + " &Sblocks apart");
+                p.Message(Locale.Get("zs.cmd.set_hitbox", p), cfg.HitboxDist);
                 
                 cfg.Save(); return;
             } else if (prop.CaselessEq("maxmove")) {
                 if (!CommandParser.GetReal(p, args[2], "Max move distance", ref cfg.MaxMoveDist, 0, 4)) return;
-                p.Message("Set max move distance to &a" + cfg.MaxMoveDist + " &Sblocks apart");
+                p.Message(Locale.Get("zs.cmd.set_maxmove", p), cfg.MaxMoveDist);
                 
                 cfg.Save(); return;
             } else if (prop.CaselessEq("pillaring")) {
                 if (!CommandParser.GetBool(p, args[2], ref lCfg.Pillaring)) return;
                 
-                p.Message("Set pillaring allowed to &b" + lCfg.Pillaring);
+                p.Message(Locale.Get("zs.cmd.set_pillaring", p), lCfg.Pillaring);
                 game.UpdateAllStatus2();
             } else if (prop.CaselessEq("build")) {
                 if (!CommandParser.GetEnum(p, args[2], "Build type", ref lCfg.BuildType)) return;
                 p.level.UpdateBlockPermissions();
                 
-                p.Message("Set build type to &b" + lCfg.BuildType);
+                p.Message(Locale.Get("zs.cmd.set_build", p), lCfg.BuildType);
                 game.UpdateAllStatus2();
             } else if (prop.CaselessEq("roundtime")) {
                 if (!ParseTimespan(p, "round time", args, ref lCfg.RoundTime)) return;
@@ -80,41 +80,40 @@ namespace MCGalaxy.Modules.Games.ZS
         
         static bool ParseTimespan(Player p, string arg, string[] args, ref TimeSpan span) {
             if (!CommandParser.GetTimespan(p, args[2], ref span, "set " + arg + " to", "m")) return false;
-            p.Message("Set {0} to &b{1}", arg, span.Shorten(true));
+            p.Message(Locale.Get("zs.cmd.set_roundtime", p), span.Shorten(true));
             return true;
         }
         
         public override void Help(Player p, string message) {
             if (message.CaselessEq("set")) {
-                p.Message("&T/Help ZS game &H- Views help for game settings");
-                p.Message("&T/Help ZS map &H- Views help for per-map settings");
+                p.Message(Locale.Get("zs.cmd.help_set1", p));
+                p.Message(Locale.Get("zs.cmd.help_set2", p));
             } else if (message.CaselessEq("game")) {
-                p.Message("&T/ZS set hitbox [distance]");
-                p.Message("&HSets furthest apart players can be before they are considered touching.");
-                p.Message("&T/ZS set maxmove [distance]");
-                p.Message("&HSets largest distance players can move in a tick " +
-                               "before they are considered speedhacking.");
+                p.Message(Locale.Get("zs.cmd.help_game1", p));
+                p.Message(Locale.Get("zs.cmd.help_game2", p));
+                p.Message(Locale.Get("zs.cmd.help_game3", p));
+                p.Message(Locale.Get("zs.cmd.help_game4", p));
             } else if (message.CaselessEq("map")) {
-                p.Message("&T/ZS set map &H-Views map settings");
-                p.Message("&T/ZS set pillaring [yes/no]");
-                p.Message("&HSets whether players are allowed to pillar");
-                p.Message("&T/ZS set build [normal/modifyonly/nomodify]");
-                p.Message("&HSets build type of the map");
-                p.Message("&T/ZS set roundtime [timespan]");
-                p.Message("&HSets how long a round is");
+                p.Message(Locale.Get("zs.cmd.help_map1", p));
+                p.Message(Locale.Get("zs.cmd.help_map2", p));
+                p.Message(Locale.Get("zs.cmd.help_map3", p));
+                p.Message(Locale.Get("zs.cmd.help_map4", p));
+                p.Message(Locale.Get("zs.cmd.help_map5", p));
+                p.Message(Locale.Get("zs.cmd.help_map6", p));
+                p.Message(Locale.Get("zs.cmd.help_map7", p));
             } else {
                 base.Help(p, message);
             }
         }
         
         public override void Help(Player p) {
-            p.Message("&T/ZS start <map> &H- Starts Zombie Survival");
-            p.Message("&T/ZS stop &H- Stops Zombie Survival");
-            p.Message("&T/ZS end &H- Ends current round of Zombie Survival");
-            p.Message("&T/ZS add/remove &H- Adds/removes current map from map list");
-            p.Message("&T/ZS set [property] &H- Sets a property. See &T/Help ZS set");
-            p.Message("&T/ZS status &H- Outputs current status of Zombie Survival");
-            p.Message("&T/ZS go &H- Moves you to the current Zombie Survival map");
+            p.Message(Locale.Get("zs.cmd.help1", p));
+            p.Message(Locale.Get("zs.cmd.help2", p));
+            p.Message(Locale.Get("zs.cmd.help3", p));
+            p.Message(Locale.Get("zs.cmd.help4", p));
+            p.Message(Locale.Get("zs.cmd.help5", p));
+            p.Message(Locale.Get("zs.cmd.help6", p));
+            p.Message(Locale.Get("zs.cmd.help7", p));
         }
     }
 }

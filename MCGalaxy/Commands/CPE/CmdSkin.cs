@@ -49,7 +49,7 @@ namespace MCGalaxy.Commands.CPE
             if (skin == null) return;
             
             bot.SkinName = skin;
-            p.Message("You changed the skin of bot " + bot.ColoredName + " &Sto &c" + skin);
+            p.Message(Locale.Get("cmd.skin.bot_changed", p), bot.ColoredName, skin);
             
             bot.GlobalDespawn();
             bot.GlobalSpawn();

@@ -43,7 +43,7 @@ namespace MCGalaxy.Modules.Moderation.Notes
         
         protected static void PrintNotes(Player p, string cmd, string name, string modifier) {
             if (!Server.Config.LogNotes) {
-                p.Message("The server does not have notes logging enabled."); return;
+                p.Message(Locale.Get("notes.logging_disabled", p)); return;
             }
             
             List<string> allNotes = Server.Notes.FindAllExact(name);
@@ -64,16 +64,16 @@ namespace MCGalaxy.Modules.Moderation.Notes
             string nick = p.FormatNick(name);
             
             if (visibleNotes.Count == 0) {
-                p.Message("{0} &Shas no notes.", nick); return;
+                p.Message(Locale.Get("notes.none", p), nick); return;
             } else {
-                p.Message("  Notes for {0}:", nick);
+                p.Message(Locale.Get("notes.header", p), nick);
             }
             
             // special case "/Notes" to show latest notes by default
             if (modifier.Length == 0) {
                 Paginator.Output(p, visibleNotes, PrintNote, cmd, "Notes", 
                                  (1 + (visibleNotes.Count - 8)).ToString());
-                p.Message("To see all Notes, use &T/{0} all", cmd);
+                p.Message(Locale.Get("notes.see_all", p), cmd);
                 return;
             }
             
@@ -89,15 +89,15 @@ namespace MCGalaxy.Modules.Moderation.Notes
             long duration = 0;
             if (args.Length > 5) long.TryParse(args[5], out duration);
             
-            p.Message("{0} by {1} &Son {2}{3}{4}",
+            p.Message(Locale.Get("notes.entry", p),
                       NoteAcronym.GetAction(args[1]), p.FormatNick(args[2]), args[3],
-                      duration      == 0 ? "" : " for " + TimeSpan.FromTicks(duration).Shorten(true),
+                      duration      == 0 ? "" : string.Format(Locale.Get("notes.entry_duration", p), TimeSpan.FromTicks(duration).Shorten(true)),
                       reason.Length == 0 ? "" : " - "   + reason.Replace("%20", " "));
         }
 
         public override void Help(Player p) {
-            p.Message("&T/Notes [name] &H- views that player's notes.");
-            p.Message("&HNotes are things such as bans, kicks, warns, mutes.");
+            p.Message(Locale.Get("notes.help1", p));
+            p.Message(Locale.Get("notes.help2", p));
         }
     }
     
@@ -113,8 +113,8 @@ namespace MCGalaxy.Modules.Moderation.Notes
         }
 
         public override void Help(Player p) {
-            p.Message("&T/MyNotes &H- views your own notes.");
-            p.Message("&HNotes are things such as bans, kicks, warns, mutes.");
+            p.Message(Locale.Get("mynotes.help1", p));
+            p.Message(Locale.Get("notes.help2", p));
         }
     }
 }

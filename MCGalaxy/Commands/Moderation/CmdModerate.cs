@@ -25,9 +25,9 @@ namespace MCGalaxy.Commands.Moderation {
             if (message.Length > 0) { Help(p); return; }
 
             if (Server.chatmod) {
-                Chat.MessageAll("Chat moderation has been disabled. Everyone can now speak.");
+                Chat.MessageAll(Locale.Get("cmd.moderate.disabled"));
             } else {
-                Chat.MessageAll("Chat moderation engaged! Silence the plebians!");
+                Chat.MessageAll(Locale.Get("cmd.moderate.enabled"));
             }
             Server.chatmod = !Server.chatmod;
         }

@@ -51,7 +51,7 @@ namespace MCGalaxy.Commands.Eco
             p.Message(Locale.Get("balance.current_balance", p), money, Server.Config.Currency);
 
             Economy.EcoStats ecos = Economy.RetrieveStats(target);
-            p.Message(" Total spent: &f" + ecos.TotalSpent + " &3" + Server.Config.Currency);
+            p.Message(Locale.Get("balance.total_spent", p), ecos.TotalSpent, Server.Config.Currency);
             Output(p, ecos.Purchase, "purchase");
             Output(p, ecos.Payment, "payment");
             Output(p, ecos.Salary, "receipt");

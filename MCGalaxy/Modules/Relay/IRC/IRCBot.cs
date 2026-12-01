@@ -221,7 +221,7 @@ namespace MCGalaxy.Modules.Relay.IRC
             }
             
             if (!foundAtAll) {
-                error = "You are not on the bot's list of known users for some reason, please leave and rejoin.";
+                error = Locale.Get("relay.irc_unknown_user");
             }
             return false;
         }
@@ -229,8 +229,11 @@ namespace MCGalaxy.Modules.Relay.IRC
 
         void AnnounceJoinLeave(string nick, string verb, string channel) {
             Logger.Log(LogType.RelayActivity, "{0} {1} channel {2}", nick, verb, channel);
-            string which = OpChannels.CaselessContains(channel) ? " operator" : "";
-            MessageInGame(nick, string.Format("&I(IRC) {0} {1} the{2} channel", nick, verb, which));
+            bool opchan = OpChannels.CaselessContains(channel);
+            string key;
+            if (verb == "joined") key = opchan ? "relay.irc_joined_opchannel" : "relay.irc_joined_channel";
+            else                  key = opchan ? "relay.irc_left_opchannel"   : "relay.irc_left_channel";
+            MessageInGame(nick, string.Format(Locale.Get(key), nick));
         }
         
         static RelayUser NickToUser(string nick) {
@@ -399,7 +402,7 @@ namespace MCGalaxy.Modules.Relay.IRC
                     if (newNick == botNick) Authenticate();
 
                     nicks.OnChangedNick(nick, newNick);
-                    MessageInGame(nick, "&I(IRC) " + nick + " &Sis now known as &I" + newNick);
+                    MessageInGame(nick, string.Format(Locale.Get("relay.irc_nick_changed"), nick, newNick));
                     break;
                     
                 case "PART":
@@ -420,7 +423,7 @@ namespace MCGalaxy.Modules.Relay.IRC
                         SendRaw(IRCCmds.Nick(nick));
                     } else {
                         Logger.Log(LogType.RelayActivity, nick + " left IRC");
-                        MessageInGame(nick, "&I(IRC) " + nick + " left");
+                        MessageInGame(nick, string.Format(Locale.Get("relay.irc_quit"), nick));
                     }
                     break;
                     
@@ -433,7 +436,7 @@ namespace MCGalaxy.Modules.Relay.IRC
                     
                     if (msg.Length > 0) msg = " (" + msg + ")";
                     Logger.Log(LogType.RelayActivity, "{0} kicked {1} from IRC{2}", nick, target, msg);
-                    MessageInGame(nick, "&I(IRC) " + nick + " kicked " + target + msg);
+                    MessageInGame(nick, string.Format(Locale.Get("relay.irc_kicked"), nick, target, msg));
                     break;
                     
                 case "MODE":

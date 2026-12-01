@@ -26,7 +26,7 @@ namespace MCGalaxy.Commands.Building {
         
         protected override int MarksCount { get { return 1; } }
         protected override string SelectionType { get { return "location"; } }
-        protected override string PlaceMessage { get { return "Select where you wish your tree to grow"; } }
+        protected override string PlaceMessage { get { return "cmd.tree.place_msg"; } }
         
         protected override DrawOp GetDrawOp(DrawArgs dArgs) {
             string[] args = dArgs.Message.SplitSpaces(3);            

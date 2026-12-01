@@ -62,10 +62,10 @@ namespace MCGalaxy.Modules.Compiling
         }
 
         public override void Help(Player p) {
-            p.Message("&T/CompLoad [command]");
-            p.Message("&HCompiles and loads (or reloads) a C# command into the server");
-            p.Message("&T/CompLoad plugin [plugin]");
-            p.Message("&HCompiles and loads (or reloads) a C# plugin into the server");
+            p.Message(Locale.Get("compload.help1", p));
+            p.Message(Locale.Get("compload.help2", p));
+            p.Message(Locale.Get("compload.help3", p));
+            p.Message(Locale.Get("compload.help4", p));
         }        
     }
 }

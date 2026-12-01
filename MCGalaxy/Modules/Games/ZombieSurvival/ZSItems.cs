@@ -37,7 +37,7 @@ namespace MCGalaxy.Modules.Games.ZS
             const string group = "Number of groups of 10 blocks";
             if (args.Length > 0 && !CommandParser.GetInt(p, args, group, ref count, 0, 10)) return;
             
-            if (!CheckPrice(p, count * Price, (count * 10) + " blocks")) return;
+            if (!CheckPrice(p, count * Price, string.Format(Locale.Get("zs.item.blocks_desc", p), count * 10))) return;
             
             ZSData data = ZSGame.Get(p);
             data.BlocksLeft += 10 * count;
@@ -45,9 +45,9 @@ namespace MCGalaxy.Modules.Games.ZS
         }
         
         protected internal override void OnStoreCommand(Player p) {
-            p.Message("&T/Buy 10blocks [num]");
-            p.Message("&HCosts &a{0} * [num] &H{1}", Price, Server.Config.Currency);
-            p.Message("Increases the blocks you are able to place by 10 * [num].");
+            p.Message(Locale.Get("zs.item.blocks_help1", p));
+            p.Message(Locale.Get("zs.item.blocks_help2", p), Price, Server.Config.Currency);
+            p.Message(Locale.Get("zs.item.blocks_help3", p));
         }
     }
     
@@ -63,7 +63,7 @@ namespace MCGalaxy.Modules.Games.ZS
         
         public override void OnPurchase(Player p, string args) {
             if (ZSGame.Instance.Picker.QueuedMap != null) {
-                p.Message("Someone else has already queued a level."); return;
+                p.Message(Locale.Get("zs.item.level_already_queued", p)); return;
             }
             
             if (args.Length == 0) { OnStoreCommand(p); return; }
@@ -74,10 +74,9 @@ namespace MCGalaxy.Modules.Games.ZS
         }
         
         protected internal override void OnStoreCommand(Player p) {
-            p.Message("&T/Buy {0} [level]", Name);
+            p.Message(Locale.Get("zs.item.queuelevel_help1", p), Name);
             OutputItemInfo(p);
-            p.Message("The map used for the next round of " +
-                           "zombie survival will be the given map.");
+            p.Message(Locale.Get("zs.item.queuelevel_help2", p));
         }
     }
     
@@ -95,8 +94,7 @@ namespace MCGalaxy.Modules.Games.ZS
             if (msg.Length == 0) { OnStoreCommand(p); return; }
             
             if (!msg.Contains(ZSConfig.InfectZombiePlaceholder) && !msg.Contains(ZSConfig.InfectHumanPlaceholder)) {
-                p.Message("You need to include a \"{0}\" (placeholder for zombie player) " +
-                               "and/or a \"{1}\" (placeholder for human player) in the infect message.",
+                p.Message(Locale.Get("zs.item.infectmsg_need_placeholder", p),
                                ZSConfig.InfectZombiePlaceholder, ZSConfig.InfectHumanPlaceholder);
                 return;
             }
@@ -107,13 +105,13 @@ namespace MCGalaxy.Modules.Games.ZS
             data.InfectMessages.Add(msg);
             
             ZSConfig.AppendPlayerInfectMessage(p.name, msg);
-            p.Message("&aAdded infect message: &f" + msg);
+            p.Message(Locale.Get("zs.item.infectmsg_added", p) + msg);
             Economy.MakePurchase(p, Price, "%3InfectMessage: " + msg);
         }
 
         protected internal override void OnStoreCommand(Player p) {
             base.OnStoreCommand(p);
-            p.Message("&HInfect messages must include either \"{0}\" or \"{1}\" (placeholders for zombie and/or human player) in them",
+            p.Message(Locale.Get("zs.item.infectmsg_help", p),
                 ZSConfig.InfectZombiePlaceholder, ZSConfig.InfectHumanPlaceholder);
         }
     }
@@ -130,44 +128,43 @@ namespace MCGalaxy.Modules.Games.ZS
         public override string Name { get { return "Invisibility"; } }
 
         public override void OnPurchase(Player p, string args) {
-            if (!CheckPrice(p, Price, "an invisibility potion")) return;
+            if (!CheckPrice(p, Price, Locale.Get("zs.item.invis_desc", p))) return;
             if (!ZSGame.Instance.RoundInProgress) {
-                p.Message("You can only buy an invisiblity potion " +
-                          "when a round of zombie survival is in progress."); return;
+                p.Message(Locale.Get("zs.item.invis_no_round", p)); return;
             }
             
             ZSData data  = ZSGame.Get(p);
-            if (data.Invisible) { p.Message("You are already invisible."); return; }
+            if (data.Invisible) { p.Message(Locale.Get("zs.item.already_invisible", p)); return; }
             ZSConfig cfg = ZSGame.Instance.Config;
             
             int maxPotions = p.infected ? cfg.ZombieInvisibilityPotions : cfg.InvisibilityPotions;
             if (data.InvisibilityPotions >= maxPotions) {
-                p.Message("You cannot buy any more invisibility potions this round."); return;
+                p.Message(Locale.Get("zs.item.invis_max", p)); return;
             }
             
             DateTime end = ZSGame.Instance.RoundEnd;
             if (DateTime.UtcNow.AddSeconds(60) > end) {
-                p.Message("You cannot buy an invisibility potion during the last minute of a round."); return;
+                p.Message(Locale.Get("zs.item.invis_last_minute", p)); return;
             }
             
             int duration = p.infected ? cfg.ZombieInvisibilityDuration : cfg.InvisibilityDuration;
             data.InvisibilityPotions++;
             int left = maxPotions - data.InvisibilityPotions;
             
-            p.Message("Lasts for &a{0} &Sseconds. You can buy &a{1} &Smore this round.", duration, left);
+            p.Message(Locale.Get("zs.item.invis_bought", p), duration, left);
             ZSGame.Instance.GoInvisible(p, duration);
             Economy.MakePurchase(p, Price, "%3Invisibility: " + duration);
         }
         
         protected internal override void OnStoreCommand(Player p) {
             ZSConfig cfg = ZSGame.Instance.Config;
-            p.Message("&T/Buy " + Name);
+            p.Message(Locale.Get("zs.item.buy_help", p), Name);
             OutputItemInfo(p);
             
-            p.Message("Humans: Makes you invisible to zombies for {0} seconds", cfg.InvisibilityDuration);
-            p.Message("  &WYou can still get infected while invisible");
-            p.Message("Zombies: Makes you invisible to humans for {0} seconds", cfg.ZombieInvisibilityDuration);
-            p.Message("  &WYou can still infect humans while invisible");
+            p.Message(Locale.Get("zs.item.invis_help1", p), cfg.InvisibilityDuration);
+            p.Message(Locale.Get("zs.item.invis_help2", p));
+            p.Message(Locale.Get("zs.item.invis_help3", p), cfg.ZombieInvisibilityDuration);
+            p.Message(Locale.Get("zs.item.invis_help4", p));
         }
     }
     
@@ -182,15 +179,14 @@ namespace MCGalaxy.Modules.Games.ZS
         public override string Name { get { return "Revive"; } }
         
         public override void OnPurchase(Player p, string args) {
-            if (!CheckPrice(p, Price, "a revive potion")) return;
+            if (!CheckPrice(p, Price, Locale.Get("zs.item.revive_desc", p))) return;
             if (!ZSGame.Instance.RoundInProgress) {
-                p.Message("You can only buy a revive potion " +
-                          "when a round of zombie survival is in progress."); return;
+                p.Message(Locale.Get("zs.item.revive_no_round", p)); return;
             }
             
             ZSData data = ZSGame.Get(p);
             if (!p.infected) {
-                p.Message("You are already a human."); return;
+                p.Message(Locale.Get("zs.item.already_human", p)); return;
             }
             ZSConfig cfg = ZSGame.Instance.Config;
             
@@ -203,10 +199,10 @@ namespace MCGalaxy.Modules.Games.ZS
                 p.Message(cfg.ReviveFewZombiesMessage); return;
             }
             if (data.RevivesUsed >= cfg.ReviveTimes) {
-                p.Message("You cannot buy any more revive potions."); return;
+                p.Message(Locale.Get("zs.item.revive_max", p)); return;
             }
             if (data.TimeInfected.AddSeconds(cfg.ReviveTooSlow) < DateTime.UtcNow) {
-                p.Message("&WYou can only revive within the first {0} seconds after you were infected.",
+                p.Message(Locale.Get("zs.item.revive_too_slow", p),
                           cfg.ReviveTooSlow); return;
             }
             
@@ -217,13 +213,13 @@ namespace MCGalaxy.Modules.Games.ZS
         
         protected internal override void OnStoreCommand(Player p) {
             ZSConfig cfg = ZSGame.Instance.Config;
-            p.Message("&T/Buy " + Name);
+            p.Message(Locale.Get("zs.item.buy_help", p), Name);
             OutputItemInfo(p);
             
-            p.Message("Lets you rejoin the humans - &Wnot guaranteed to always work");
-            p.Message("  Cannot be used in the last &a{0} &Sseconds of a round.", cfg.ReviveNoTime);
-            p.Message("  Can only be used within &a{0} &Sseconds after being infected.", cfg.ReviveTooSlow);
-            p.Message("  Can only buy &a{0} &Srevive potions per round.", cfg.ReviveTimes);
+            p.Message(Locale.Get("zs.item.revive_help1", p));
+            p.Message(Locale.Get("zs.item.revive_help2", p), cfg.ReviveNoTime);
+            p.Message(Locale.Get("zs.item.revive_help3", p), cfg.ReviveTooSlow);
+            p.Message(Locale.Get("zs.item.revive_help4", p), cfg.ReviveTimes);
         }
     }
 }

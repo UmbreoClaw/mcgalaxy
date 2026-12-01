@@ -56,7 +56,7 @@ namespace MCGalaxy.Commands.Eco {
         public override void Help(Player p) {
             p.Message(Locale.Get("economy.help1", p));
             p.Message(Locale.Get("economy.help2", p));
-            p.Message("   &HAll items: &S" + Economy.Items.Join(item => item.Name));
+            p.Message(Locale.Get("economy.all_items", p), Economy.Items.Join(item => item.Name));
         }
 
         public override void Help(Player p, string message) {

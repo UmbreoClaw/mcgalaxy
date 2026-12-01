@@ -38,8 +38,8 @@ namespace MCGalaxy.Commands
                 result = false; return true;
             }
             
-            p.Message("&W\"{0}\" is not a valid boolean.", input);
-            p.Message("&WValue must be either 1/yes/on or 0/no/off");
+            p.Message(Locale.Get("parser.invalid_bool", p), input);
+            p.Message(Locale.Get("parser.bool_values", p));
             return false;
         }
         
@@ -53,7 +53,7 @@ namespace MCGalaxy.Commands
             }
             
             string[] names = Enum.GetNames(typeof(TEnum));
-            p.Message(argName + " must be one of the following: &f" + names.Join());
+            p.Message(Locale.Get("parser.enum_values", p), argName, names.Join());
             return false;
         }
         
@@ -66,12 +66,12 @@ namespace MCGalaxy.Commands
                 DateTime.UtcNow.Add(span).AddYears(1);
                 return true;
             } catch (OverflowException) {
-                p.Message("&WTimespan given is too big");
+                p.Message(Locale.Get("parser.timespan_too_big", p));
             } catch (ArgumentOutOfRangeException) {
-                p.Message("&WTimespan given is too big");
+                p.Message(Locale.Get("parser.timespan_too_big", p));
             } catch (FormatException ex) {
-                p.Message("&W{0} is not a valid quantifier.", ex.Message);
-                p.Message(TimespanHelp, action);
+                p.Message(Locale.Get("parser.invalid_quantifier", p), ex.Message);
+                p.Message(Locale.Get("parser.timespan_help", p), action);
             }
             return false;
         }
@@ -85,11 +85,11 @@ namespace MCGalaxy.Commands
             
             // Try to provide more helpful range messages
             if (max == int.MaxValue) {
-                p.Message("&W{0} must be {1} or greater", argName, min);
+                p.Message(Locale.Get("parser.min_value", p), argName, min);
             } else if (min == int.MinValue) {
-                p.Message("&W{0} must be {1} or less", argName, max);
+                p.Message(Locale.Get("parser.max_value", p), argName, max);
             } else {
-                p.Message("&W{0} must be between {1} and {2}", argName, min, max);
+                p.Message(Locale.Get("parser.range", p), argName, min, max);
             }
             return false;
         }
@@ -99,7 +99,7 @@ namespace MCGalaxy.Commands
                                   int min = int.MinValue, int max = int.MaxValue) {
             int value;
             if (!NumberUtils.TryParseInt32(input, out value)) {
-                p.Message("&W\"{0}\" is not a valid integer for {1}.", input, argName.ToLowerInvariant()); return false;
+                p.Message(Locale.Get("parser.invalid_int", p), input, argName.ToLowerInvariant()); return false;
             }
             
             if (!CheckRange(p, value, argName, min, max)) return false;
@@ -111,11 +111,11 @@ namespace MCGalaxy.Commands
                                    float min = float.NegativeInfinity, float max = float.MaxValue) {
             float value;
             if (!NumberUtils.TryParseSingle(input, out value)) {
-                p.Message("&W\"{0}\" is not a valid number for {1}.", input, argName.ToLowerInvariant()); return false;
+                p.Message(Locale.Get("parser.invalid_number", p), input, argName.ToLowerInvariant()); return false;
             }
             
             if (value < min || value > max) {
-                p.Message("&W{0} must be between {1} and {2}", argName, 
+                p.Message(Locale.Get("parser.range", p), argName, 
                                min.ToString("F4"), max.ToString("F4"));
                 return false;
             }
@@ -146,7 +146,7 @@ namespace MCGalaxy.Commands
         public static bool GetHex(Player p, string input, ref ColorDesc col) {
             ColorDesc tmp;
             if (!Colors.TryParseHex(input, out tmp)) {
-                p.Message("&W\"#{0}\" is not a valid HEX color.", input); return false;
+                p.Message(Locale.Get("parser.invalid_hex", p), input); return false;
             }
             col = tmp; return true;
         }
@@ -215,7 +215,7 @@ namespace MCGalaxy.Commands
             if (allowSkip && IsSkipBlock(input, out block)) return true;
             
             block = Block.Parse(p, input);
-            if (block == Block.Invalid) p.Message("&WThere is no block \"{0}\".", input);
+            if (block == Block.Invalid) p.Message(Locale.Get("blockprops.no_block", p), input);
             return block != Block.Invalid;
         }
         
@@ -257,7 +257,7 @@ namespace MCGalaxy.Commands
             }
             
             if (count > 0) return count;
-            p.Message("&WNo usable blocks exist in the range from {0} to {1}",
+            p.Message(Locale.Get("parser.no_blocks_in_range", p),
                       min, max);
             return 0;
         }

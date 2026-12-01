@@ -36,7 +36,7 @@ namespace MCGalaxy.Commands.Moderation {
             if (source == null || target == null) return;
             if (!CheckRank(p, data, source, "teleport", true)) return;
             
-            p.Message("Attempting to teleport " + source.name + " to " + target.name + ".");
+            p.Message(Locale.Get("cmd.p2p.attempting", p), source.name, target.name);
             Command.Find("TP").Use(source, target.name, data);
         }
         

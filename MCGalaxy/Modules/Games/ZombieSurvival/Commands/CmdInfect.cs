@@ -30,16 +30,16 @@ namespace MCGalaxy.Modules.Games.ZS
             if (who == null) return;
             
             if (!ZSGame.Instance.RoundInProgress || ZSGame.IsInfected(who)) {
-                p.Message("Cannot infect player");
+                p.Message(Locale.Get("zs.infect.cannot", p));
             } else if (!who.Game.Referee) {
                 ZSGame.Instance.InfectPlayer(who, p);
-                Chat.MessageFrom(who, "λNICK &Swas infected.");
+                Chat.MessageFrom(who, Locale.Get("zs.infect.done"));
             }
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Infect [name]");
-            p.Message("&HTurns [name] into a zombie");
+            p.Message(Locale.Get("zs.infect.help1", p));
+            p.Message(Locale.Get("zs.infect.help2", p));
         }
     }
 }

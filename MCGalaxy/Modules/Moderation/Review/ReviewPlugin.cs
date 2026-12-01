@@ -47,8 +47,8 @@ namespace MCGalaxy.Modules.Moderation.Review
             int count = Server.reviewlist.Count;
             if (count == 0) return;
             
-            string suffix = count == 1 ? " player is " : " players are ";
-            p.Message(count + suffix + "waiting for a review. Type &T/Review view");
+            string key = count == 1 ? "review.waiting_one" : "review.waiting_many";
+            p.Message(Locale.Get(key, p), count);
         }
     }
 }

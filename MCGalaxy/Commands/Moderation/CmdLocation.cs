@@ -65,9 +65,9 @@ namespace MCGalaxy.Commands.Moderation {
             string fullName = CountryUtils.GetName(country.ToString());
             if (fullName != null) country = fullName;
             
-            string suffix = HasExtraPerm(p, data.Rank, 1) ? "&b{1}&S/&b{2}" : "&b{2}";
-            string nick   = name == null ? ip : "of " + p.FormatNick(name);
-            p.Message("The IP {0} &Straces to: " + suffix, nick, region, country);
+            string format = HasExtraPerm(p, data.Rank, 1) ? "cmd.location.traces_full" : "cmd.location.traces";
+            string nick   = name == null ? ip : string.Format(Locale.Get("cmd.location.ip_of", p), p.FormatNick(name));
+            p.Message(Locale.Get(format, p), nick, region, country);
         }
         
         public override void Help(Player p) {

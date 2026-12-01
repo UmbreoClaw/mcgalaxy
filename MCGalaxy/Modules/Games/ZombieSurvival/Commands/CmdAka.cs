@@ -29,7 +29,7 @@ namespace MCGalaxy.Modules.Games.ZS
             ZSData data_ = ZSGame.Get(p);
             data_.AkaMode = !data_.AkaMode;
             Player[] players = PlayerInfo.Online.Items;
-            p.Message("AKA mode is now: " + (data_.AkaMode ? "&aOn" : "&cOff"));
+            p.Message(Locale.Get(data_.AkaMode ? "zs.aka.on" : "zs.aka.off", p));
             
             foreach (Player other in players) {
                 if (other.level != p.level || p == other || !p.CanSeeEntity(other)) continue;
@@ -41,8 +41,8 @@ namespace MCGalaxy.Modules.Games.ZS
         }
         
         public override void Help(Player p) {
-            p.Message("&T/AKA");
-            p.Message("&HToggles whether infected players show their actual names.");
+            p.Message(Locale.Get("zs.aka.help1", p));
+            p.Message(Locale.Get("zs.aka.help2", p));
         }
     }
 }

@@ -111,8 +111,8 @@ namespace MCGalaxy.Commands.World {
                            GetBool(cfg.Guns), GetBool(cfg.KillerBlocks));
 
             p.Message(Locale.Get("map.general_settings", p));
-            p.Message("  MOTD: &b" + cfg.MOTD);
-            p.Message("  Local level only chat: " + GetBool(!cfg.ServerWideChat));
+            p.Message(Locale.Get("map.motd", p), cfg.MOTD);
+            p.Message(Locale.Get("map.local_chat", p), GetBool(!cfg.ServerWideChat));
             p.Message(Locale.Get("map.load_unload", p),
                            GetBool(cfg.LoadOnGoto), GetBool(cfg.AutoUnload));
             p.Message(Locale.Get("map.build_delete_draw", p),

@@ -55,17 +55,17 @@ namespace MCGalaxy.Modules.Moderation.Review
         }
         
         void HandleEnter(Player p, CommandData data) {
-            if (p.IsSuper) { p.Message("{0} cannot enter the review queue.", p.SuperName); return; }
+            if (p.IsSuper) { p.Message(Locale.Get("review.super_cannot_enter", p), p.SuperName); return; }
             TimeSpan delta = p.NextReviewTime - DateTime.UtcNow;
             
             if (delta.TotalSeconds >= 0) {
-                p.Message("You must wait {0} before you can request another review",
+                p.Message(Locale.Get("review.must_wait", p),
                           delta.Shorten(true, true));
                 return;
             }
             
             if (Server.reviewlist.Contains(p.name)) {
-                p.Message("You are already in the review queue!"); return;
+                p.Message(Locale.Get("review.already_in_queue", p)); return;
             }
      
             ItemPerms nextPerms = CommandExtraPerms.Find("Review", 2);
@@ -80,15 +80,15 @@ namespace MCGalaxy.Modules.Moderation.Review
             
             Server.reviewlist.Add(p.name);
             int pos = Server.reviewlist.IndexOf(p.name) + 1;
-            p.Message("You entered the &creview &Squeue at &aposition #" + pos);
+            p.Message(Locale.Get("review.entered", p), pos);
             
             string msg = anyStaff ? 
-                "The online staff have been notified. Someone should be with you shortly." :
-                "There are currently no staff online. Staff will be notified when they join the server.";
+                Locale.Get("review.staff_notified", p) :
+                Locale.Get("review.no_staff", p);
             p.Message(msg);
             
             Chat.MessageFrom(ChatScope.Perms, p, 
-                             "λNICK &Srequested a review! &c(Total " + pos + " waiting)", nextPerms, null, true);
+                             string.Format(Locale.Get("review.requested"), pos), nextPerms, null, true);
             
             p.NextReviewTime = DateTime.UtcNow.Add(Server.Config.ReviewCooldown);
         }
@@ -98,15 +98,15 @@ namespace MCGalaxy.Modules.Moderation.Review
 
             List<string> inQueue = Server.reviewlist.All();
             if (inQueue.Count == 0) {
-                p.Message("There are no players in the review queue."); return;
+                p.Message(Locale.Get("review.queue_empty", p)); return;
             }
             
-            p.Message("&9Players in the review queue:");
+            p.Message(Locale.Get("review.queue_header", p));
             int pos = 1;
             foreach (string name in inQueue) 
             {
                 Group grp = PlayerInfo.GetGroup(name);
-                p.Message("&a" + pos + ". &f" + name + " &a- Current Rank: " + grp.ColoredName);
+                p.Message(Locale.Get("review.queue_entry", p), pos, name, grp.ColoredName);
                 pos++;
             }
         }
@@ -114,39 +114,39 @@ namespace MCGalaxy.Modules.Moderation.Review
         void HandleLeave(Player p) {
             if (Server.reviewlist.Remove(p.name)) {
                 AnnounceQueueChanged();
-                p.Message("You have left the review queue!");
+                p.Message(Locale.Get("review.left", p));
             } else {
-                p.Message("You weren't in the review queue to begin with.");
+                p.Message(Locale.Get("review.not_in_queue", p));
             }
         }
         
         void HandleNext(Player p, CommandData data) {
-            if (p.IsSuper) { p.Message("{0} cannot answer the review queue.", p.SuperName); return; }
+            if (p.IsSuper) { p.Message(Locale.Get("review.super_cannot_answer", p), p.SuperName); return; }
             if (!CheckExtraPerm(p, data, 2)) return;
 
             string user = Server.reviewlist.GetAt(0);
             if (user == null) {
-                p.Message("There are no players in the review queue."); return;
+                p.Message(Locale.Get("review.queue_empty", p)); return;
             }
             
             Player target = PlayerInfo.FindExact(user);
             Server.reviewlist.Remove(user);
             
             if (target == null) {
-                p.Message("Player " + user + " is offline, and was removed from the review queue");
+                p.Message(Locale.Get("review.player_offline", p), user);
                 return;
             }
             
             Command.Find("TP").Use(p, target.name, data);
-            p.Message("You have been teleported to " + p.FormatNick(target));
-            target.Message("Your review request has been answered by {0}.", target.FormatNick(p));
+            p.Message(Locale.Get("review.teleported", p), p.FormatNick(target));
+            target.Message(Locale.Get("review.answered", target), target.FormatNick(p));
             AnnounceQueueChanged();
         }
         
         void HandleClear(Player p, CommandData data) {
             if (!CheckExtraPerm(p, data, 3)) return;
             Server.reviewlist.Clear();
-            p.Message("The review queue has been cleared");
+            p.Message(Locale.Get("review.cleared", p));
         }
         
         static void AnnounceQueueChanged() {
@@ -158,15 +158,14 @@ namespace MCGalaxy.Modules.Moderation.Review
                 Player who = PlayerInfo.FindExact(name);
                 if (who == null) continue;
                 
-                who.Message("The review queue has changed. You are now at &aposition #" + pos);
+                who.Message(Locale.Get("review.queue_changed", who), pos);
                 pos++;
             }
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Review enter/view/leave/next/clear");
-            p.Message("&HLets you enter, view, leave, or clear the review queue, or " +
-                      "teleport you to the next player in the review queue.");
+            p.Message(Locale.Get("review.help1", p));
+            p.Message(Locale.Get("review.help2", p));
         }
     }
 }

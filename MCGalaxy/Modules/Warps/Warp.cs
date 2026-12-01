@@ -77,9 +77,9 @@ namespace MCGalaxy.Modules.Warps
             
             if (p.level.name.CaselessEq(warp.Level)) {
                 p.SendPosition(warp.Pos, new Orientation(warp.Yaw, warp.Pitch));
-                p.Message("Sent you to waypoint/warp {0}", warp.Name);
+                p.Message(Locale.Get("warps.sent_to", p), warp.Name);
             } else {
-                p.Message("&WUnable to send you to the warp as the map it is on is not loaded.");
+                p.Message(Locale.Get("warps.map_not_loaded", p));
             }
         }
         

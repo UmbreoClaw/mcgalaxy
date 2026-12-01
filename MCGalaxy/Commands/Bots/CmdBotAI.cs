@@ -105,7 +105,7 @@ namespace MCGalaxy.Commands.Bots
             }
             
             File.Move(src, dst);
-            p.Message("Deleted bot AI &b" + ai);
+            p.Message(Locale.Get("cmd.botai.deleted", p), ai);
         }
         
         static void DeleteLast(Player p, string ai) {
@@ -115,14 +115,14 @@ namespace MCGalaxy.Commands.Bots
             if (lines.Count > 0) lines.RemoveAt(lines.Count - 1);
 
             File.WriteAllLines(path, lines.ToArray());
-            p.Message("Deleted last instruction from bot AI &b" + ai);
+            p.Message(Locale.Get("cmd.botai.deleted_last", p), ai);
         }
 
         void HandleAdd(Player p, string ai, string[] args) {
             string path = ScriptFile.GetPath(ai);
             
             if (!File.Exists(path)) {
-                p.Message("Created new bot AI: &b" + ai);
+                p.Message(Locale.Get("cmd.botai.created", p), ai);
                 using (StreamWriter w = new StreamWriter(path)) {
                     // For backwards compatibility
                     w.WriteLine("#Version 2");
@@ -132,7 +132,7 @@ namespace MCGalaxy.Commands.Bots
             string action = args.Length > 2 ? args[2] : "";
             string instruction = ScriptFile.Append(p, ai, action, args);
             if (instruction != null) {
-                p.Message("Appended " + instruction + " instruction to bot AI &b" + ai);
+                p.Message(Locale.Get("cmd.botai.appended", p), instruction, ai);
             }
         }
         

@@ -28,10 +28,10 @@ namespace MCGalaxy.Commands.Moderation {
             if (!CheckRank(p, data, target, "voice", true)) return;
             
             if (target.voice) {
-                p.Message("Removing voice status from " + p.FormatNick(target));
+                p.Message(Locale.Get("cmd.voice.removing", p), p.FormatNick(target));
                 target.Message(Locale.Get("cmd.voice.msg1", p));
             } else {
-                p.Message("Giving voice status to " + p.FormatNick(target));
+                p.Message(Locale.Get("cmd.voice.giving", p), p.FormatNick(target));
                 target.Message(Locale.Get("cmd.voice.msg2", p));
             }
             target.voice = !target.voice;

@@ -100,7 +100,7 @@ namespace MCGalaxy.Modules.Security
             
             // do this outside lock since we want to minimise time spent locked
             TimeSpan delta = blockedUntil - now;
-            p.Leave("Too many connections too quickly! Wait " + delta.Shorten(true) + " before joining");            
+            p.Leave(string.Format(Locale.Get("ipthrottle.too_many_connections", p), delta.Shorten(true)));            
             p.cancelconnecting = true;
         }
         

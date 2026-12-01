@@ -39,7 +39,7 @@ namespace MCGalaxy.Modules.Awards
             }
 
             List<Award> awards = AwardsList.Awards;
-            if (awards.Count == 0) { p.Message("This server has no awards yet."); return; }
+            if (awards.Count == 0) { p.Message(Locale.Get("awards.none_yet", p)); return; }
             
             List<string> playerAwards = PlayerAwards.Get(name);
             ItemPrinter<Award> printer = (p_, award) => PrintAward(p_, award, playerAwards);
@@ -47,7 +47,7 @@ namespace MCGalaxy.Modules.Awards
             string cmd = name.Length == 0 ? "awards" : "awards " + name;
             string modifier = args.Length > offset ? args[offset] : "";
             
-            p.Message("Awards {0} &Shas:", p.FormatNick(name));
+            p.Message(Locale.Get("awards.player_has", p), p.FormatNick(name));
             Paginator.Output(p, awards, printer,
                              cmd, "Awards", modifier);
         }
@@ -59,8 +59,8 @@ namespace MCGalaxy.Modules.Awards
         }
         
         public override void Help(Player p) {
-            p.Message("&T/Awards <player> &H- Lists awards");
-            p.Message("&HAppears &agreen &Hif player has an award, &cred &Hif not");
+            p.Message(Locale.Get("awards.help1", p));
+            p.Message(Locale.Get("awards.help2", p));
         }
     }
 }

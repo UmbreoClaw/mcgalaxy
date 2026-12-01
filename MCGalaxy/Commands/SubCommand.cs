@@ -85,7 +85,7 @@ namespace MCGalaxy.Commands {
         
         public bool Allowed(Player p, string parentCommandName) {
             if (MapOnly && !LevelInfo.IsRealmOwner(p.level, p.name)) {
-                p.Message("You may only use &T/{0} {1}&S after you join your map.", parentCommandName, Name.ToLower());
+                p.Message(Locale.Get("cmd.overseer.msg16", p), parentCommandName, Name.ToLower());
                 return false;
             }
             return true;
@@ -93,7 +93,7 @@ namespace MCGalaxy.Commands {
         
         public void DisplayHelp(Player p, string message) {
             if (helpBehavior == null) {
-                p.Message("No help is available for {0}", Name);
+                p.Message(Locale.Get("cmd.subcommand.no_help", p), Name);
                 return;
             }
             helpBehavior(p, message);

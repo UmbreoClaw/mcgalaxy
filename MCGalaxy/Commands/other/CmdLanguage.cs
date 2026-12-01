@@ -44,7 +44,7 @@ namespace MCGalaxy.Commands.Misc
             }
 
             if (sub.CaselessEq("reload")) {
-                if (p.Rank < LevelPermission.Operator) { p.Message("&WYou do not have permission to reload locales."); return; }
+                if (p.Rank < LevelPermission.Operator) { p.Message(Locale.Get("locale.no_perm_reload", p)); return; }
                 Locale.Reload();
                 p.Message(Locale.Get("locale.reloaded", p));
                 return;
@@ -52,7 +52,7 @@ namespace MCGalaxy.Commands.Misc
 
             if (sub.CaselessEq("server")) {
                 if (args.Length < 2 || args[1].Length == 0) { Help(p); return; }
-                if (p.Rank < LevelPermission.Operator) { p.Message("&WYou do not have permission to set the server language."); return; }
+                if (p.Rank < LevelPermission.Operator) { p.Message(Locale.Get("locale.no_perm_server", p)); return; }
                 SetServerLocale(p, args[1]);
                 return;
             }

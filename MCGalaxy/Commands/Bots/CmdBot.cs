@@ -86,7 +86,7 @@ namespace MCGalaxy.Commands.Bots
             bot.SetInitialPos(p.Pos);
             bot.SetYawPitch(p.Rot.RotY, 0);
             
-            p.Message("You added the bot " + bot.ColoredName);
+            p.Message(Locale.Get("cmd.bot.added", p), bot.ColoredName);
             PlayerBot.Add(bot);
         }
         

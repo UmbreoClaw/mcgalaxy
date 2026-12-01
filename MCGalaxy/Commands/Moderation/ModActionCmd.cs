@@ -35,7 +35,7 @@ namespace MCGalaxy.Commands.Moderation {
             if (expanded != null) return expanded;
             
             Dictionary<int, string> sections = GetRuleSections();            
-            p.Message("No rule has number \"{0}\". Current rule numbers are: {1}",
+            p.Message(Locale.Get("cmd.modaction.no_rule", p),
                       ruleNum, sections.Keys.Join(n => n.ToString()));
             return null;
         }
@@ -122,7 +122,7 @@ namespace MCGalaxy.Commands.Moderation {
             BlockID block = who.ModeBlock;
             if (block != Block.Invalid && !CommandParser.IsBlockAllowed(who, "place", block)) {
                 who.ModeBlock = Block.Invalid;
-                who.Message("   Hence, &b{0} &Smode was turned &cOFF",
+                who.Message(Locale.Get("cmd.modaction.mode_off", who),
                             Block.GetName(who, block));
             }
             
@@ -132,7 +132,7 @@ namespace MCGalaxy.Commands.Moderation {
                 
                 if (!CommandParser.IsBlockAllowed(who, "place", block)) {
                     who.BlockBindings[b] = (BlockID)b;
-                    who.Message("   Hence, binding for &b{0} &Swas unbound",
+                    who.Message(Locale.Get("cmd.modaction.unbound", who),
                                 Block.GetName(who, (BlockID)b));
                 }
             }
@@ -140,7 +140,7 @@ namespace MCGalaxy.Commands.Moderation {
         
         internal static Group CheckTarget(Player p, CommandData data, string action, string target) {
             if (p.name.CaselessEq(target)) {
-                p.Message("You cannot {0} yourself", action); return null; 
+                p.Message(Locale.Get("cmd.modaction.not_yourself", p), action); return null; 
             }
             
             Group group = PlayerInfo.GetGroup(target);
@@ -164,12 +164,12 @@ namespace MCGalaxy.Commands.Moderation {
                     return match;
                     
                 // Not an exact match, user might have made a mistake
-                p.Message("1 player matches \"{0}\": {1}", name, match);
+                p.Message(Locale.Get("cmd.modaction.one_match", p), name, match);
             }
 
             if (confirmed != null) return name;
             string msgReason = String.IsNullOrEmpty(reason) ? "" : " " + reason;
-            p.Message("If you still want to {0} \"{1}\", use &T/{3} {1}{4}{2} confirm",
+            p.Message(Locale.Get("cmd.modaction.confirm", p),
                            action, name, msgReason, cmd, cmdSuffix);
             return null;
         }
@@ -180,7 +180,7 @@ namespace MCGalaxy.Commands.Moderation {
             if (matches > 1) return null;
             if (matches == 1) { name = target.name; return name; }
             
-            p.Message("Searching PlayerDB...");
+            p.Message(Locale.Get("cmd.modaction.searching_db", p));
             return PlayerDB.MatchNames(p, name);
         }
         
@@ -214,8 +214,7 @@ namespace MCGalaxy.Commands.Moderation {
 
                 // ClassiCube.net used to allow registering accounts with . anywhere in name,
                 //  so some older names can be parsed as valid IPs. Warn in this case
-                p.Message("Note: \"{0}\" is both an IP and an account name. "
-                          + "If you meant the account, use &T/{1} @{0}", message, cmd);
+                p.Message(Locale.Get("cmd.modaction.ip_and_account", p), message, cmd);
                 return message;
             }
             
@@ -223,7 +222,7 @@ namespace MCGalaxy.Commands.Moderation {
             Player who = PlayerInfo.FindMatches(p, message);
             if (who != null) { name = who.name; return who.ip; }
             
-            p.Message("Searching PlayerDB..");
+            p.Message(Locale.Get("seen.searching", p));
             string dbIP;
             name = PlayerDB.FindOfflineIPMatches(p, message, out dbIP);
             return dbIP;
