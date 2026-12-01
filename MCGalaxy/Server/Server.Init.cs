@@ -79,6 +79,7 @@ namespace MCGalaxy
             reach  = PlayerExtList.Load("extra/reach.txt");
             rotations   = PlayerExtList.Load("extra/rotations.txt");
             modelScales = PlayerExtList.Load("extra/modelscales.txt");
+            languages   = PlayerExtList.Load("extra/languages.txt");
 
             bannedIP  = PlayerExtList.Load("ranks/banned-ip.txt");
             muted     = PlayerExtList.Load("ranks/muted.txt");

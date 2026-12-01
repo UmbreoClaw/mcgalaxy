@@ -43,6 +43,11 @@ namespace MCGalaxy.Commands.Misc
                 return;
             }
 
+            if (sub.CaselessEq("reset")) {
+                ResetPlayerLocale(p);
+                return;
+            }
+
             if (sub.CaselessEq("reload")) {
                 if (p.Rank < LevelPermission.Operator) { p.Message(Locale.Get("locale.no_perm_reload", p)); return; }
                 Locale.Reload();
@@ -87,7 +92,17 @@ namespace MCGalaxy.Commands.Misc
                 return;
             }
             p.Language = code;
+            if (!p.IsSuper) {
+                Server.languages.Update(p.name, code);
+                Server.languages.Save();
+            }
             p.Message(Locale.Get("locale.set_player", p), code);
+        }
+
+        static void ResetPlayerLocale(Player p) {
+            p.Language = "";
+            if (!p.IsSuper && Server.languages.Remove(p.name)) Server.languages.Save();
+            p.Message(Locale.Get("locale.reset_player", p), Server.Config.Language);
         }
 
         static void SetServerLocale(Player p, string code) {
@@ -112,6 +127,8 @@ namespace MCGalaxy.Commands.Misc
             p.Message(Locale.Get("locale.help8", p));
             p.Message(Locale.Get("locale.help9", p));
             p.Message(Locale.Get("locale.help10", p));
+            p.Message(Locale.Get("locale.help11", p));
+            p.Message(Locale.Get("locale.help12", p));
         }
     }
 }

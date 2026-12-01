@@ -65,6 +65,8 @@ namespace MCGalaxy
         public static PlayerList whiteList, invalidIds;
         public static PlayerList ignored, hidden, agreed, vip, noEmotes, lockdown;
         public static PlayerExtList models, skins, reach, rotations, modelScales;
+        /// <summary> Each player's chosen display language (set with /Language). </summary>
+        public static PlayerExtList languages;
         public static PlayerExtList bannedIP, frozen, muted, tempBans, tempRanks;
         
         public static readonly List<string> Devs = new List<string>() { "Hetal", "UclCommander" };

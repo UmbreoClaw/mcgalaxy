@@ -23,9 +23,17 @@ namespace MCGalaxy.Core {
         
         internal static void HandleConnect(Player p) {
             if (p.CanUse("ReachDistance")) LoadReach(p);
+            LoadLanguage(p);
             
             p.Ignores.Load(p);
             p.pronounsList = Pronouns.GetFor(p.name);
+        }
+        
+        static void LoadLanguage(Player p) {
+            string code = Server.languages.Get(p.name);
+            if (String.IsNullOrEmpty(code)) return;
+            // Ignore a saved language whose file has since been removed (falls back to server language)
+            if (Locale.AvailableLocales().CaselessContains(code)) p.Language = code;
         }
         
         static void LoadReach(Player p) {
