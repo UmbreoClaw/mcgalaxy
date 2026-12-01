@@ -87,14 +87,15 @@ namespace MCGalaxy.Commands {
             Player maybe = matches[0];
             
             string tipModel = args.Length > 1 ? args[1] : "";
-            string action = tipModel == "" ? "remove" : "change";
+            string mode = tipModel == "" ? "remove" : "change";
+            string noun = LocalizeDataType(p, dataType);
             
             if (maybe == p) {
-                p.Message("&WTIP:");
-                p.Message("&H  To "+action+" your own {0}, use /{1} {2}", dataType, name.ToLower(), tipModel);
+                p.Message(Locale.Get("entityprop.tip", p));
+                p.Message(Locale.Get("entityprop.tip_own_" + mode, p), noun, name.ToLower(), tipModel);
             } else if (HasExtraPerm(p, p.Rank, 1)) {
-                p.Message("&WTIP:");
-                p.Message("&H  To "+action+" &Wother&H player's {0}, use /O{1} [player] {2}", dataType, name, tipModel);
+                p.Message(Locale.Get("entityprop.tip", p));
+                p.Message(Locale.Get("entityprop.tip_other_" + mode, p), noun, name, tipModel);
             }
             return true;
         }
@@ -129,5 +130,12 @@ namespace MCGalaxy.Commands {
         protected virtual void SetBotData(Player p, PlayerBot bot,    string args) { }      
         protected virtual void SetOnlineData(Player p, Player who,    string args) { }       
         protected virtual void SetPlayerData(Player p, string target, string args) { }
+
+        /// <summary> Translates a data type noun (e.g. "model scale"), falling back to English. </summary>
+        static string LocalizeDataType(Player p, string dataType) {
+            string key = "entityprop.type." + dataType.Replace(' ', '_').ToLower();
+            string val = Locale.Get(key, p);
+            return val == key ? dataType : val;
+        }
     }
 }

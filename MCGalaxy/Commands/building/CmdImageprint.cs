@@ -74,7 +74,7 @@ namespace MCGalaxy.Commands.Building {
             
             string arg = parts[0];
             if (arg.IndexOf('.') == -1) {
-                p.Message("&WInput must be a URL or filename with extension");
+                p.Message(Locale.Get("cmd.imageprint.need_extension", p));
                 return;
             }
             
@@ -181,11 +181,11 @@ namespace MCGalaxy.Commands.Building {
         }
         
         public override void Help(Player p) {
-            p.Message("&T/ImagePrint [file/url] [palette] <mode> <width height>");
-            p.Message("&HPrints image from given URL, or from a file in /extra/images/ folder");
-            p.Message("&HPalettes: &f{0}", ImagePalette.Palettes.Join(pal => pal.Name));
-            p.Message("&HModes: &fWall, WallDither, Wall2Layer, Floor, FloorDither");
-            p.Message("&H  <width height> optionally resize the printed image");
+            p.Message(Locale.Get("imageprint.help1", p));
+            p.Message(Locale.Get("imageprint.help2", p));
+            p.Message(Locale.Get("imageprint.help3", p), ImagePalette.Palettes.Join(pal => pal.Name));
+            p.Message(Locale.Get("imageprint.help4", p));
+            p.Message(Locale.Get("imageprint.help5", p));
         }
 
         class DrawArgs {

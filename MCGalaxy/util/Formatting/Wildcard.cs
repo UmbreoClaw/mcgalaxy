@@ -60,7 +60,7 @@ namespace MCGalaxy
         public static void PrintMatches<T>(Player p, string keyword, string cmd, string type, string modifier, 
                                         List<T> items, StringFormatter<T> itemFormatter) {
             if (items.Count == 0) {
-                p.Message("No {0} found containing \"{1}\"", type, keyword);
+                p.Message(Locale.Get("search.not_found", p), Paginator.LocalizeType(p, type), keyword);
             } else {
                 Paginator.Output(p, items, itemFormatter, cmd + " " + keyword, type, modifier);
             }

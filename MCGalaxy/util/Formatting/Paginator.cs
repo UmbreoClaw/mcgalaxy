@@ -78,7 +78,7 @@ namespace MCGalaxy
 
         // Translates the item-type noun (e.g. "commands") for the current locale,
         // falling back to the original English noun when no translation exists.
-        static string LocalizeType(Player p, string type) {
+        internal static string LocalizeType(Player p, string type) {
             string key = "paginator.type." + type.Replace(' ', '_').ToLower();
             string val = Locale.Get(key, p);
             return val == key ? type : val;

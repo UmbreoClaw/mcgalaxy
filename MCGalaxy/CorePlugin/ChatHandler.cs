@@ -54,10 +54,10 @@ namespace MCGalaxy.Core {
                 int used = p.Extras.GetInt("MCG_PONY");
 
                 if (used < 2) {
-                    Chat.MessageFrom(p, "λNICK &Sjust so happens to be a proud " + PonyName(p).ToLower() + "! Everyone give " + p.pronouns.ThirdPersonObjectiveSingular + " &Sa brohoof!");
+                    Chat.MessageFrom(p, string.Format(Locale.Get("pony.brohoof"), PonyName(p).ToLower(), p.pronouns.ThirdPersonObjectiveSingular));
                     Logger.Log(LogType.CommandUsage, "{0} used /{1}", p.name, cmd);
                 } else {
-                    p.Message("You have used this command 2 times. You cannot use it anymore! Sorry, {0}!", PonyName(p));
+                    p.Message(Locale.Get("pony.used_up", p), PonyName(p));
                 }
                 
                 p.Extras["MCG_PONY"] = used + 1;
@@ -67,10 +67,10 @@ namespace MCGalaxy.Core {
                 int used = p.Extras.GetInt("MCG_RD");
                 
                 if (used < 2) {
-                    Chat.MessageGlobal("&4T&6H&eI&aS&3 S&9E&1R&4V&6E&eR &aJ&3U&9S&1T &4G&6O&eT &a2&30 &9P&1E&4R&6C&eE&aN&3T &9C&1O&4O&6L&eE&aR&3!");
+                    Chat.MessageGlobal(Locale.Get("pony.cooler"));
                     Logger.Log(LogType.CommandUsage, "{0} used /{1}", p.name, cmd);
                 } else {
-                    p.Message("You have used this command 2 times. You cannot use it anymore! Sorry, {0}!", PonyName(p));
+                    p.Message(Locale.Get("pony.used_up", p), PonyName(p));
                 }
                 
                 p.Extras["MCG_RD"] = used + 1;

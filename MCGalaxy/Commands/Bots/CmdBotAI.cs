@@ -41,7 +41,7 @@ namespace MCGalaxy.Commands.Bots
             
             if (cmd.CaselessEq("search")) {
                 if (args.Length == 1) {
-                    p.Message("&WPlease specify a search keyword"); return;
+                    p.Message(Locale.Get("cmd.botai.need_keyword", p)); return;
                 }
                 string keyword = args[1];
                 string modifier = args.Length > 2 ? args[2] : "";
