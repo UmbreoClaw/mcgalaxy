@@ -21,6 +21,10 @@ using System.IO;
 
 namespace MCGalaxy.Util 
 {
+    /// <summary> Supplies a text file's default contents when it is created. </summary>
+    /// <remarks> A named delegate rather than Func, so MCGalaxy still compiles on .NET 2.0. </remarks>
+    public delegate string[] TextFileDefaults();
+
     public delegate void TextFileChanged();
     
     /// <summary> Represents a text file and associated data for it </summary>
@@ -31,7 +35,7 @@ namespace MCGalaxy.Util
         public TextFileChanged OnTextChanged;
         // Optional provider for default text resolved at creation time (e.g. so the
         // content can depend on the configured server language). Takes priority over DefaultText.
-        public Func<string[]> DefaultTextProvider;
+        public TextFileDefaults DefaultTextProvider;
 
         public TextFile(string filename, params string[] defaultText) {
             Filename    = filename;

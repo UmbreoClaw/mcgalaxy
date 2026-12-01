@@ -144,7 +144,7 @@ Trying to mix two versions is unsupported - you may experience issues";
         // thread to show the language picker, blocking startup until it is answered.
         string SelectStartupLanguage(List<string> locales) {
             try {
-                object result = Invoke(new Func<List<string>, string>(LanguagePrompt.Show), locales);
+                object result = Invoke(new LanguageSelector(LanguagePrompt.Show), locales);
                 return (string)result;
             } catch {
                 return null; // window handle not ready / closed - keep default

@@ -22,6 +22,11 @@ using MCGalaxy.Tasks;
 
 namespace MCGalaxy 
 {
+    /// <summary> Picks the server language on first startup. Given the available locale codes,
+    /// returns the chosen code, or null to keep the default. </summary>
+    /// <remarks> A named delegate rather than Func, so MCGalaxy still compiles on .NET 2.0. </remarks>
+    public delegate string LanguageSelector(List<string> locales);
+
     public sealed partial class Server 
     {
         public static bool cancelcommand;        
@@ -60,7 +65,7 @@ namespace MCGalaxy
         /// exists yet) to let the user pick the server language. Given the list of available
         /// locale codes, returns the chosen code, or null to keep the default. Frontends
         /// (CLI/GUI) set this to provide a console prompt or a dialog. </summary>
-        public static Func<List<string>, string> StartupLanguageSelector;
+        public static LanguageSelector StartupLanguageSelector;
         
         public static PlayerList whiteList, invalidIds;
         public static PlayerList ignored, hidden, agreed, vip, noEmotes, lockdown;

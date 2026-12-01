@@ -193,7 +193,7 @@ namespace MCGalaxy
         }
 
         static void SelectStartupLanguage() {
-            Func<List<string>, string> selector = StartupLanguageSelector;
+            LanguageSelector selector = StartupLanguageSelector;
             if (selector == null) return;
 
             List<string> locales = Locale.AvailableLocales();
