@@ -1,4 +1,68 @@
+# MCGalaxy — multilingual edition
+
 MCGalaxy is a fully featured and customisable **ClassiCube Server Software** based on MCForge/MCLawl.
+
+This fork adds **multi-language support**. Every message players see can be shown in their own
+language, and new languages are added by dropping in a text file, with no programming or
+recompiling. It ships with **English** and a complete **Spanish** translation, and otherwise
+tracks the official [ClassiCube/MCGalaxy](https://github.com/ClassiCube/MCGalaxy) releases.
+
+### What it adds
+
+* **Per-player languages.** Each player picks their own language with `/Language <code>`, and it's
+  remembered between visits. Players who don't choose one see the server's language.
+* **Server language.** Chosen on the first start (a drop-down in the desktop app, a numbered menu in
+  the console), and changeable later in **Settings → Server → General**, with
+  `/Language server <code>`, or with `language = <code>` in `properties/server.properties`.
+* **Translated gameplay.** Commands and their `/Help` pages, chat and moderation messages, `/WhoIs`,
+  list pages, map and permission messages, the economy, and the minigames (Zombie Survival, TNT
+  Wars, Lava Survival, CTF, Countdown).
+* **Translated desktop app.** Main window, Settings tabs and buttons follow the server language.
+* **Language-aware first-run files.** Default files such as the welcome message and `/eat`
+  messages are created in the server's language.
+* **Logs stay in English.** The console and log files are always English, so admins can search
+  them and share them in bug reports, whatever language players use.
+* **Add a language without restarting.** Put `locale/<code>.lang` in place and run
+  `/Language reload`.
+* **Built-in checker.** `tools/check_locale.py` checks a translation for mistakes that would
+  break messages in game and reports how complete it is. It also runs automatically on every push
+  and pull request.
+
+### Add your own language
+
+```
+python3 tools/check_locale.py --new fr     # creates locale/fr.lang, ready to translate
+python3 tools/check_locale.py fr           # checks your work
+/Language reload                           # in game: load it, no restart needed
+/Language fr                               # in game: try it
+```
+
+Anything you haven't translated yet falls back to English, so a partial translation is safe to use.
+The full guide for translators is **[LOCALES.md](LOCALES.md)**. Developers changing the code should read
+**[docs/LOCALIZATION.md](docs/LOCALIZATION.md)**.
+
+### Downloading a build
+
+Ready-to-run builds of this fork are produced automatically on every push: open the **Actions** tab,
+pick the latest *Build locale branch* run and download an artifact: `MCGalaxy-GUI-mono` (desktop app
+and console build, runs on Windows or with Mono), or `MCGalaxy-win64/linux64/mac64-standalone`
+(console build with .NET bundled, nothing else to install), or `MCGalaxy-CLI-net8.0` (console build
+for machines that already have .NET 8). Keep the `locale/` folder next to the
+executable, because that's where the languages are read from. Requirements are the same as upstream's,
+below.
+
+| Folder / file | What's in it |
+|---------------|--------------|
+| `locale/` | Language files (`en.lang`, `es.lang`, and any you add) |
+| `LOCALES.md` | Translator guide |
+| `docs/LOCALIZATION.md` | How the translation system works, for developers |
+| `tools/check_locale.py` | Translation checker and new-language generator |
+| `MCGalaxy/Locale/Locale.cs` | The lookup engine |
+
+---
+
+*The rest of this README is the standard MCGalaxy guide from upstream.*
+
 
 **Setup**
 -----------------
@@ -83,24 +147,6 @@ Compiling - .NET 6 / .NET 7 / .NET 8
 * Compiling for .NET 6: Navigate into `CLI` directory, and then run `dotnet build MCGalaxyCLI_dotnet6.csproj`
 * Compiling for .NET 7: Navigate into `CLI` directory, and then run `dotnet build MCGalaxyCLI_dotnet7.csproj`
 * Compiling for .NET 8: Navigate into `CLI` directory, and then run `dotnet build MCGalaxyCLI_dotnet8.csproj`
-
-Internationalization (i18n)
------------------
-MCGalaxy supports multiple display languages. All player-facing messages are stored in UTF-8 `.lang` files inside the `locale/` folder next to the server executable.
-
-**Built-in locales:** English (`en`) and Spanish (`es`).
-
-**Changing the language**
-* In the GUI: open **Settings → Server → General Configuration** and pick a language from the dropdown.
-* In-game: `/Language [code]` sets your personal language; `/Language server [code]` sets the server default (requires Operator).
-* In `properties/server.properties`: set `language = es` (or any locale code).
-
-**Adding a new language**
-1. Copy `locale/en.lang` to `locale/fr.lang` (use your [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) language code).
-2. Translate the values — leave the keys and `{0}`/`{1}` placeholders unchanged.
-3. Drop the file into the `locale/` folder and run `/Language reload` in-game (no restart needed).
-
-See **[LOCALES.md](LOCALES.md)** for a full translation cheat sheet.
 
 Copyright/License
 -----------------

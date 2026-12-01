@@ -6,6 +6,8 @@ on:
   push:
     branches:
       - claude/mcgalaxy-spanish-locale-ZlMdu
+  # Translation pull requests get validated automatically too.
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -13,6 +15,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+#============================================
+# ====== Locale file validation ============
+# ===========================================
+# Fails if any locale file would break in game (bad placeholders, unknown
+# tokens, duplicate keys) or if the C# code uses a key missing from en.lang.
+# Same check translators can run locally: python3 tools/check_locale.py
+  check-locales:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate locale files and Locale.Get usage
+        shell: bash
+        run: python3 tools/check_locale.py --code
+
 #============================================
 # ====== GUI + CLI build (Mono / msbuild) ===
 # ===========================================
