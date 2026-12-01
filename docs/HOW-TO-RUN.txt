@@ -1,0 +1,43 @@
+HOW TO RUN MCGALAXY
+===================
+
+Every download contains a "locale" folder with the language files. Keep it in the same folder as
+the program. You can choose the server language the first time the server starts.
+
+Pick the download that matches your computer:
+
+  Download name                      Runs on                                   How to start it
+  ---------------------------------  ----------------------------------------  ---------------------------------
+  MCGalaxy-GUI-mono                  Windows (any version with .NET            Windows: double-click MCGalaxy.exe
+                                     Framework 4.0+, including old systems)    (desktop app) or MCGalaxyCLI.exe
+                                     macOS / Linux with Mono installed         Mac/Linux: mono MCGalaxyCLI.exe
+  MCGalaxy-win64-standalone          Windows 10/11, 64-bit, nothing to install MCGalaxyCLI.exe
+  MCGalaxy-mac-arm64-standalone      Macs with Apple Silicon (M1 and newer),   ./MCGalaxyCLI
+                                     macOS 12+, nothing to install
+  MCGalaxy-mac64-standalone          Macs with an Intel processor, macOS 12+   ./MCGalaxyCLI
+  MCGalaxy-linux64-standalone        64-bit Linux, nothing to install          ./MCGalaxyCLI
+  MCGalaxy-CLI-net8.0                Any system with .NET 8 installed          dotnet MCGalaxyCLI.dll
+
+Common mistakes
+---------------
+* "File does not contain a valid CIL image" from mono: that download is a standalone build, not a
+  Mono one. Run it directly (./MCGalaxyCLI or MCGalaxyCLI.exe), or download MCGalaxy-GUI-mono.
+* The win64 download is for Windows only; it can't run on a Mac or Linux, even with Mono.
+
+On macOS and Linux (standalone downloads)
+-----------------------------------------
+Downloads from GitHub lose their "can run" permission, and macOS blocks programs from the
+internet. In Terminal, inside the downloaded folder, run once:
+
+    chmod +x MCGalaxyCLI
+    xattr -dr com.apple.quarantine .        (macOS only)
+    ./MCGalaxyCLI
+
+Old computers
+-------------
+MCGalaxy-GUI-mono is the build for older systems: it needs only .NET Framework 4.0 on Windows
+(Windows XP SP3 and newer), or Mono on macOS/Linux. The standalone and .NET 8 builds need a
+current operating system.
+
+Mono for macOS/Linux: https://www.mono-project.com/download/stable/
+Full guide: README.md in the project, or https://github.com/ClassiCube/MCGalaxy/wiki

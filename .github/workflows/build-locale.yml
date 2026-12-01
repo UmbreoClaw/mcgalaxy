@@ -31,6 +31,26 @@ jobs:
         run: python3 tools/check_locale.py --code
 
 #============================================
+# ====== Old .NET Framework compatibility ===
+# ===========================================
+# MCGalaxy supports old systems: the server must keep compiling for .NET
+# Framework 2.0 / 4.0 with a C# 4 compiler, like upstream. Fails if new code
+# uses Func/Action<,>/LINQ or newer C# syntax. Same check locally:
+#   python3 tools/check_old_frameworks.py
+  check-old-frameworks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Compile for .NET Framework 2.0 and 4.0 (C# 4)
+        run: python3 tools/check_old_frameworks.py
+
+#============================================
 # ====== GUI + CLI build (Mono / msbuild) ===
 # ===========================================
 # Produces the WinForms GUI (MCGalaxy.exe) where the new language selector
@@ -56,6 +76,7 @@ jobs:
           cp -r bin/Release/* package/
           # Translations - required at runtime, looked up in ./locale
           cp -r locale package/locale
+          cp docs/HOW-TO-RUN.txt package/
           # Native + support libraries that msbuild does not auto-copy
           cp sqlite3.dll sqlite3_x32.dll sqlite3_x64.dll package/ 2>/dev/null || true
           cp System.Data.SQLite.dll MySql.Data.dll package/ 2>/dev/null || true
@@ -92,6 +113,7 @@ jobs:
           mkdir -p cli-net8
           cp -r CLI/bin/Release/net8.0/* cli-net8/
           cp -r locale cli-net8/locale
+          cp docs/HOW-TO-RUN.txt cli-net8/
 
       - uses: ./.github/actions/upload_build
         if: ${{ always() && steps.compile.outcome == 'success' }}
@@ -111,10 +133,12 @@ jobs:
               -p:PublishSingleFile=true -p:PublishTrimmed=false \
               -o "out/$name"
             cp -r locale "out/$name/locale"
+            cp docs/HOW-TO-RUN.txt "out/$name/"
           }
           publish linux-x64 linux64
           publish win-x64   win64
           publish osx-x64    mac64
+          publish osx-arm64  mac-arm64
 
       - uses: ./.github/actions/upload_build
         if: ${{ always() && steps.compile.outcome == 'success' }}
@@ -133,3 +157,9 @@ jobs:
         with:
           SOURCE_FILE: 'out/mac64'
           DEST_NAME: 'MCGalaxy-mac64-standalone'
+
+      - uses: ./.github/actions/upload_build
+        if: ${{ always() && steps.compile.outcome == 'success' }}
+        with:
+          SOURCE_FILE: 'out/mac-arm64'
+          DEST_NAME: 'MCGalaxy-mac-arm64-standalone'

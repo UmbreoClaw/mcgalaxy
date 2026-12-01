@@ -78,6 +78,7 @@ This is the main rule to follow when writing code:
 | Message to one player | `p.Message(Locale.Get("key", p), args...)` | that player's |
 | Broadcast to many players (`Chat.MessageGlobal`, `MessageFrom`, `level.Message`, …) | `Locale.Get("key")` | server's |
 | Console and log files (`Logger.Log`) | plain English string, **no** `Locale.Get` | always English |
+| Reply to the console (`p` is `Player.Console`) | `Locale.Get("key", p)` as usual | English, automatically |
 
 Logs deliberately stay English so admins get one consistent, searchable log and bug reports
 are readable by everyone. When a message goes to chat *and* to the log, build two strings:
@@ -109,6 +110,10 @@ Rules that keep things working:
   commands, `zs.*` Zombie Survival, `tw.*` TNT Wars, `ls.*` Lava Survival, `ctf.*`, `economy.*`,
   `level.*`, `player.*`, `gui.*` and so on. Look at existing keys for the area you're working in.
 - Then run `python3 tools/check_locale.py --code` (CI runs it too).
+- **Keep old systems working.** MCGalaxy, like upstream, must compile for .NET Framework 2.0 and 4.0
+  with a C# 4 compiler. Don't use `Func<...>`, `Action<...,...>` or LINQ (declare a named `delegate`
+  instead, as upstream does), and avoid newer syntax such as `$"..."`, `?.` or `=>` members.
+  `python3 tools/check_old_frameworks.py` checks this (CI runs it too).
 
 ### Translated nouns inside messages
 

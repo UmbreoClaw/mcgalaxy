@@ -46,13 +46,22 @@ The full guide for translators is **[LOCALES.md](LOCALES.md)**. Developers chang
 
 ### Downloading a build
 
-Ready-to-run builds of this fork are produced automatically on every push: open the **Actions** tab,
-pick the latest *Build locale branch* run and download an artifact: `MCGalaxy-GUI-mono` (desktop app
-and console build, runs on Windows or with Mono), or `MCGalaxy-win64/linux64/mac64-standalone`
-(console build with .NET bundled, nothing else to install), or `MCGalaxy-CLI-net8.0` (console build
-for machines that already have .NET 8). Keep the `locale/` folder next to the
-executable, because that's where the languages are read from. Requirements are the same as upstream's,
-below.
+Ready-to-run builds are produced automatically on every push: open the **Actions** tab, pick the
+latest *Build locale branch* run and download the one for your computer. Every download includes a
+`HOW-TO-RUN.txt` with these steps.
+
+| Download | For | Start with |
+|----------|-----|------------|
+| `MCGalaxy-GUI-mono` | **Old and new systems**: Windows with .NET Framework 4.0+, or macOS/Linux with [Mono](https://www.mono-project.com/download/stable/) | `MCGalaxy.exe` (desktop app) or `MCGalaxyCLI.exe` on Windows; `mono MCGalaxyCLI.exe` on macOS/Linux |
+| `MCGalaxy-win64-standalone` | Windows 10/11, nothing to install | `MCGalaxyCLI.exe` |
+| `MCGalaxy-mac-arm64-standalone` | Apple Silicon Macs (M1+), macOS 12+ | `./MCGalaxyCLI` |
+| `MCGalaxy-mac64-standalone` | Intel Macs, macOS 12+ | `./MCGalaxyCLI` |
+| `MCGalaxy-linux64-standalone` | 64-bit Linux | `./MCGalaxyCLI` |
+| `MCGalaxy-CLI-net8.0` | Any system with .NET 8 installed | `dotnet MCGalaxyCLI.dll` |
+
+Standalone builds are native programs, so run them directly, not with `mono` ("does not contain a valid
+CIL image" means exactly that). On macOS/Linux, first run `chmod +x MCGalaxyCLI` (and on macOS
+`xattr -dr com.apple.quarantine .`) inside the folder. Keep the `locale/` folder next to the program.
 
 | Folder / file | What's in it |
 |---------------|--------------|
@@ -60,6 +69,8 @@ below.
 | `LOCALES.md` | Translator guide |
 | `docs/LOCALIZATION.md` | How the translation system works, for developers |
 | `tools/check_locale.py` | Translation checker and new-language generator |
+| `tools/check_old_frameworks.py` | Confirms the server still compiles for .NET Framework 2.0/4.0 (old systems) |
+| `docs/HOW-TO-RUN.txt` | Which download to use and how to start it (included in every download) |
 | `MCGalaxy/Locale/Locale.cs` | The lookup engine |
 | `Makefile` | Shortcut for building from source: `make build`, `make run`, `make publish` (copies `locale/` next to the result) |
 
