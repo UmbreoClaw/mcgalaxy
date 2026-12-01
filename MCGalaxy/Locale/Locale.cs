@@ -38,6 +38,9 @@ namespace MCGalaxy
         /// falling back to the server default, then to English, then to the key itself. </summary>
         public static string Get(string key, Player p = null)
         {
+            // Replies to the console end up in the server log, which always stays English
+            if (p != null && p == Player.Console) return Get(key, "en");
+
             string locale = (p != null && !string.IsNullOrEmpty(p.Language))
                 ? p.Language
                 : Server.Config.Language;
