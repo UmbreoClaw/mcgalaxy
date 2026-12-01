@@ -156,6 +156,75 @@ text is used; once an owner changes them, their text is shown as written.
 - Settings → Server → General has a Language drop-down listing every loaded locale.
 - Window, tab and button labels use `gui.*` keys and follow the server language.
 
+## Checklist for new commands and features
+
+Use this whenever you add or change a command, a game, or anything in the server's internals.
+Most items take seconds, and each one prevents a bug that has actually happened in this project.
+
+### Keeping it multilingual
+
+1. **No player-facing English in code.** Every message a player can read goes through
+   `Locale.Get`. Add the key to `en.lang` (the exact English text) and `es.lang`. If you can't
+   translate it, leave it out of `es.lang`: Spanish players see English for that line, and
+   `check_locale.py` lists it as missing, so it's never silently forgotten.
+2. **Pick the right language for the reader** (see the table above): `Locale.Get(key, p)` for one
+   player, `Locale.Get(key)` for broadcasts, plain English for `Logger.Log`. If a message goes to both
+   chat and the log, build two strings: never pass a translated string to `Logger.Log`.
+3. **Whole sentences only.** One key per sentence, values via `{0}`, `{1}`. Never build a sentence
+   from pieces (`"You have " + n + " coins"`), and never paste an English word chosen by code into a
+   translated sentence; give that word its own key family (`paginator.type.*` style).
+4. **Pronouns and grammar differ.** English pronouns (`p.pronouns...`) and possessives like
+   `"{0}'s"` don't fit other languages. Pass them as a placeholder translations may leave out, or put
+   the whole phrase in the key.
+5. **Translate text, not identifiers.** Keep these in English and out of the lang files: command
+   names and aliases, sub-command words players type (`add`, `list`, `on`/`off`), config property
+   names, anything compared against input, file formats, and database values.
+6. **Don't save translated text.** Ban reasons, notes, economy history and other stored data must be
+   saved as data or in English. Otherwise a server that changes language later is left with a mix.
+7. **Help pages:** one key per `p.Message` line (`<command>.help1`, `help2`, …). When you add a line
+   between existing ones, give it a new name (`help_search`) rather than renumbering, so existing
+   translations stay matched to the right line.
+8. **Formatting:** pass as many arguments as the English value has placeholders; escape literal braces
+   as `{{ }}` in values that are formatted; keep `&` colour codes and `λNICK`-style tokens.
+9. **Plugins** can use `Locale.Get` with their own keys too. Since their keys aren't in the shipped
+   files, check for a missing key and fall back to built-in text:
+   ```csharp
+   string msg = Locale.Get("myplugin.welcome", p);
+   if (Locale.IsMissing("myplugin.welcome", msg)) msg = "Welcome to my minigame!";
+   ```
+
+### Keeping it running on old systems
+
+10. **No `Func<...>`, `Action<...,...>` or LINQ.** They don't exist on .NET 2.0, which upstream still
+    supports (and the project doesn't reference `System.Core`). Declare a named delegate instead:
+    `public delegate string LanguageSelector(List<string> locales);`.
+11. **C# 4 syntax only.** No `$"..."` strings, `?.`, `nameof`, `=>` bodied members, `out var`, tuples,
+    `async`/`await` or pattern matching. Use `string.Format`, explicit null checks and full methods.
+12. **No newer .NET APIs.** Stick to what .NET 2.0/4.0 has: no `Task`, `HttpClient`,
+    `string.IsNullOrWhiteSpace` and so on. If something only exists on newer runtimes, guard it with
+    `#if NET_20` / `#if MCG_DOTNET` like upstream does.
+13. **Don't assume the working directory.** Paths are relative to the server folder (the CLI switches
+    there at startup, including single-file builds). Don't create empty folders as a side effect,
+    and fail with a clear console message rather than silently.
+
+### Keeping upstream merges easy
+
+14. **Keep each file's line endings and BOM.** Most upstream `.cs` files are CRLF. An editor or tool
+    that rewrites them as LF makes every line look changed, and the next upstream merge conflicts on
+    the whole file.
+15. **Change as little upstream code as possible.** Swap strings for `Locale.Get` calls, keep logic
+    and layout as they are, and put new logic in new files or methods.
+
+### Before you push
+
+```bash
+dotnet build CLI/MCGalaxyCLI_dotnet8.csproj      # it compiles
+python3 tools/check_locale.py --code             # keys exist, placeholders safe, translations valid
+python3 tools/check_old_frameworks.py            # still compiles for .NET 2.0 / 4.0 with C# 4
+```
+
+CI runs all three on every push and pull request, so a mistake can't slip through unnoticed.
+
 ## Merging new upstream MCGalaxy releases
 
 This fork tracks [ClassiCube/MCGalaxy](https://github.com/ClassiCube/MCGalaxy). To update:

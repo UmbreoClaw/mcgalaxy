@@ -42,7 +42,8 @@ python3 tools/check_locale.py fr           # checks your work
 
 Anything you haven't translated yet falls back to English, so a partial translation is safe to use.
 The full guide for translators is **[LOCALES.md](LOCALES.md)**. Developers changing the code should read
-**[docs/LOCALIZATION.md](docs/LOCALIZATION.md)**.
+**[docs/LOCALIZATION.md](docs/LOCALIZATION.md)**, which includes a checklist for adding commands and
+features without breaking translations or old systems.
 
 ### Downloading a build
 
