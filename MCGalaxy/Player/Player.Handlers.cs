@@ -196,24 +196,24 @@ namespace MCGalaxy
                 
                 if ((action == 0 || held == Block.Air) && !level.Config.Deletable) {
                     // otherwise if you're holding air and try to place a block, this message would show
-                    if (!level.IsAirAt(x, y, z)) Message("Deleting blocks is disabled in this level.");
+                    if (!level.IsAirAt(x, y, z)) Message(Locale.Get("player.delete_disabled", this));
                     
                     RevertBlock(x, y, z); return;
                 } else if (action == 1 && !level.Config.Buildable) {
-                    Message("Placing blocks is disabled in this level.");
+                    Message(Locale.Get("player.place_disabled", this));
                     RevertBlock(x, y, z); return;
                 }
                 
                 if (held >= Block.Extended) {
                     if (!Session.hasBlockDefs || level.CustomBlockDefs[held] == null) {
-                        Message("Invalid block type: " + Block.ToRaw(held));
+                        Message(Locale.Get("player.invalid_block_type", this), Block.ToRaw(held));
                         RevertBlock(x, y, z); return;
                     }
                 }
                 HandleManualChange(x, y, z, action != 0, held, true);
             } catch (Exception e) {
                 // Don't ya just love it when the server tattles?
-                Chat.MessageOps(DisplayName + " has triggered a block change error");
+                Chat.MessageOps(string.Format(Locale.Get("player.block_change_error_ops"), DisplayName));
                 Chat.MessageOps(e.GetType().ToString() + ": " + e.Message);
                 Logger.LogError(e);
             }
@@ -420,7 +420,7 @@ namespace MCGalaxy
             if (isCommand) { DoCommand(text); return; }
 
             // People who are muted can't speak or vote
-            if (muted) { Message("You are muted."); return; } //Muted: Only allow commands
+            if (muted) { Message(Locale.Get("player.you_are_muted", this)); return; } //Muted: Only allow commands
 
             if (Server.voting) {
                 if (CheckVote(text, this, "y", "yes", ref Server.YesVotes) ||
@@ -433,8 +433,8 @@ namespace MCGalaxy
             // Put this after vote collection so that people can vote even when chat is moderated
             if (!CheckCanSpeak("speak")) return;
             if (Ignores.All) {
-                Message("Your message wasn't sent because you're ignoring all chat.");
-                Message("Use &T/ignore all &Sagain to toggle chat back on.");
+                Message(Locale.Get("player.ignoring_all_chat", this));
+                Message(Locale.Get("player.ignoring_all_toggle", this));
                 return;
             }
 
@@ -462,7 +462,7 @@ namespace MCGalaxy
             }
 
             if (text.CaselessContains("^detail.user=")) {
-                Message("&WYou cannot use WoM detail strings in a chat message.");
+                Message(Locale.Get("player.no_wom_detail", this));
                 return true;
             }
 
@@ -492,17 +492,17 @@ namespace MCGalaxy
         void LimitPartialMessage() {
             if (partialMessage.Length < 100 * 64) return;
             partialMessage = "";
-            Message("&WPartial message cleared due to exceeding 100 lines");
+            Message(Locale.Get("player.partial_cleared", this));
         }
 
         void AppendPartialMessage(string part) {
             if (!partialLog.AddSpamEntry(20, TimeSpan.FromSeconds(1))) {
-                Message("&WTried to add over 20 partial message in one second, slow down");
+                Message(Locale.Get("player.partial_spam", this));
                 return;
             }
 
             partialMessage += part;
-            SendRawMessage("&3Partial message: &f" + partialMessage);
+            SendRawMessage(Locale.Get("player.partial_message", this) + partialMessage);
             LimitPartialMessage();
         }
 
@@ -512,9 +512,9 @@ namespace MCGalaxy
             if (text.Length == 0) {
                 text = lastCMD;
                 if (text.Length == 0) {
-                    Message("Cannot repeat command - no commands used yet."); return;
+                    Message(Locale.Get("player.cannot_repeat", this)); return;
                 }
-                Message("Repeating &T/" + text);
+                Message(Locale.Get("player.repeating", this), text);
             }
             
             string cmd, args;
@@ -559,7 +559,7 @@ namespace MCGalaxy
                 Utils.SetBackgroundMode(thread);
             } catch (Exception e) {
                 Logger.LogError(e);
-                Message("&WCommand failed");
+                Message(Locale.Get("player.command_failed", this));
             }
         }
         
@@ -586,7 +586,7 @@ namespace MCGalaxy
                 Utils.SetBackgroundMode(thread);
             } catch (Exception e) {
                 Logger.LogError(e);
-                Message("&WCommand failed.");
+                Message(Locale.Get("player.command_failed_dot", this));
             }
         }
 
@@ -595,7 +595,7 @@ namespace MCGalaxy
             for (int i = 0; i < messages.Count; i++) {
                 if (level != startingLevel) {
                     int remaining = messages.Count - i;
-                    Message("&WCancelled {0} queued command{1} because you switched levels.", remaining, remaining == 1 ? "" : "s");
+                    Message(Locale.Get(remaining == 1 ? "player.queued_cancelled_one" : "player.queued_cancelled", this), remaining);
                     return false;
                 }
 
@@ -613,7 +613,7 @@ namespace MCGalaxy
                 // failsafe for when server has turned off command spam checking
                 if (mbRecursion >= 100) {
                     mbRecursion = 0;
-                    Message("&WInfinite message block loop detected, aborting");
+                    Message(Locale.Get("player.mb_loop", this));
                     return false;
                 }
             } else if (data.Context == CommandContext.Normal) {
@@ -623,12 +623,12 @@ namespace MCGalaxy
         }
         
         bool CheckCommand(string cmd) {
-            if (cmd.Length == 0) { Message("No command entered."); return false; }
+            if (cmd.Length == 0) { Message(Locale.Get("player.no_command_entered", this)); return false; }
             if (Server.Config.AgreeToRulesOnEntry && !agreed && !(cmd == "agree" || cmd == "rules" || cmd == "disagree" || cmd == "pass" || cmd == "setpass")) {
                 Message(Locale.Get("block.must_agree", this)); return false;
             }
             if (jailed) {
-                Message("You cannot use any commands while jailed."); return false;
+                Message(Locale.Get("player.jailed_no_commands", this)); return false;
             }
             if (Unverified && !(cmd == "pass" || cmd == "setpass")) {
                 ExtraAuthenticator.Current.RequiresVerification(this, string.Format(Locale.Get("pass.action_use_cmd", this), cmd));
@@ -638,7 +638,7 @@ namespace MCGalaxy
             TimeSpan delta = cmdUnblocked - DateTime.UtcNow;
             if (delta.TotalSeconds > 0) {
                 int secs = (int)Math.Ceiling(delta.TotalSeconds);
-                Message("Blocked from using commands for another " + secs + " seconds"); return false;
+                Message(Locale.Get("player.cmd_blocked_secs", this), secs); return false;
             }
             return true;
         }
@@ -653,7 +653,7 @@ namespace MCGalaxy
                 bound.Separate(' ', out cmdName, out cmdArgs);
             } else if (byte.TryParse(cmdName, out bindIndex) && bindIndex < 10) {
                 // backwards compatibility for old /cmdbind behaviour
-                Message("No command is bound to: &T/" + cmdName);
+                Message(Locale.Get("player.no_bound_command", this), cmdName);
                 return null;
             }
             
@@ -680,10 +680,10 @@ namespace MCGalaxy
             }
             
             if (level != null && level.IsMuseum && !command.museumUsable) {
-                Message("Cannot use &T/{0} &Swhile in a museum.", command.name); return null;
+                Message(Locale.Get("player.cmd_in_museum", this), command.name); return null;
             }
             if (frozen && !command.UseableWhenFrozen) {
-                Message("Cannot use &T/{0} &Swhile frozen.", command.name); return null;
+                Message(Locale.Get("player.cmd_while_frozen", this), command.name); return null;
             }
             return command;
         }
@@ -707,7 +707,7 @@ namespace MCGalaxy
                 command.Use(this, args, data);
             } catch (Exception e) {
                 Logger.LogError(e);
-                Message("&WAn error occured when using the command!");
+                Message(Locale.Get("player.cmd_error", this));
                 Message(e.GetType() + ": " + e.Message);
                 return false;
             }
@@ -732,7 +732,7 @@ namespace MCGalaxy
             if (head.cmd == null) return true;
             
             if (cmd.Parallelism == CommandParallelism.NoAndWarn) {
-                Message("Waiting for &T/{0} {1} &Sto finish first before running &T/{2} {3}",
+                Message(Locale.Get("player.cmd_waiting", this),
                         head.cmd.name, head.args, cmd.name, args);
             }
             

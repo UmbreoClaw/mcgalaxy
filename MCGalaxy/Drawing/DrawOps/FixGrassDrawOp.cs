@@ -41,7 +41,7 @@ namespace MCGalaxy.Drawing.Ops
                 Fix(output, FixGrass, FixDirt);
             }
             
-            Player.Message("Fixed " + TotalModified + " blocks.");
+            Player.Message(Locale.Get("drawop.fixgrass", Player), TotalModified);
         }        
         
         void Fix(DrawOpOutput output, bool fixGrass, bool fixDirt) {

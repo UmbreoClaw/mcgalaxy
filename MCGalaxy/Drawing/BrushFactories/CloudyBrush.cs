@@ -27,15 +27,13 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Cloudy"; } }        
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [block1/frequency] [block2] <args>..",
-            "&HDraws by selecting blocks from the given [blocks] using perlin noise.",
-            "&Hfrequency is optional (defaults to 1), and specifies the number of times " +
-                "the block should appear (as a fraction of the total of all the frequencies).",
-            "&HOptional args format: &T<first letter of argument>=<value>",
-            "&HArguments: &Ta&Hmplitude, &Tf&Hrequency (scale), &Ts&Heed, " +
-            "&To&Hctaves, &Tp&Hersistence (turbulence), &Tl&Hacunarity",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.cloudy.help1"),
+                Locale.Get("drawop.brush.cloudy.help2"),
+                Locale.Get("drawop.brush.cloudy.help3"),
+                Locale.Get("drawop.brush.cloudy.help4"),
+                Locale.Get("drawop.brush.cloudy.help5"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             NoiseArgs n = default(NoiseArgs);
@@ -74,7 +72,7 @@ namespace MCGalaxy.Drawing.Brushes
             } else if (opt == 's') {
                 if (!CommandParser.GetInt(p, arg, "Seed", ref args.Seed)) return false;
             } else {
-                p.Message("\"{0}\" was not a valid argument name.", opt);
+                p.Message(Locale.Get("drawop.cloudy.invalid_arg", p), opt);
                 return false;
             }
             return true;

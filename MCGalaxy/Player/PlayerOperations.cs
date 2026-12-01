@@ -60,9 +60,9 @@ namespace MCGalaxy
             who.UpdateModel(model);
 
             if (p != who) {
-                MessageAction(p, who.name, who, "λACTOR &Schanged λTARGET model to &c" + model);
+                MessageAction(p, who.name, who, string.Format(Locale.Get("player.ops.model_changed"), model));
             } else {
-                who.Message("Changed your own model to &c" + model);
+                who.Message(Locale.Get("player.ops.own_model", who), model);
             }
 
             PlayerDB.SetModel(who.name, model);
@@ -86,9 +86,9 @@ namespace MCGalaxy
             if (cancel) return;
 
             if (p == who) {
-                p.Message("Changed your own skin to &c" + skin);
+                p.Message(Locale.Get("player.ops.own_skin", p), skin);
             } else {
-                MessageAction(p, target, who, "λACTOR &Schanged λTARGET skin to &c" + skin);
+                MessageAction(p, target, who, string.Format(Locale.Get("player.ops.skin_changed"), skin));
             }
 
             PlayerActions.SetSkin(target, skin);
@@ -102,12 +102,12 @@ namespace MCGalaxy
             if (cancel) return false;
 
             if (message.Length == 0) {
-                p.Message("Login message of {0} &Swas removed", p.FormatNick(target));
+                p.Message(Locale.Get("player.ops.login_msg_removed", p), p.FormatNick(target));
             } else {
                 // Don't allow changing while muted
                 if (!p.CheckCanSpeak("change login messages")) return false;
                 
-                p.Message("Login message of {0} &Swas changed to: {1}",
+                p.Message(Locale.Get("player.ops.login_msg_changed", p),
                           p.FormatNick(target), message);
             }
             
@@ -123,12 +123,12 @@ namespace MCGalaxy
             if (cancel) return false;
 
             if (message.Length == 0) {
-                p.Message("Logout message of {0} &Swas removed", p.FormatNick(target));
+                p.Message(Locale.Get("player.ops.logout_msg_removed", p), p.FormatNick(target));
             } else {
                 // Don't allow changing while muted
                 if (!p.CheckCanSpeak("change logout messages")) return false;
                 
-                p.Message("Logout message of {0} &Swas changed to: {1}",
+                p.Message(Locale.Get("player.ops.logout_msg_changed", p),
                           p.FormatNick(target), message);
             }
             
@@ -147,19 +147,19 @@ namespace MCGalaxy
             if (cancel) return false;
 
             if (Colors.Strip(nick).Length >= 30) { 
-                p.Message("Nick must be under 30 letters."); 
+                p.Message(Locale.Get("player.ops.nick_too_long", p)); 
                 return false; 
             }
 
             if (nick.Length == 0) {
-                MessageAction(p, target, who, "λACTOR &Sremoved λTARGET nick");
+                MessageAction(p, target, who, Locale.Get("player.ops.nick_removed"));
                 nick = Server.ToRawUsername(target);
             } else {
                 if (!p.CheckCanSpeak("change nicks")) return false;
                 
                 // TODO: select color from database?
                 string color = who != null ? who.color : Group.GroupIn(target).Color;
-                MessageAction(p, target, who, "λACTOR &Schanged λTARGET nick to " + color + nick);
+                MessageAction(p, target, who, string.Format(Locale.Get("player.ops.nick_changed"), color + nick));
             }
             
             if (who != null) who.DisplayName = nick;
@@ -178,17 +178,17 @@ namespace MCGalaxy
             if (cancel) return false;
 
             if (title.Length >= 20) { 
-                p.Message("&WTitle must be under 20 characters."); 
+                p.Message(Locale.Get("player.ops.title_too_long", p)); 
                 return false;
             }
             
             if (title.Length == 0) {
-                MessageAction(p, target, who, "λACTOR &Sremoved λTARGET title");
+                MessageAction(p, target, who, Locale.Get("player.ops.title_removed"));
             } else {
                 if (!p.CheckCanSpeak("change titles")) return false;
                 
                 MessageAction(p, target, who,
-                    String.Format("λACTOR &Schanged λTARGET title to {0}[{1}{2}{0}]", who.color, who.titlecolor, title)
+                    String.Format(Locale.Get("player.ops.title_changed"), who.color, who.titlecolor, title)
                     );
             }
             
@@ -208,12 +208,12 @@ namespace MCGalaxy
             if (cancel) return false;
 
             if (colorName.Length == 0) {
-                MessageAction(p, target, who, "λACTOR &Sremoved λTARGET title color");
+                MessageAction(p, target, who, Locale.Get("player.ops.title_color_removed"));
             } else  {
                 color = Matcher.FindColor(p, colorName);
                 if (color == null) return false;
                 
-                MessageAction(p, target, who, "λACTOR &Schanged λTARGET title color to " + color + Colors.Name(color));
+                MessageAction(p, target, who, string.Format(Locale.Get("player.ops.title_color_changed"), color + Colors.Name(color)));
             }
             
             if (who != null) who.titlecolor = color;
@@ -235,13 +235,13 @@ namespace MCGalaxy
                 color = Group.GroupIn(target).Color;
                 
                 PlayerDB.Update(target, PlayerData.ColumnColor, "");
-                MessageAction(p, target, who, "λACTOR &Sremoved λTARGET color");
+                MessageAction(p, target, who, Locale.Get("player.ops.color_removed"));
             } else {
                 color = Matcher.FindColor(p, colorName);
                 if (color == null) return false;
                 
                 PlayerDB.Update(target, PlayerData.ColumnColor, color);
-                MessageAction(p, target, who, "λACTOR &Schanged λTARGET color to " + color + Colors.Name(color));
+                MessageAction(p, target, who, string.Format(Locale.Get("player.ops.color_changed"), color + Colors.Name(color)));
             }
             if (who != null) who.UpdateColor(color);
             return true;
@@ -258,15 +258,15 @@ namespace MCGalaxy
             
             if (actor == who) {
                 message = message.Replace("λACTOR",  "λNICK")
-                                 .Replace("λTARGET", actor.pronouns.Object);
+                                 .Replace("λTARGET", string.Format(Locale.Get("player.ops.self_target"), actor.pronouns.Object));
                 Chat.MessageFrom(who, message);
             } else if (!global) {
                 message = message.Replace("λACTOR",  actor.ColoredName)
-                                 .Replace("λTARGET", "λNICK&S's");
+                                 .Replace("λTARGET", string.Format(Locale.Get("player.ops.possessive"), "λNICK"));
                 Chat.MessageFrom(who, message);
             } else {
                 message = message.Replace("λACTOR",  actor.ColoredName)
-                                 .Replace("λTARGET", Player.Console.FormatNick(target) + "&S's");
+                                 .Replace("λTARGET", string.Format(Locale.Get("player.ops.possessive"), Player.Console.FormatNick(target)));
                 Chat.MessageAll(message);
             }
         }
@@ -283,7 +283,7 @@ namespace MCGalaxy
 
             Player target = dst as Player;
             if (target != null && target.Loading) {
-                p.Message("Waiting for {0} &Sto spawn..", p.FormatNick(target));
+                p.Message(Locale.Get("player.ops.waiting_spawn", p), p.FormatNick(target));
                 target.BlockUntilLoad(10);
             }
             

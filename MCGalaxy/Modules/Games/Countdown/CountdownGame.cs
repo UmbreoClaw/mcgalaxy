@@ -38,7 +38,7 @@ namespace MCGalaxy.Modules.Games.Countdown
         public override RoundsGameConfig GetConfig() { return Config; }
         
         protected override string WelcomeMessage {
-            get { return "&aCountdown &Sis running! Type &T/CD join &Sto join"; }
+            get { return Locale.Get("countdown.welcome"); }
         }
                 
         public bool FreezeMode;
@@ -58,7 +58,7 @@ namespace MCGalaxy.Modules.Games.Countdown
         
         public override void OutputStatus(Player p) {
             Player[] players = Players.Items;            
-            p.Message("Players in countdown:");
+            p.Message(Locale.Get("countdown.players_in", p));
             
             if (RoundInProgress) {               
                 p.Message(players.Join(pl => FormatPlayer(pl)));
@@ -66,7 +66,7 @@ namespace MCGalaxy.Modules.Games.Countdown
                 p.Message(players.Join(pl => pl.ColoredName));
             }
             
-            p.Message(squaresLeft.Count + " squares left");
+            p.Message(Locale.Get("countdown.squares_left", p), squaresLeft.Count);
         }
         
         string FormatPlayer(Player pl) {
@@ -76,7 +76,7 @@ namespace MCGalaxy.Modules.Games.Countdown
         
         protected override string GetStartMap(Player p, string forcedMap) {
             if (!LevelInfo.MapExists("countdown")) {
-                p.Message("Countdown level not found, generating..");
+                p.Message(Locale.Get("countdown.generating", p));
                 GenerateMap(p, 32, 32, 32);
             }
             return "countdown";
@@ -98,8 +98,7 @@ namespace MCGalaxy.Modules.Games.Countdown
             lvl.Save();
             Map = lvl;
             
-            const string format = "Generated map ({0}x{1}x{2}), sending you to it..";
-            p.Message(format, width, height, length);
+            p.Message(Locale.Get("countdown.generated", p), width, height, length);
             PlayerActions.ChangeMap(p, "countdown");
         }
         
@@ -107,10 +106,10 @@ namespace MCGalaxy.Modules.Games.Countdown
             if (!Players.Contains(p)) {
                 if (p.level != Map && !PlayerActions.ChangeMap(p, "countdown")) return;
                 Players.Add(p);
-                p.Message("You've joined countdown!");
-                Chat.MessageFrom(p, "λNICK &Sjoined countdown!");              
+                p.Message(Locale.Get("countdown.joined", p));
+                Chat.MessageFrom(p, Locale.Get("countdown.joined_broadcast"));              
             } else {
-                p.Message("You've already joined countdown. To leave, go to another map.");
+                p.Message(Locale.Get("countdown.already_joined", p));
             }
         }
         
@@ -120,11 +119,11 @@ namespace MCGalaxy.Modules.Games.Countdown
         }
         
         protected override string FormatStatus1(Player p) {
-            return RoundInProgress ? squaresLeft.Count + " squares left" : "";
+            return RoundInProgress ? string.Format(Locale.Get("countdown.squares_left", p), squaresLeft.Count) : "";
         }
         
         protected override string FormatStatus2(Player p) {
-            return RoundInProgress ? Remaining.Count + " players left" : "";
+            return RoundInProgress ? string.Format(Locale.Get("countdown.players_left", p), Remaining.Count) : "";
         }
         
         public void SetSpeed(CountdownSpeed speed) {

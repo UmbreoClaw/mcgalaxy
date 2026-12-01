@@ -70,8 +70,8 @@ namespace MCGalaxy.Modules.Games.CTF
             CtfTeam team = TeamOf(p);
             if (team == null) return;
 
-            string prefix = team.Color + " - to " + team.Name;
-            Chat.MessageChat(ChatScope.Level, p, prefix + " - λNICK: &f" + message,
+            string prefix = string.Format(Locale.Get("games.team_chat_prefix"), team.Color, team.Name);
+            Chat.MessageChat(ChatScope.Level, p, prefix + message,
                              Map, (pl, arg) => pl.Game.Referee || TeamOf(pl) == team);
             p.cancelchat = true;
         }
@@ -81,9 +81,9 @@ namespace MCGalaxy.Modules.Games.CTF
             CtfData data_ = Get(p);
             
             if (data_.TeamChatting) {
-                p.Message("You are no longer chatting with your team!");
+                p.Message(Locale.Get("ctf.teamchat_off", p));
             } else {
-                p.Message("You are now chatting with your team!");
+                p.Message(Locale.Get("ctf.teamchat_on", p));
             }
             
             data_.TeamChatting = !data_.TeamChatting;
@@ -96,7 +96,7 @@ namespace MCGalaxy.Modules.Games.CTF
             if (team == null) {
                 p.RevertBlock(x, y, z);
                 cancel = true;
-                p.Message("You are not on a team!");
+                p.Message(Locale.Get("ctf.not_on_team", p));
                 return;
             }
             
@@ -127,11 +127,11 @@ namespace MCGalaxy.Modules.Games.CTF
             CtfTeam team = TeamOf(p);
             
             if (p.Game.Referee) {
-                tabGroup = "&2Referees";
+                tabGroup = Locale.Get("games.tab_referees", dst);
             } else if (team != null) {
-                tabGroup = team.ColoredName + " team";
+                tabGroup = string.Format(Locale.Get("games.tab_team", dst), team.ColoredName);
             } else {
-                tabGroup = "&7Spectators";
+                tabGroup = Locale.Get("games.tab_spectators", dst);
             }
         }
         

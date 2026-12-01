@@ -45,12 +45,12 @@ namespace MCGalaxy {
                 return false;
 
             TimeSpan oldestDelta = DateTime.UtcNow - blockLog[0];
-            Chat.MessageFromOps(p, "λNICK &Wwas kicked from " + p.level.name + " for suspected griefing.");
+            Chat.MessageFromOps(p, string.Format(Locale.Get("player.spam.grief_kick_ops"), p.level.name));
 
             Logger.Log(LogType.SuspiciousActivity, 
                        "{0} was kicked from {1} for block spam ({2} blocks in {3} seconds)",
                        p.name, p.level.name, blockLog.Count, oldestDelta);
-            p.Kick("You were kicked by antigrief system. Slow down.");
+            p.Kick(Locale.Get("player.spam.grief_kick", p));
             return true;            
         }
         
@@ -77,8 +77,7 @@ namespace MCGalaxy {
                     return false;
                 
                 string blockTime = Server.Config.CmdSpamBlockTime.Shorten(true, true);
-                p.Message("You have been blocked from using commands for "
-                          + blockTime + " due to spamming");
+                p.Message(Locale.Get("player.spam.cmd_blocked", p), blockTime);
                 p.cmdUnblocked = DateTime.UtcNow.Add(Server.Config.CmdSpamBlockTime);
                 return true;
             }

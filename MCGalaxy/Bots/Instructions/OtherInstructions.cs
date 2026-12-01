@@ -75,7 +75,7 @@ namespace MCGalaxy.Bots
         public override void Output(Player p, string[] args, TextWriter w) {
             string script = args.Length > 3 ? args[3] : "";
             if (script.Length == 0) {
-                p.Message("LinkScript requires a script name as a parameter");
+                p.Message(Locale.Get("bot.linkscript_needs_name", p));
             } else if (Formatter.ValidFilename(p, script)) {
                 w.WriteLine(Name + " " + script);
             }

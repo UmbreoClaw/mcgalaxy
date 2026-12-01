@@ -72,7 +72,7 @@ namespace MCGalaxy.Modules.Games.LS
             Map.Blockchange(pos.X, pos.Y, pos.Z, floodBlock, true);
             if (flooded) return;
             
-            Map.Message("&4Look out, here comes the flood!");
+            Map.Message(Locale.Get("ls.flood_coming"));
             Logger.Log(LogType.GameActivity, "[Lava Survival] Starting map flood.");
             flooded = true;
         }
@@ -95,7 +95,7 @@ namespace MCGalaxy.Modules.Games.LS
             if (left == 0) {
                 MessageMap(CpeMessageType.Announcement, "");
             } else if (left <= 10) {
-                MessageCountdown("&3{0} &Sseconds until the flood", left, 10);
+                MessageCountdown(Locale.Get("ls.flood_countdown"), left, 10);
             } else if ((roundSecs % 60) == 0) { 
                 Map.Message(FloodTimeLeftMessage()); 
             }
@@ -107,7 +107,7 @@ namespace MCGalaxy.Modules.Games.LS
             flooded = false;
             
             Map.SetPhysics(0);
-            Map.Message("The round has ended!");
+            Map.Message(Locale.Get("ls.round_ended"));
             
             Random rnd = new Random();
             Player[] players = PlayerInfo.Online.Items;
@@ -118,20 +118,20 @@ namespace MCGalaxy.Modules.Games.LS
         }
         
 
-        string FloodTimeLeftMessage() {
+        string FloodTimeLeftMessage(Player p = null) {
             TimeSpan left = TimeSpan.FromSeconds(floodDelaySecs - roundSecs);
-            return "&3" + left.Shorten(true) + " &Suntil the flood starts";
+            return string.Format(Locale.Get("ls.flood_time_left", p), left.Shorten(true));
         }
         
-        string RoundTimeLeftMessage() {
+        string RoundTimeLeftMessage(Player p = null) {
             TimeSpan left = TimeSpan.FromSeconds(roundTotalSecs - roundSecs);
-            return "&3" + left.Shorten(true) + " &Suntil the round ends";
+            return string.Format(Locale.Get("ls.round_time_left", p), left.Shorten(true));
         }
         
-        string ModeMessage(string block) {
+        string ModeMessage(Player p, string block) {
             LSFloodMode mode = floodMode;
             
-            return block.Capitalize() + " will be &c" + mode + " &Sthis round";
+            return string.Format(Locale.Get("ls.mode_message", p), block.Capitalize(), mode);
         }
 
         public override void OutputStatus(Player p) {
@@ -146,18 +146,18 @@ namespace MCGalaxy.Modules.Games.LS
         }
         
         void OutputRoundInfo(Player p) {
-            string block = FloodBlockName();
-            if (waterMode) p.Message("The map will be flooded with &9water &Sthis round!");
-            if (layerMode) p.Message("The {0} will &aflood in layers &Sthis round!", block);
+            string block = FloodBlockName(p);
+            if (waterMode) p.Message(Locale.Get("ls.round_water", p));
+            if (layerMode) p.Message(Locale.Get("ls.round_layers", p), block);
             
-            if (fastMode) p.Message("The {0} will be &cfast &Sthis round!", block);
-            if (floodUp) p.Message("The {0} will &cflood upwards &Sthis round!", block);
-            p.Message(ModeMessage(block));
+            if (fastMode) p.Message(Locale.Get("ls.round_fast", p), block);
+            if (floodUp) p.Message(Locale.Get("ls.round_upwards", p), block);
+            p.Message(ModeMessage(p, block));
         }
 
         public override void OutputTimeInfo(Player p) {
-            if (!flooded) p.Message(FloodTimeLeftMessage());
-            p.Message(RoundTimeLeftMessage());
+            if (!flooded) p.Message(FloodTimeLeftMessage(p));
+            p.Message(RoundTimeLeftMessage(p));
         }
         
 

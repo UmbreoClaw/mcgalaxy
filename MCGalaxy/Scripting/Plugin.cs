@@ -36,7 +36,7 @@ namespace MCGalaxy
         /// <summary> Called when a player does /Help on the plugin. Typically tells the player what this plugin is about. </summary>
         /// <param name="p"> Player who is doing /Help. </param>
         public virtual void Help(Player p) {
-            p.Message("No help is available for this plugin.");
+            p.Message(Locale.Get("scripting.no_plugin_help", p));
         }
         
         /// <summary> Name of the plugin. </summary>

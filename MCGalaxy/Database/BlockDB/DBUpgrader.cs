@@ -38,7 +38,7 @@ namespace MCGalaxy.DB
             
             Player[] players = PlayerInfo.Online.Items;
             foreach (Player p in players) {
-                p.Leave("Upgrading BlockDB. Check back later!");
+                p.Leave(Locale.Get("db.upgrading_kick", p));
             }
             
             Level[] levels = LevelInfo.Loaded.Items;
@@ -56,7 +56,7 @@ namespace MCGalaxy.DB
         }
         
         static void ConnectingHandler(Player p, string mppass) {
-            p.Leave("Upgrading BlockDB (" + Progress + "). Check back later!");
+            p.Leave(string.Format(Locale.Get("db.upgrading_progress_kick", p), Progress));
             p.cancelconnecting = true;
         }
         

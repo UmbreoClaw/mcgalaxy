@@ -64,7 +64,7 @@ namespace MCGalaxy.Modules.Games.CTF
         public CTFGame() { Picker = new SimpleLevelPicker(); }
         
         protected override string WelcomeMessage {
-            get { return "&9Capture the Flag &Sis running! Type &T/CTF go &Sto join"; }
+            get { return Locale.Get("ctf.welcome"); }
         }
         
         const string ctfExtrasKey = "MCG_CTF_DATA";
@@ -110,8 +110,8 @@ namespace MCGalaxy.Modules.Games.CTF
         
         // TODO: Actually make this show something
         public override void OutputStatus(Player p) {
-            p.Message("{0} &Steam: {1} captures", Blue.ColoredName, Blue.Captures);
-            p.Message("{0} &Steam: {1} captures", Red.ColoredName,  Red.Captures);
+            p.Message(Locale.Get("ctf.team_captures", p), Blue.ColoredName, Blue.Captures);
+            p.Message(Locale.Get("ctf.team_captures", p), Red.ColoredName,  Red.Captures);
         }
 
         protected override void StartGame() {
@@ -177,8 +177,8 @@ namespace MCGalaxy.Modules.Games.CTF
         void JoinTeam(Player p, CtfTeam team) {
             Get(p).HasFlag = false;
             team.Members.Add(p);
-            Map.Message(p.ColoredName + " &Sjoined the " + team.ColoredName + " &Steam");
-            p.Message("You are now on the " + team.ColoredName + " team!");
+            Map.Message(string.Format(Locale.Get("games.joined_team"), p.ColoredName, team.ColoredName));
+            p.Message(Locale.Get("games.now_on_team", p), team.ColoredName);
             TabList.Update(p, true);
         }
         

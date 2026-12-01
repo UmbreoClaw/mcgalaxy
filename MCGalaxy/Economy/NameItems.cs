@@ -30,12 +30,12 @@ namespace MCGalaxy.Eco
         public override void OnPurchase(Player p, string title) {
             if (title.Length == 0) {
                 PlayerOperations.SetTitle(p, p.name, "");
-                p.Message("&aYour title was removed for free."); return;
+                p.Message(Locale.Get("economy.title.removed", p)); return;
             }
             
             if (!CheckPrice(p)) return;
             if (title == p.title) {
-                p.Message("&WYou already have that title."); return;
+                p.Message(Locale.Get("economy.title.already", p)); return;
             }
 
             if (!PlayerOperations.SetTitle(p, p.name, title)) return;
@@ -54,15 +54,15 @@ namespace MCGalaxy.Eco
         public override void OnPurchase(Player p, string nick) {
             if (nick.Length == 0) {
                 PlayerOperations.SetNick(p, p.name, "");
-                p.Message("&aYour nickname was removed for free."); return;
+                p.Message(Locale.Get("economy.nick.removed", p)); return;
             }
             
             if (!CheckPrice(p)) return;
             if (nick == p.DisplayName) {
-                p.Message("&WYou already have that nickname."); return;
+                p.Message(Locale.Get("economy.nick.already", p)); return;
             }
             if (nick.Length >= 30) {
-                p.Message("&WNicknames must be under 30 characters."); return;
+                p.Message(Locale.Get("economy.nick.too_long", p)); return;
             }
             
             if (!PlayerOperations.SetNick(p, p.name, nick)) return;
@@ -87,7 +87,7 @@ namespace MCGalaxy.Eco
             if (!CheckPrice(p)) return;
             
             if (color == p.titlecolor) {
-                p.Message("&WYour title color is already " + color + name); return;
+                p.Message(Locale.Get("economy.titlecolor.already", p), color + name); return;
             }
             
             if (!PlayerOperations.SetTitleColor(p, p.name, name)) return;
@@ -112,7 +112,7 @@ namespace MCGalaxy.Eco
             if (!CheckPrice(p)) return;
             
             if (color == p.color) {
-                p.Message("&WYour color is already " + color + name); return;
+                p.Message(Locale.Get("economy.color.already", p), color + name); return;
             }
             
             if (!PlayerOperations.SetColor(p, p.name, name)) return;

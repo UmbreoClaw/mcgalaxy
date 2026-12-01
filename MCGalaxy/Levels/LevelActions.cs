@@ -54,20 +54,19 @@ namespace MCGalaxy
         /// <remarks> Backups are NOT renamed. </remarks>
         public static bool Rename(Player p, string src, string dst) {
             if (LevelInfo.MapExists(dst)) { 
-                p.Message("&WLevel \"{0}\" already exists.", dst); return false;
+                p.Message(Locale.Get("level.actions.exists", p), dst); return false;
             }
             
             Level lvl = LevelInfo.FindExact(src);
             if (lvl == Server.mainLevel) {
-                p.Message("Cannot rename the main level."); return false;
+                p.Message(Locale.Get("level.actions.rename_main", p)); return false;
             }
             
             List<Player> players = null;
             if (lvl != null) players = lvl.getPlayers();
             
             if (lvl != null && !lvl.Unload()) {
-                p.Message("Unable to rename the level, because it could not be unloaded. " +
-                          "A game may currently be running on it.");
+                p.Message(Locale.Get("level.actions.rename_unload", p));
                 return false;
             }
             
@@ -110,7 +109,7 @@ namespace MCGalaxy
                 }
             }
             
-            p.Message("Updating portals that go to {0}..", src);
+            p.Message(Locale.Get("level.actions.updating_portals", p), src);
             List<string> tables = Database.Backend.AllTables();
             foreach (string table in tables) {
                 if (!table.StartsWith("Portals")) continue;
@@ -145,16 +144,15 @@ namespace MCGalaxy
         public static bool Delete(Player p, string map) {
             Level lvl = LevelInfo.FindExact(map);
             if (lvl == Server.mainLevel) {
-                p.Message("Cannot delete the main level."); return false;
+                p.Message(Locale.Get("level.actions.delete_main", p)); return false;
             }
             
             if (lvl != null && !lvl.Unload()) {
-                p.Message("Unable to delete the level, because it could not be unloaded. " +
-                          "A game may currently be running on it.");
+                p.Message(Locale.Get("level.actions.delete_unload", p));
                 return false;
             }
             
-            p.Message("Created backup.");
+            p.Message(Locale.Get("level.actions.created_backup", p));
             if (!Directory.Exists("levels/deleted"))
                 Directory.CreateDirectory("levels/deleted");
             
@@ -195,7 +193,7 @@ namespace MCGalaxy
             }
 
             Directory.Delete(LevelInfo.BackupDirPath(map, backup), true);
-            p.Message("Deleted backup {0}.", backup);
+            p.Message(Locale.Get("level.actions.deleted_backup", p), backup);
         }
         
         static void DeleteDatabaseTables(string map) {
@@ -236,13 +234,13 @@ namespace MCGalaxy
         /// <remarks> Backups and BlockDB are NOT copied. </remarks>
         public static bool Copy(Player p, string src, string dst) {
             if (LevelInfo.MapExists(dst)) { 
-                p.Message("&WLevel \"{0}\" already exists.", dst); return false;
+                p.Message(Locale.Get("level.actions.exists", p), dst); return false;
             }
             
             // Make sure any changes to live map are saved first
             Level lvl = LevelInfo.FindExact(src);
             if (lvl != null && !lvl.Save(true)) {
-                p.Message("&WUnable to save {0}! Some recent block changes may not be copied.", src);
+                p.Message(Locale.Get("level.actions.save_failed", p), src);
             }
             
             File.Copy(LevelInfo.MapPath(src), LevelInfo.MapPath(dst));
@@ -276,12 +274,12 @@ namespace MCGalaxy
                 if (!announce) continue;
                 
                 if (src == null || !p.CanSee(src)) {
-                    p.Message("&bMap reloaded");
+                    p.Message(Locale.Get("reload.reloaded", p));
                 } else {
-                    p.Message("&bMap reloaded by " + p.FormatNick(src));
+                    p.Message(Locale.Get("level.actions.reloaded_by", p), p.FormatNick(src));
                 }
                 if (src.CanSee(p)) {
-                    src.Message("&4Finished reloading for " + src.FormatNick(p));
+                    src.Message(Locale.Get("level.actions.finished_reloading", src), src.FormatNick(p));
                 }
             }
         }
@@ -329,7 +327,7 @@ namespace MCGalaxy
             map = map.ToLower();
             Level cur = LevelInfo.FindExact(map);
             if (cur != null) {
-                p.Message("&WLevel {0} &Wis already loaded.", cur.ColoredName); return null;
+                p.Message(Locale.Get("level.actions.already_loaded", p), cur.ColoredName); return null;
             }
             
             try {
@@ -338,13 +336,13 @@ namespace MCGalaxy
 
                 cur = LevelInfo.FindExact(map);
                 if (cur != null) {
-                    p.Message("&WLevel {0} &Wis already loaded.", cur.ColoredName); return null;
+                    p.Message(Locale.Get("level.actions.already_loaded", p), cur.ColoredName); return null;
                 }
 
                 LevelInfo.Add(lvl);
                 if (!announce) return lvl;
                 
-                string autoloadMsg = "Level " + lvl.ColoredName + " &Sloaded.";
+                string autoloadMsg = string.Format(Locale.Get("level.actions.loaded"), lvl.ColoredName);
                 Chat.Message(ChatScope.All, autoloadMsg, null, Chat.FilterVisible(p));
                 return lvl;
             } finally {
@@ -357,7 +355,7 @@ namespace MCGalaxy
             Level lvl = Level.Load(map, path);
             
             if (lvl != null) return lvl;
-            p.Message("&WLoading {1} of {0} failed.", map, type);
+            p.Message(Locale.Get("level.actions.load_failed", p), map, type);
             return null;
         }
         
@@ -366,7 +364,7 @@ namespace MCGalaxy
             if (lvl != null) return lvl;
             
             string path = LevelInfo.MapPath(map) + ".backup";
-            if (!File.Exists(path)) { p.Message("Level \"{0}\" does not exist", map); return lvl; }
+            if (!File.Exists(path)) { p.Message(Locale.Get("level.actions.not_exist", p), map); return lvl; }
             lvl = ReadBackup(p, map, path, "backup copy");
             if (lvl != null) return lvl;
             
@@ -380,7 +378,7 @@ namespace MCGalaxy
                 path = LevelInfo.BackupFilePath(map, latest.ToString());
                 lvl = ReadBackup(p, map, path, "latest backup");
             } else {
-                p.Message("&WLatest backup of {0} does not exist.", map);
+                p.Message(Locale.Get("level.actions.no_latest_backup", p), map);
             }
             return lvl;
         }

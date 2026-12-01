@@ -31,16 +31,16 @@ namespace MCGalaxy.Eco
         public override void OnPurchase(Player p, string msg) {
             if (msg.Length == 0) {
                 PlayerDB.SetLoginMessage(p.name, "");
-                p.Message("&aYour login message was removed for free.");
+                p.Message(Locale.Get("economy.loginmsg.removed", p));
                 return;
             }
             
             if (!CheckPrice(p)) return;
             if (msg == PlayerDB.GetLoginMessage(p.name)) {
-                p.Message("&WYou already have that login message."); return;
+                p.Message(Locale.Get("economy.loginmsg.already", p)); return;
             }
             if (msg.Length > NetUtils.StringSize) {
-                p.Message("&WLogin message must be 64 characters or less."); return;
+                p.Message(Locale.Get("economy.loginmsg.too_long", p)); return;
             }
             
             if (!PlayerOperations.SetLoginMessage(p, p.name, msg)) return;
@@ -59,16 +59,16 @@ namespace MCGalaxy.Eco
         public override void OnPurchase(Player p, string msg) {
             if (msg.Length == 0) {
                 PlayerDB.SetLogoutMessage(p.name, "");
-                p.Message("&aYour logout message was removed for free.");
+                p.Message(Locale.Get("economy.logoutmsg.removed", p));
                 return;
             }
             
             if (!CheckPrice(p)) return;
             if (msg == PlayerDB.GetLogoutMessage(p.name)) {
-                p.Message("&WYou already have that logout message."); return;
+                p.Message(Locale.Get("economy.logoutmsg.already", p)); return;
             }
             if (msg.Length > NetUtils.StringSize) {
-                p.Message("&WLogin message must be 64 characters or less."); return;
+                p.Message(Locale.Get("economy.loginmsg.too_long", p)); return;
             }
             
             if (!PlayerOperations.SetLogoutMessage(p, p.name, msg)) return;

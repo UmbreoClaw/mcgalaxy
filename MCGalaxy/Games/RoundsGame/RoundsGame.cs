@@ -60,13 +60,13 @@ namespace MCGalaxy.Games
         public virtual void Start(Player p, string map, int rounds) {
             map = GetStartMap(p, map);
             if (map == null) {
-                p.Message("No maps have been setup for {0} yet", GameName); return;
+                p.Message(Locale.Get("game.rounds.no_maps", p), GameName); return;
             }
             if (!SetMap(map)) {
-                p.Message("Failed to load initial map!"); return;
+                p.Message(Locale.Get("game.rounds.initial_map_failed", p)); return;
             }
             
-            Chat.MessageGlobal("{0} is starting on {1}&S!", GameName, Map.ColoredName);
+            Chat.MessageGlobal(Locale.Get("game.rounds.starting"), GameName, Map.ColoredName);
             Logger.Log(LogType.GameActivity, "[{0}] Game started", GameName);
             
             StartGame();
@@ -120,7 +120,7 @@ namespace MCGalaxy.Games
                 End();
             } catch (Exception ex) {
                 Logger.LogError("Error in game " + GameName, ex);
-                Chat.MessageGlobal("&W" + GameName + " disabled due to an error.");
+                Chat.MessageGlobal(Locale.Get("game.rounds.disabled_error"), GameName);
                 
                 try { End(); }
                 catch (Exception ex2) { Logger.LogError(ex2); }
@@ -156,7 +156,7 @@ namespace MCGalaxy.Games
             
             if (i == 1) {
                 MessageMap(type, String.Format(format, i)
-                           .Replace("seconds", "second"));
+                           .Replace("seconds", "second").Replace("segundos", "segundo"));
             } else if (i < minThreshold || (i % 10) == 0) {
                 MessageMap(type, String.Format(format, i));
             }
@@ -167,12 +167,12 @@ namespace MCGalaxy.Games
                 RoundStart = DateTime.UtcNow.AddSeconds(delay);
                 if (!Running) return null;
 
-                DoCountdown("&4Starting in &f{0} &4seconds", delay, 10);
+                DoCountdown(Locale.Get("game.rounds.starting_in"), delay, 10);
                 if (!Running) return null;
                 
                 List<Player> players = GetPlayers();
                 if (players.Count >= 2) return players;
-                Map.Message("&WNeed 2 or more non-ref players to start a round.");
+                Map.Message(Locale.Get("game.rounds.need_players"));
             }
         }
         
@@ -191,7 +191,7 @@ namespace MCGalaxy.Games
             Level lastMap = Map; LastMap = Map.MapName;
             
             if (!SetMap(map)) {
-                Map.Message("&WFailed to change map to " + map);
+                Map.Message(string.Format(Locale.Get("game.rounds.change_map_failed"), map));
                 ContinueOnSameMap();
             } else {
                 TransferPlayers(lastMap);
@@ -200,19 +200,19 @@ namespace MCGalaxy.Games
         }
         
         protected virtual void AnnounceMapChange(string newMap) {
-            Map.Message("The next map has been chosen - &c" + newMap);
-            Map.Message("Please wait while you are transfered.");
+            Map.Message(string.Format(Locale.Get("game.rounds.next_map_chosen"), newMap));
+            Map.Message(Locale.Get("game.rounds.please_wait_transfer"));
         }
         
         protected virtual void ContinueOnSameMap() {
-            Map.Message("Continuing " + GameName + " on the same map");
+            Map.Message(string.Format(Locale.Get("game.rounds.same_map"), GameName));
             Level old = Level.Load(Map.MapName);
             
             if (old == null) {
-                Map.Message("&WCannot reset changes to map"); return;
+                Map.Message(Locale.Get("game.rounds.cannot_reset")); return;
             }
             if (old.Width != Map.Width || old.Height != Map.Height || old.Length != Map.Length) {
-                Map.Message("&WCannot reset changes to map"); return;
+                Map.Message(Locale.Get("game.rounds.cannot_reset")); return;
             }
             
             // Try to reset changes made to this map, if possible
@@ -222,7 +222,7 @@ namespace MCGalaxy.Games
             Map.CustomBlocks = old.CustomBlocks;
             LevelActions.ReloadAll(Map, Player.Console, false);
             
-            Map.Message("Reset map to latest backup");
+            Map.Message(Locale.Get("game.rounds.map_reset"));
             UpdateMapConfig();
         }
         
@@ -240,7 +240,7 @@ namespace MCGalaxy.Games
                 int i = rnd.Next(0, transfers.Count);
                 Player pl = transfers[i];
                 
-                pl.Message("Going to the next map - &a" + Map.MapName);
+                pl.Message(Locale.Get("game.rounds.going_next_map", pl), Map.MapName);
                 PlayerActions.ChangeMap(pl, Map);
                 transfers.RemoveAt(i);
             }
@@ -280,7 +280,7 @@ namespace MCGalaxy.Games
             // in case players left game partway through
             foreach (Player pl in players) { SaveStats(pl); }
             
-            if (Map != null) Map.Message(GameName + " &Sgame ended");
+            if (Map != null) Map.Message(string.Format(Locale.Get("game.rounds.game_ended"), GameName));
             Logger.Log(LogType.GameActivity, "[{0}] Game ended", GameName);
             if (Picker != null) Picker.Clear();
             

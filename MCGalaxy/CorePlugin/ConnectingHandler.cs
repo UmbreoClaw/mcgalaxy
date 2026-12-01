@@ -28,7 +28,7 @@ namespace MCGalaxy.Core {
         
         static bool HandleConnectingCore(Player p, string mppass) {
             if (!LoginAuthenticator.VerifyLogin(p, mppass)) {
-                p.Leave(null, "Login failed! Close the game and sign in again.", true); return false;
+                p.Leave(null, Locale.Get("core.login_failed", p), true); return false;
             }
             if (!CheckTempban(p)) return false;
 
@@ -59,7 +59,7 @@ namespace MCGalaxy.Core {
                     reason = reason.Length == 0 ? "" :" (" + reason + ")";
                     string delta = (expiry - DateTime.UtcNow).Shorten(true);
                     
-                    p.Kick(null, "Banned by " + banner + " for another " + delta + reason, true);
+                    p.Kick(null, string.Format(Locale.Get("core.tempbanned_kick", p), banner, delta, reason), true);
                     return false;
                 }
             } catch { } // TODO log error
@@ -71,7 +71,7 @@ namespace MCGalaxy.Core {
             
             Player[] online = PlayerInfo.Online.Items;
             if (online.Length >= Server.Config.MaxPlayers && !IPUtil.IsPrivate(p.IP)) {
-                p.Leave(null, "Server full!", true); return false;
+                p.Leave(null, Locale.Get("core.server_full", p), true); return false;
             }
             if (p.Rank > LevelPermission.Guest) return true;
             
@@ -82,9 +82,9 @@ namespace MCGalaxy.Core {
             }
             if (guests < Server.Config.MaxGuests) return true;
             
-            if (Server.Config.GuestLimitNotify) Chat.MessageOps("Guest " + p.truename + " couldn't log in - too many guests.");
+            if (Server.Config.GuestLimitNotify) Chat.MessageOps(string.Format(Locale.Get("core.guest_limit_ops"), p.truename));
             Logger.Log(LogType.Warning, "Guest {0} couldn't log in - too many guests.", p.truename);
-            p.Leave(null, "Server has reached max number of guests", true);
+            p.Leave(null, Locale.Get("core.guest_limit_kick", p), true);
             return false;
         }
         
@@ -102,7 +102,7 @@ namespace MCGalaxy.Core {
             Ban.GetBanData(p.name, out banner, out reason, out time, out prevRank);
             
             if (banner != null) {
-                p.Kick(null, "Banned by " + banner + ": " + reason, true);
+                p.Kick(null, string.Format(Locale.Get("core.banned_kick", p), banner, reason), true);
             } else {
                 p.Kick(null, Server.Config.DefaultBanMessage, true);
             }

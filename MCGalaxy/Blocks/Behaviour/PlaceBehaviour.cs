@@ -67,7 +67,7 @@ namespace MCGalaxy.Blocks {
             // Use red wool to detonate c4
             BlockID held = p.BlockBindings[p.ClientHeldBlock];
             if (held == Block.Red) {
-                p.Message("Placed detonator block, delete it to detonate.");
+                p.Message(Locale.Get("blocks.c4.detonator_placed", p));
                 return C4Det(p, Block.C4Detonator, x, y, z);
             }
             
@@ -77,7 +77,7 @@ namespace MCGalaxy.Blocks {
                 p.c4circuitNumber = num;
                 
                 string detonatorName = Block.GetName(p, Block.Red);
-                p.Message("Place more blocks for more c4, then place a &c{0} &Sblock for the detonator.", 
+                p.Message(Locale.Get("blocks.c4.place_more", p), 
                                detonatorName);
             }
             

@@ -31,9 +31,9 @@ namespace MCGalaxy.Util.Imaging
                 // So don't bother logging a full error for this case
                 
                 // TODO failed to decode the image. make sure you are using the URL of the image directly, not just the webpage it is hosted on
-                p.Message("&WThere was an error trying to read the given image.");
-                p.Message("&WData is either not an image or image format is unsupported");
-                p.Message("&WThe URL may need to end with its extension (such as .jpg).");
+                p.Message(Locale.Get("image.read_error1", p));
+                p.Message(Locale.Get("image.read_error2", p));
+                p.Message(Locale.Get("image.read_error3", p));
                 return null;
             }
             
@@ -41,7 +41,7 @@ namespace MCGalaxy.Util.Imaging
                 return decoder.Decode(data);
             } catch (Exception ex) {
                 Logger.LogError("Error decoding image", ex);
-                p.Message("&WThere was an error trying to read the given image.");
+                p.Message(Locale.Get("image.read_error1", p));
                 return null;
             }
         }

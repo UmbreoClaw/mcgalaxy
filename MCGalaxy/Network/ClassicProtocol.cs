@@ -58,7 +58,7 @@ namespace MCGalaxy.Network
                 case Opcode.CpeCustomBlockSupportLevel:
                     return left < 2 ? 0 : 2; // only ever one level anyways
                 default:
-                    player.Leave("Unhandled opcode \"" + buffer[offset] + "\"!", true);
+                    player.Leave(string.Format(Locale.Get("net.unhandled_opcode", player), buffer[offset]), true);
                     return left;
             }
         }
@@ -124,7 +124,7 @@ namespace MCGalaxy.Network
 
             byte action = buffer[offset + 7];
             if (action > 1) {
-                player.Leave("Unknown block action!", true); return left;
+                player.Leave(Locale.Get("net.unknown_block_action", player), true); return left;
             }
 
             BlockID held = ReadBlock(buffer, offset + 8);
@@ -229,7 +229,7 @@ namespace MCGalaxy.Network
 
             // TODO: Classic+ client seems to use a custom protocol
             if (extVersion == 0x03110003) {
-                player.Leave("Classic+ Client is unsupported");
+                player.Leave(Locale.Get("net.classicplus_unsupported", player));
                 return size;
             }
 

@@ -45,7 +45,7 @@ namespace MCGalaxy.Bots
         public static bool Parse(Player p, PlayerBot bot, string ai) {
             string path = GetPath(ai);
             if (!File.Exists(path)) {
-                p.Message("Could not find specified AI."); return false;
+                p.Message(Locale.Get("bot.ai_not_found", p)); return false;
             }
             
             bool readAnyLines;
@@ -54,14 +54,14 @@ namespace MCGalaxy.Bots
                 try {
                     readAnyLines = ProcessLines(bot, r, ai);
                 } catch (Exception ex) {
-                    p.Message("AI file corrupt.");
+                    p.Message(Locale.Get("bot.ai_corrupt", p));
                     Logger.LogError("reading bot AI", ex);
                     return false;
                 }
             }
             
             if (!readAnyLines) {
-                p.Message("No instructions in the AI.");
+                p.Message(Locale.Get("bot.ai_empty", p));
                 return false;
             }
             return true;
@@ -106,7 +106,7 @@ namespace MCGalaxy.Bots
 
                 BotInstruction ins = BotInstruction.Find(cmd);
                 if (ins == null) {
-                    p.Message("Could not find instruction \"" + cmd + "\""); return null;
+                    p.Message(Locale.Get("bot.instruction_not_found", p), cmd); return null;
                 }
                 
                 CommandExtraPerms killPerms = CommandExtraPerms.Find("BotSet", 1);
@@ -118,7 +118,7 @@ namespace MCGalaxy.Bots
                 try {
                     ins.Output(p, args, w);
                 } catch {
-                    p.Message("Invalid arguments given for instruction " + ins.Name);
+                    p.Message(Locale.Get("bot.instruction_bad_args", p), ins.Name);
                     return null;
                 }
                 return ins.Name;

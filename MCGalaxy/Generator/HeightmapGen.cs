@@ -33,7 +33,7 @@ namespace MCGalaxy.Generator
             args.ArgParser = (arg) => { url = arg; return true; };
             
             if (!args.ParseArgs(p)) return false;
-            if (url == null) { p.Message("You need to provide a url for the image."); return false; }
+            if (url == null) { p.Message(Locale.Get("mapgen.heightmap_need_url", p)); return false; }
             MapGenBiome biome = MapGenBiome.Get(args.Biome);
             
             byte[] data = HttpUtil.DownloadImage(url, p);
@@ -49,9 +49,9 @@ namespace MCGalaxy.Generator
             bool resized = bmp.Width != lvlWidth || bmp.Height != lvlLength;
             
             if (resized) {
-                p.Message("&cHeightmap size ({0}x{1}) does not match Width x Length ({2}x{3}) of the level",
+                p.Message(Locale.Get("mapgen.heightmap_size_mismatch", p),
                           bmp.Width, bmp.Height, lvlWidth, lvlLength);
-                p.Message("&cAs such, the map may not look accurate.");
+                p.Message(Locale.Get("mapgen.heightmap_inaccurate", p));
             }
             
             byte[] hmap = resized ? ResizeHeightmap(bmp, lvlWidth, lvlLength)

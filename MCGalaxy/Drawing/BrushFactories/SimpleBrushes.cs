@@ -27,11 +27,11 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Normal"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [block]",
-            "&HDraws using the specified block.",
-            "&H  If [block] is not given, your currently held block is used.",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.normal.help1"),
+                Locale.Get("drawop.brush.normal.help2"),
+                Locale.Get("drawop.brush.normal.help3"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             Player p = args.Player;
@@ -59,12 +59,12 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Checkered"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [block1] [block2] <block3>..",
-            "&HDraws an alternating pattern of blocks.",
-            "&H  If [block1] is not given, your currently held block is used.",
-            "&H  If [block2] is not given, skip block is used.",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.checkered.help1"),
+                Locale.Get("drawop.brush.checkered.help2"),
+                Locale.Get("drawop.brush.checkered.help3"),
+                Locale.Get("drawop.brush.checkered.help4"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             Player p = args.Player;
@@ -94,12 +94,12 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Grid"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [grid block]/<size> [cell block]/<size> <border>",
-            "&HDraws an gridline pattern of blocks.",
-            "&H  If a <size> is not given, a size of 1 is assumed.",
-            "&H  If <border> block is not given, skip block is used.",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.grid.help1"),
+                Locale.Get("drawop.brush.grid.help2"),
+                Locale.Get("drawop.brush.grid.help3"),
+                Locale.Get("drawop.brush.grid.help4"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             List<BlockID> toAffect;
@@ -118,19 +118,19 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Paste"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: none",
-            "&HDraws by pasting blocks from current &T/Copy.",
-            "&TArguments: [block1] [block2]..",
-            "&HDraws by pasting only the given blocks from current &T/Copy.",
-            "&TArguments: not [block1] [block2]..",
-            "&HDraws by pasting blocks from current &T/Copy, &Sexcept for the given blocks.",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.paste.help1"),
+                Locale.Get("drawop.brush.paste.help2"),
+                Locale.Get("drawop.brush.paste.help3"),
+                Locale.Get("drawop.brush.paste.help4"),
+                Locale.Get("drawop.brush.paste.help5"),
+                Locale.Get("drawop.brush.paste.help6"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             CopyState cState = args.Player.CurrentCopy;
             if (cState == null) {
-                args.Player.Message("You haven't copied anything yet");
+                args.Player.Message(Locale.Get("copy.not_copied_yet", args.Player));
                 return null;
             }
             
@@ -155,12 +155,12 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Striped"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [block1] [block2]",
-            "&HDraws a diagonally-alternating pattern of block1 and block2.",
-            "&H   If block1 is not given, the currently held block is used.",
-            "&H   If block2 is not given, air is used.",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.striped.help1"),
+                Locale.Get("drawop.brush.striped.help2"),
+                Locale.Get("drawop.brush.striped.help3"),
+                Locale.Get("drawop.brush.striped.help4"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             Player p = args.Player;
@@ -187,11 +187,11 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "Rainbow"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: none or 'random'",
-            "&HIf no arguments are given, draws a diagonally repeating rainbow",
-            "&HIf 'random' is given, draws by randomly selecting blocks from the rainbow pattern.",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.rainbow.help1"),
+                Locale.Get("drawop.brush.rainbow.help2"),
+                Locale.Get("drawop.brush.rainbow.help3"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             if (args.Message.CaselessEq("random")) 
@@ -205,11 +205,11 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "BWRainbow"; } }
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: none or 'random'",
-            "&HIf no arguments are given, draws a diagonally repeating black-white rainbow",
-            "&HIf 'random' is given, draws by randomly selecting blocks from the rainbow pattern.",
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.bwrainbow.help1"),
+                Locale.Get("drawop.brush.bwrainbow.help2"),
+                Locale.Get("drawop.brush.bwrainbow.help3"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) { 
             if (args.Message.CaselessEq("random")) 

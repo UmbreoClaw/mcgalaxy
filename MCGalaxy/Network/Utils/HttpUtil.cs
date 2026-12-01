@@ -118,7 +118,7 @@ namespace MCGalaxy.Network {
             }
 
             if (skin.Length > NetUtils.StringSize) {
-                p.Message("&WThe skin must be " + NetUtils.StringSize + " characters or less.");
+                p.Message(Locale.Get("net.skin_too_long", p), NetUtils.StringSize);
                 return null;
             }
             return skin;
@@ -158,7 +158,7 @@ namespace MCGalaxy.Network {
             FilterURL(ref url);
             
             if (!Uri.TryCreate(url, UriKind.Absolute, out uri)) {
-                p.Message("&W{0} is not a valid URL.", url); return null;
+                p.Message(Locale.Get("net.invalid_url", p), url); return null;
             }
             return uri;
         }
@@ -172,8 +172,7 @@ namespace MCGalaxy.Network {
             string scheme = uri.Scheme;
             if (scheme.CaselessEq("http") || scheme.CaselessEq("https")) return true;
             
-            p.Message("&WOnly http:// or https:// urls are supported, " +
-                      "{0} is a {1}:// url", url, scheme);
+            p.Message(Locale.Get("net.only_http", p), url, scheme);
             return false;
         }
         
@@ -188,10 +187,10 @@ namespace MCGalaxy.Network {
             byte[] data = null;
             try {
                 using (WebClient client = CreateWebClient()) {
-                    p.Message("Downloading file from: &f" + url);
+                    p.Message(Locale.Get("net.downloading", p), url);
                     data = client.DownloadData(uri);
                 }
-                p.Message("Finished downloading.");
+                p.Message(Locale.Get("net.download_finished", p));
             } catch (Exception ex) {                
                 string msg = DescribeError(ex);
                 
@@ -205,7 +204,8 @@ namespace MCGalaxy.Network {
                     Logger.Log(LogType.Warning, "Error downloading " + logMsg);
                 }
                 
-                p.Message("&WFailed to download {0}&f{1}", msg, url);
+                // msg always ends with "from "
+                p.Message(Locale.Get("net.download_failed", p), msg.Substring(0, msg.Length - 5), url);
                 return null;
             }
             return data;
@@ -216,7 +216,7 @@ namespace MCGalaxy.Network {
             if (uri == null) return null;
             
             byte[] data = DownloadData(p, url, uri);
-            if (data == null) p.Message("&WThe url may need to end with its extension (such as .jpg).");
+            if (data == null) p.Message(Locale.Get("net.url_needs_extension", p));
             return data;
         }
         

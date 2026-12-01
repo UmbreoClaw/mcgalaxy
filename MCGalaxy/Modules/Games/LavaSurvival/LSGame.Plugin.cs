@@ -80,7 +80,7 @@ namespace MCGalaxy.Modules.Games.LS
             if (p.level != Map || !(placing || p.painting)) return;
             
             if (Config.SpawnProtection && NearLavaSpawn(x, y, z)) {
-                p.Message("You can't place blocks so close to the {0} spawn", FloodBlockName());
+                p.Message(Locale.Get("ls.near_spawn", p), FloodBlockName(p));
                 p.RevertBlock(x, y, z);
                 cancel = true; return;
             }
@@ -99,7 +99,7 @@ namespace MCGalaxy.Modules.Games.LS
         bool TryPlaceBlock(Player p, ref int blocksLeft, string type, 
                            BlockID block, ushort x, ushort y, ushort z) {
             if (!p.Game.Referee && blocksLeft <= 0) {
-                p.Message("You have no {0} left", type);
+                p.Message(Locale.Get("ls.no_blocks_left", p), type);
                 p.RevertBlock(x, y, z);
                 return false;
             }
@@ -110,7 +110,7 @@ namespace MCGalaxy.Modules.Games.LS
             
             blocksLeft--;
             if ((blocksLeft % 10) == 0 || blocksLeft <= 10) {
-                p.Message("{0} left: &4{1}", type, blocksLeft);
+                p.Message(Locale.Get("ls.blocks_left", p), type, blocksLeft);
             }
             return true;
         }

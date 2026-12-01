@@ -58,7 +58,7 @@ namespace MCGalaxy.Core {
                 Chat.Message(ChatScope.Global, e.FormatMessage(targetNick, chatAction),
                              null, null, true);
             } else {
-                Chat.Message(ChatScope.Perms, "To Ops: " + e.FormatMessage(targetNick, chatAction),
+                Chat.Message(ChatScope.Perms, Locale.Get("core.modaction.to_ops") + e.FormatMessage(targetNick, chatAction),
             	             Chat.OpchatPerms, null, true);
             }
 
@@ -74,7 +74,7 @@ namespace MCGalaxy.Core {
         static void DoFreeze(ModAction e) {
             Player who = PlayerInfo.FindExact(e.Target);
             if (who != null) who.frozen = true;
-            LogAction(e, who, "&bfrozen");
+            LogAction(e, who, Locale.Get("core.modaction.frozen"), "&bfrozen");
 
             Server.frozen.Update(e.Target, FormatModTaskData(e));
             ModerationTasks.FreezeCalcNextRun();
@@ -84,7 +84,7 @@ namespace MCGalaxy.Core {
         static void DoUnfreeze(ModAction e) {
             Player who = PlayerInfo.FindExact(e.Target);
             if (who != null) who.frozen = false;
-            LogAction(e, who, "&adefrosted");
+            LogAction(e, who, Locale.Get("core.modaction.defrosted"), "&adefrosted");
             
             Server.frozen.Remove(e.Target);
             ModerationTasks.FreezeCalcNextRun();
@@ -95,7 +95,7 @@ namespace MCGalaxy.Core {
         static void DoMute(ModAction e) {
             Player who = PlayerInfo.FindExact(e.Target);
             if (who != null) who.muted = true;
-            LogAction(e, who, "&8muted");
+            LogAction(e, who, Locale.Get("core.modaction.muted"), "&8muted");
             
             Server.muted.Update(e.Target, FormatModTaskData(e));
             ModerationTasks.MuteCalcNextRun();
@@ -105,7 +105,7 @@ namespace MCGalaxy.Core {
         static void DoUnmute(ModAction e) {
             Player who = PlayerInfo.FindExact(e.Target);
             if (who != null) who.muted = false;
-            LogAction(e, who, "&aun-muted");
+            LogAction(e, who, Locale.Get("core.modaction.unmuted"), "&aun-muted");
             
             Server.muted.Remove(e.Target);
             ModerationTasks.MuteCalcNextRun();
@@ -115,7 +115,7 @@ namespace MCGalaxy.Core {
         
         static void DoBan(ModAction e) {
             Player who = PlayerInfo.FindExact(e.Target);
-            LogAction(e, who, "&8banned");
+            LogAction(e, who, Locale.Get("core.modaction.banned"), "&8banned");
             
             if (e.Duration.Ticks != 0) {
                 DateTime end = DateTime.UtcNow.Add(e.Duration);
@@ -124,7 +124,7 @@ namespace MCGalaxy.Core {
                 Server.tempBans.Update(e.Target, data);
                 Server.tempBans.Save();
 
-                if (who != null) who.Kick("Banned for " + e.Duration.Shorten(true) + "." + e.ReasonSuffixed);
+                if (who != null) who.Kick(string.Format(Locale.Get("core.tempban_kick", who), e.Duration.Shorten(true), e.ReasonSuffixed));
             } else {
                 Ban.DeleteBan(e.Target);
                 Ban.BanPlayer(e.Actor, e.Target, e.Reason, !e.Announce, e.TargetGroup.Name);
@@ -132,15 +132,15 @@ namespace MCGalaxy.Core {
                 
                 if (who != null) {
                     string msg = e.Reason.Length == 0 ? Server.Config.DefaultBanMessage : e.Reason;
-                    who.Kick("Banned by " + e.Actor.ColoredName + ": &S" + msg,
-                             "Banned by " + e.Actor.ColoredName + ": &f" + msg);
+                    who.Kick(string.Format(Locale.Get("core.ban_kick_chat"), e.Actor.ColoredName, msg),
+                             string.Format(Locale.Get("core.ban_kick", who), e.Actor.ColoredName, msg));
                 }
             }
         }
         
         static void DoUnban(ModAction e) {
             Player who = PlayerInfo.FindExact(e.Target);
-            LogAction(e, who, "&8unbanned");
+            LogAction(e, who, Locale.Get("core.modaction.unbanned"), "&8unbanned");
             
             if (Server.tempBans.Remove(e.Target)) {
                 Server.tempBans.Save();
@@ -153,14 +153,14 @@ namespace MCGalaxy.Core {
             
             string ip = PlayerDB.FindIP(e.Target);
             if (ip != null && Server.bannedIP.Contains(ip)) {
-                e.Actor.Message("NOTE: {0} IP is still banned.", Pronouns.GetFor(e.Target)[0].Object);
+                e.Actor.Message(Locale.Get("core.ip_still_banned", e.Actor), Pronouns.GetFor(e.Target)[0].Object);
             }
         }
         
         
         static void LogIPAction(ModAction e, string type) {
             ItemPerms perms = CommandExtraPerms.Find("WhoIs", 1);
-            Chat.Message(ChatScope.Global, e.FormatMessage("An IP", type), perms,
+            Chat.Message(ChatScope.Global, e.FormatMessage(Locale.Get("core.modaction.an_ip"), type), perms,
                          FilterNotItemPerms, true);
             Chat.Message(ChatScope.Global, e.FormatMessage(e.Target, type), perms,
                          Chat.FilterPerms, true);
@@ -171,7 +171,7 @@ namespace MCGalaxy.Core {
         }
         
         static void DoBanIP(ModAction e) {
-            LogIPAction(e, "&8IP banned");
+            LogIPAction(e, Locale.Get("core.modaction.ip_banned"));
             Logger.Log(LogType.UserActivity, "IP-BANNED: {0} by {1}.{2}", 
                        e.Target, e.Actor.name, e.ReasonSuffixed);
             Server.bannedIP.Update(e.Target, e.Reason);
@@ -179,7 +179,7 @@ namespace MCGalaxy.Core {
         }
         
         static void DoUnbanIP(ModAction e) {
-            LogIPAction(e, "&8IP unbanned");
+            LogIPAction(e, Locale.Get("core.modaction.ip_unbanned"));
             Logger.Log(LogType.UserActivity, "IP-UNBANNED: {0} by {1}.", 
                        e.Target, e.Actor.name);
             Server.bannedIP.Remove(e.Target);
@@ -190,23 +190,23 @@ namespace MCGalaxy.Core {
         static void DoWarn(ModAction e) {
             Player who = PlayerInfo.FindExact(e.Target);
             if (who != null) {
-                LogAction(e, who, "&ewarned");
+                LogAction(e, who, Locale.Get("core.modaction.warned"), "&ewarned");
                 if (who.warn == 0) {
-                    who.Message("Do it again twice and you will get kicked!");
+                    who.Message(Locale.Get("core.warn_two_left", who));
                 } else if (who.warn == 1) {
-                    who.Message("Do it one more time and you will get kicked!");
+                    who.Message(Locale.Get("core.warn_one_left", who));
                 } else if (who.warn == 2) {
-                    Chat.MessageGlobal("{0} &Swas warn-kicked by {1}", who.ColoredName, e.Actor.ColoredName);
-                    string chatMsg = "by " + e.Actor.ColoredName + "&S: " + e.Reason;
-                    string kickMsg = "Kicked by " + e.Actor.ColoredName + ": &f" + e.Reason;
+                    Chat.MessageGlobal(Locale.Get("core.warn_kicked"), who.ColoredName, e.Actor.ColoredName);
+                    string chatMsg = string.Format(Locale.Get("core.warn_kick_chat"), e.Actor.ColoredName, e.Reason);
+                    string kickMsg = string.Format(Locale.Get("core.warn_kick", who), e.Actor.ColoredName, e.Reason);
                     who.Kick(chatMsg, kickMsg);
                 }
                 who.warn++;
             } else {
                 if (!Server.Config.LogNotes) {
-                    e.Actor.Message("Notes logging must be enabled to warn offline players."); return;
+                    e.Actor.Message(Locale.Get("core.notes_needed_warn", e.Actor)); return;
                 }
-                LogAction(e, who, "&ewarned");
+                LogAction(e, who, Locale.Get("core.modaction.warned"), "&ewarned");
             }
         }
         
@@ -267,12 +267,12 @@ namespace MCGalaxy.Core {
 
         static void DoNote(ModAction e) {
             if (!Server.Config.LogNotes) {
-                e.Actor.Message("Notes logging must be enabled to note players."); return;
+                e.Actor.Message(Locale.Get("notes.logging_required", e.Actor)); return;
             }
 
             // No null checking because LogAction who parameter isn't used
             Player who = PlayerInfo.FindExact(e.Target);
-            LogAction(e, who, "&egiven a note");
+            LogAction(e, who, Locale.Get("core.modaction.noted"), "&egiven a note");
         }
     }
 }

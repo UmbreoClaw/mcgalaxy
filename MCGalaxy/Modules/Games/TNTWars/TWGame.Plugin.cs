@@ -68,8 +68,8 @@ namespace MCGalaxy.Modules.Games.TW
             message = message.Substring(1);
             
             // "To Team &c-" + ColoredName + "&c- &S" + message);
-            string prefix = team.Color + " - to " + team.Name;
-            Chat.MessageChat(ChatScope.Level, p, prefix + " - λNICK: &f" + message,
+            string prefix = string.Format(Locale.Get("games.team_chat_prefix"), team.Color, team.Name);
+            Chat.MessageChat(ChatScope.Level, p, prefix + message,
                              Map, (pl, arg) => pl.Game.Referee || TeamOf(pl) == team);
             p.cancelchat = true;
         }
@@ -98,11 +98,11 @@ namespace MCGalaxy.Modules.Games.TW
             TWTeam team = TeamOf(p);
             
             if (p.Game.Referee) {
-                tabGroup = "&2Referees";
+                tabGroup = Locale.Get("games.tab_referees", dst);
             } else if (team != null) {
-                tabGroup = team.ColoredName + " team";
+                tabGroup = string.Format(Locale.Get("games.tab_team", dst), team.ColoredName);
             } else {
-                tabGroup = "&7Spectators";
+                tabGroup = Locale.Get("games.tab_spectators", dst);
             }
         }
         

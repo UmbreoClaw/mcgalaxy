@@ -138,8 +138,8 @@ namespace MCGalaxy {
 
             if (!SetEnum(p, lightingMode, area, "lighting mode", Packet.LightingMode.None, ref cfg.LightingMode)) return;
             cfg.LightingModeLocked = locked;
-            if (locked) p.Message("Lighting mode for {0}&S was %clocked%S. Players will not be able to change lighting mode while inside.", area);
-            if (!p.Supports(CpeExt.LightingMode)) p.Message("&WNote: Your client does not support lighting modes, so you will see no changes.");
+            if (locked) p.Message(Locale.Get("level.env.lighting_locked", p), area);
+            if (!p.Supports(CpeExt.LightingMode)) p.Message(Locale.Get("level.env.lighting_unsupported", p));
         }
 
         static void SetCloudsSpeed(Player p, string area, EnvConfig cfg, string value) {
@@ -167,7 +167,7 @@ namespace MCGalaxy {
         static void SetWeather(Player p, string area, EnvConfig cfg, string value) {
             int weather;
             if (IsResetString(value)) {
-                p.Message("Reset weather for {0} &Sto 0 (Sun)", area);
+                p.Message(Locale.Get("level.env.weather_reset", p), area);
                 weather = EnvConfig.ENV_USE_DEFAULT;
             } else {
                 if (NumberUtils.TryParseInt32(value, out weather)) {
@@ -177,47 +177,47 @@ namespace MCGalaxy {
                 }
                 
                 if (weather < 0 || weather > 2) {
-                    p.Message("Weather can be either sun, rain, or snow."); return;
+                    p.Message(Locale.Get("level.env.weather_invalid", p)); return;
                 }
-                string type = weather == 0 ? "&SSun" : (weather == 1 ? "&1Rain" : "&fSnow");
-                p.Message("Set weather for {0} &Sto {1} ({2}&S)", area, weather, type);
+                string type = Locale.Get(weather == 0 ? "level.env.weather_sun" : (weather == 1 ? "level.env.weather_rain" : "level.env.weather_snow"), p);
+                p.Message(Locale.Get("level.env.weather_set", p), area, weather, type);
             }
             cfg.Weather = weather;
         }
         
         static void SetSmoothFog(Player p, string area, EnvConfig cfg, string value) {
             if (IsResetString(value)) {
-                p.Message("Reset smooth fog for {0} &Sto &cOFF", area);
+                p.Message(Locale.Get("level.env.smoothfog_reset", p), area);
                 cfg.ExpFog = EnvConfig.ENV_USE_DEFAULT;
             } else {
                 bool enabled = false;
                 if (!CommandParser.GetBool(p, value, ref enabled)) return;
                 
                 cfg.ExpFog = enabled ? 1 : 0;
-                p.Message("Set smooth fog for {0} &Sto {1}", area, enabled ? "&aON" : "&cOFF");
+                p.Message(Locale.Get("level.env.smoothfog_set", p), area, enabled ? "&aON" : "&cOFF");
             }
         }
         
         static void SetBlock(Player p, string input, string area, string type, ref BlockID target) {
             if (IsResetString(input)) {
-                p.Message("Reset {0} for {1} &Sto normal", type, area);
+                p.Message(Locale.Get("level.env.reset", p), type, area);
                 target = Block.Invalid;
             } else {
                 BlockID block;
                 if (!CommandParser.GetBlock(p, input, out block)) return;
                 if (Block.IsPhysicsType(block)) {
-                    p.Message("&WCannot use physics block ids for &T/env"); return;
+                    p.Message(Locale.Get("level.env.physics_block", p)); return;
                 }
                 
                 string name = Block.GetName(p, block);
                 target = block;
-                p.Message("Set {0} for {1} &Sto {2}", type, area, name);
+                p.Message(Locale.Get("level.env.set", p), type, area, name);
             }
         }
         
         static void SetInt(Player p, string input, string area, string type, ref int target) {
             if (IsResetString(input)) {
-                p.Message("Reset {0} for {1} &Sto normal", type, area);
+                p.Message(Locale.Get("level.env.reset", p), type, area);
                 target = EnvConfig.ENV_USE_DEFAULT;
             } else {
                 int value = 0;
@@ -225,44 +225,44 @@ namespace MCGalaxy {
                                           short.MinValue, short.MaxValue)) return;
                 
                 target = (short)value;
-                p.Message("Set {0} for {1} &Sto {2}", type, area, value);
+                p.Message(Locale.Get("level.env.set", p), type, area, value);
             }
         }
         
         static void SetFloat(Player p, string input, string area, int scale, string type, ref int target, int min, int max) {
             if (IsResetString(input)) {
-                p.Message("Reset {0} for {1} &Sto normal", type, area);
+                p.Message(Locale.Get("level.env.reset", p), type, area);
                 target = EnvConfig.ENV_USE_DEFAULT;
             } else {
                 float value = 0, minF = (float)min / scale, maxF = (float)max / scale;
                 if (!CommandParser.GetReal(p, input, type, ref value, minF, maxF)) return;
 
                 target = (int)(value * scale);
-                p.Message("Set {0} for {1} &Sto {2}", type, area, value.ToString("F4"));
+                p.Message(Locale.Get("level.env.set", p), type, area, value.ToString("F4"));
             }
         }
         
         static void SetColor(Player p, string input, string area, string variable, ref string target) {
             if (IsResetString(input)) {
-                p.Message("Reset {0} for {1} &Sto normal", variable, area);
+                p.Message(Locale.Get("level.env.reset", p), variable, area);
                 target = "";
             } else {
                 ColorDesc rgb = default(ColorDesc);
                 if (!CommandParser.GetHex(p, input, ref rgb)) return;
                 
-                p.Message("Set {0} for {1} &Sto #{2}", variable, area, input);
+                p.Message(Locale.Get("level.env.set_color", p), variable, area, input);
                 target = Utils.Hex(rgb.R, rgb.G, rgb.B);
             }
         }
 
         static bool SetEnum<T>(Player p, string input, string area, string variable, T resetValue, ref T target) where T : struct {
             if (IsResetString(input)) {
-                p.Message("Reset {0} for {1} &Sto normal", variable, area);
+                p.Message(Locale.Get("level.env.reset", p), variable, area);
                 target = resetValue;
                 return true;
             } else {
                 if (!CommandParser.GetEnum(p, input, variable, ref target)) return false;
-                p.Message("Set {0} for {1} &Sto {2}", variable, area, target.ToString());
+                p.Message(Locale.Get("level.env.set", p), variable, area, target.ToString());
                 return true;
             }
         }

@@ -94,13 +94,13 @@ namespace MCGalaxy
         public static bool IsValidName(Player p, string name, string type, string alphabet) {
             if (name.Length > 0 && name.ContainsAllIn(alphabet)) return true;
             
-            p.Message("\"{0}\" is not a valid {1} name.", name, type);
+            p.Message(Locale.Get("util.invalid_name", p), name, type);
             return false;
         }
         
         public static bool ValidMapName(Player p, string name) {
             if (LevelInfo.ValidName(name)) return true;
-            p.Message("\"{0}\" is not a valid level name.", name);
+            p.Message(Locale.Get("util.invalid_level_name", p), name);
             return false;
         }
         
@@ -110,22 +110,22 @@ namespace MCGalaxy
         /// <remarks> If the input is invalid, messages the player the reason why </remarks>
         public static bool ValidFilename(Player p, string name) {
             if (string.IsNullOrEmpty(name)) {
-                p.Message("&WFilename cannot be empty"); 
+                p.Message(Locale.Get("util.filename_empty", p)); 
                 return false;
             }
             
             if (name.IndexOfAny(DIR_SEPARATORS) >= 0) {
-                p.Message("&W\"{0}\" includes a directory separator (/, : or \\), which is not allowed", name);
+                p.Message(Locale.Get("util.filename_dir_sep", p), name);
                 return false;
             }
 
             if (name.IndexOfAny(PATH_INVALID) >= 0) {
-                p.Message("&W\"{0}\" includes a prohibited character (<, >, |, \", *, or ?)", name);
+                p.Message(Locale.Get("util.filename_bad_char", p), name);
                 return false;
             }
 
             if (name.ContainsAllIn(".")) {
-                p.Message("&W\"{0}\" cannot consist entirely of dot characters", name);
+                p.Message(Locale.Get("util.filename_all_dots", p), name);
                 return false;
             }
 

@@ -57,7 +57,7 @@ namespace MCGalaxy.Drawing.Transforms {
         }
         
         public static void List(Player p) {
-            p.Message("&HAvailable transforms: &f" + Transforms.Join(t => t.Name));
+            p.Message(Locale.Get("drawop.transforms_available", p), Transforms.Join(t => t.Name));
         }
     }
 }

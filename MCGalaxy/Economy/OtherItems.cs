@@ -32,20 +32,19 @@ namespace MCGalaxy.Eco
         
         public override void OnPurchase(Player p, string args) {
             if (DateTime.UtcNow < p.NextEat) {
-                p.Message("You're still full - you need to wait at least " +
-                          "10 seconds between snacks."); return;
+                p.Message(Locale.Get("economy.snack.still_full", p)); return;
             }          
 
             if (!CheckPrice(p)) return;
             TextFile eatFile = TextFile.Files["Eat"];
             eatFile.EnsureExists();
-            if (!p.CheckCanSpeak("eat a snack")) return;
+            if (!p.CheckCanSpeak(Locale.Get("economy.snack.action", p))) return;
             
             string[] lines = eatFile.GetText();
             List<string> actions = new List<string>(lines.Length);
             foreach (string line in lines) { if (!line.StartsWith("//")) actions.Add(line); }
 
-            string action = "ate some food.";
+            string action = Locale.Get("economy.snack.default_action");
 
             if (actions.Count > 0) {
                 action = actions[new Random().Next(actions.Count)];

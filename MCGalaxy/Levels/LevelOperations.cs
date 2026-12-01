@@ -36,11 +36,11 @@ namespace MCGalaxy
             string name = cfg.Color + map;
             
             if (!Directory.Exists(root)) {
-                p.Message(name + " &Shas no backups yet"); return;
+                p.Message(Locale.Get("level.backups.none", p), name); return;
             }
 
             string[] backups = Directory.GetDirectories(root);
-            p.Message(name + " &Shas &b" + backups.Length + " &Sbackups");
+            p.Message(Locale.Get("level.backups.count", p), name, backups.Length);
             int count = 0;
             StringBuilder custom = new StringBuilder();
 
@@ -55,7 +55,7 @@ namespace MCGalaxy
             }
 
             if (count == 0) return;
-            p.Message("&b" + count + " &Sof these are custom-named restores:");
+            p.Message(Locale.Get("level.backups.custom", p), count);
             p.Message(custom.ToString(2, custom.Length - 2));
         }
         
@@ -67,23 +67,23 @@ namespace MCGalaxy
             
             TimeSpan delta = lvl.lastBackup - DateTime.UtcNow;
             if (delta.TotalSeconds >= 0) {
-                p.Message("You must wait another {0} to backup {1} &Sagain",
+                p.Message(Locale.Get("level.backups.wait", p),
                           delta.Shorten(true, true), lvl.ColoredName);
                 return false;
             }
             lvl.lastBackup = DateTime.UtcNow.AddSeconds(10);
             
             if (!LevelActions.Backup(map, backup)) {
-                p.Message("&WFailed to backup {0}", lvl.ColoredName);
+                p.Message(Locale.Get("level.backups.failed", p), lvl.ColoredName);
                 return false;
             }
             
             if (auto) {
                 Logger.Log(LogType.SystemActivity, "Backup {1} saved for {0}", map, backup);
-                lvl.Message("Backup " + backup + " saved for " + lvl.ColoredName);
+                lvl.Message(string.Format(Locale.Get("level.backups.saved"), backup, lvl.ColoredName));
             } else {
                 Logger.Log(LogType.SystemActivity, "{0} had a backup created named &b{1}", map, backup);
-                lvl.Message(lvl.ColoredName + " &Shad a backup created named &b" + backup);
+                lvl.Message(string.Format(Locale.Get("level.backups.created_named"), lvl.ColoredName, backup));
             }
             return true;
         }

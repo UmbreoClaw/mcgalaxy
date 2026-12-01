@@ -94,7 +94,7 @@ namespace MCGalaxy.Tasks {
                     
                     if (p.group.AfkKicked && p.LastAction.Add(time) < DateTime.UtcNow) {
                         string afkTime = p.group.AfkKickTime.Shorten(true, true);
-                        p.Leave("Auto-kick, AFK for " + afkTime);
+                        p.Leave(string.Format(Locale.Get("server.afk_kick", p), afkTime));
                     }
                 } else {
                     DateTime lastAction = p.LastAction;
@@ -135,7 +135,7 @@ namespace MCGalaxy.Tasks {
                     if (count == 0)  {
                         string backup = lvl.Backup();
                         if (backup != null) {
-                            lvl.Message("Backup " + backup + " saved.");
+                            lvl.Message(string.Format(Locale.Get("server.level_backup_saved"), backup));
                             Logger.Log(LogType.BackgroundActivity, "Backup {0} saved for {1}", backup, lvl.name);
                         }
                     }

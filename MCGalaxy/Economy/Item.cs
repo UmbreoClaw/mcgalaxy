@@ -75,10 +75,10 @@ namespace MCGalaxy.Eco
         
         /// <summary> Called when the player does /eco help [item name] </summary>
         protected internal virtual void OnSetupHelp(Player p) {
-            p.Message("&T/Eco {0} enable/disable", Name.ToLower());
-            p.Message("&HEnables/disables purchasing this item.");
-            p.Message("&T/Eco {0} purchaserank [rank]", Name.ToLower());
-            p.Message("&HSets the lowest rank which can purchase this item.");
+            p.Message(Locale.Get("economy.item.help_enable", p), Name.ToLower());
+            p.Message(Locale.Get("economy.item.help_enable2", p));
+            p.Message(Locale.Get("economy.item.help_rank", p), Name.ToLower());
+            p.Message(Locale.Get("economy.item.help_rank2", p));
         }
 
         /// <summary> Called when the player does /store </summary>
@@ -92,18 +92,18 @@ namespace MCGalaxy.Eco
         internal void Setup(Player p, string[] args) {
             string cmd = args[1];
             if (cmd.CaselessEq("enable")) {
-                p.Message("&aThe {0} item is now enabled.", Name);
+                p.Message(Locale.Get("economy.item.now_enabled", p), Name);
                 Enabled = true;
             } else if (cmd.CaselessEq("disable")) {
-                p.Message("&aThe {0} item is now disabled.", Name);
+                p.Message(Locale.Get("economy.item.now_disabled", p), Name);
                 Enabled = false;
             } else if (cmd.CaselessStarts("purchaserank")) {
-                if (args.Length == 2) { p.Message("You need to provide a rank name."); return; }
+                if (args.Length == 2) { p.Message(Locale.Get("economy.item.need_rank", p)); return; }
                 Group grp = Matcher.FindRanks(p, args[2]);
                 if (grp == null) return;
                 
                 PurchaseRank = grp.Permission;
-                p.Message("Min purchase rank for {0} item set to {1}&S.", Name, grp.ColoredName);
+                p.Message(Locale.Get("economy.item.min_rank_set", p), Name, grp.ColoredName);
             } else {
                 OnSetup(p, args);
             }
@@ -111,7 +111,7 @@ namespace MCGalaxy.Eco
         
         protected static bool CheckPrice(Player p, int price, string item) {
             if (p.money < price) {
-                p.Message("&WYou don't have enough &3{1} &Wto buy {0}.", item, Server.Config.Currency); 
+                p.Message(Locale.Get("economy.item.not_enough", p), item, Server.Config.Currency); 
                 return false;
             }
             return true;
@@ -134,24 +134,24 @@ namespace MCGalaxy.Eco
             cfg.Add("price:" + Price);
         }
         
-        protected bool CheckPrice(Player p) { return CheckPrice(p, Price, "a " + Name); }
+        protected bool CheckPrice(Player p) { return CheckPrice(p, Price, string.Format(Locale.Get("economy.item.a_item", p), Name)); }
         
         protected internal override void OnSetup(Player p, string[] args) {
             if (args[1].CaselessEq("price")) {
                 int cost = 0;
                 if (!CommandParser.GetInt(p, args[2], "Price", ref cost)) return;
                 
-                p.Message("Changed price of {0} item to &f{1} &3{2}", Name, cost, Server.Config.Currency);
+                p.Message(Locale.Get("economy.item.price_changed", p), Name, cost, Server.Config.Currency);
                 Price = cost;
             } else {
-                p.Message("Supported actions: enable, disable, price [cost]");
+                p.Message(Locale.Get("economy.item.supported_actions", p));
             }
         }
         
         protected internal override void OnSetupHelp(Player p) {
             base.OnSetupHelp(p);
-            p.Message("&T/Eco {0} price [amount]", Name.ToLower());
-            p.Message("&HSets how many &3{0} &Hthis item costs.", Server.Config.Currency);
+            p.Message(Locale.Get("economy.item.help_price", p), Name.ToLower());
+            p.Message(Locale.Get("economy.item.help_price2", p), Server.Config.Currency);
         }
         
         protected internal override void OnStoreOverview(Player p) {
@@ -164,12 +164,12 @@ namespace MCGalaxy.Eco
         }
         
         protected internal override void OnStoreCommand(Player p) {
-            p.Message("&T/Buy {0} [value]", Name);
+            p.Message(Locale.Get("economy.item.buy_usage", p), Name);
             OutputItemInfo(p);
         }
         
         protected void OutputItemInfo(Player p) {
-            p.Message("&HCosts &a{0} {1} &Heach time the item is bought.", Price, Server.Config.Currency);
+            p.Message(Locale.Get("economy.item.costs", p), Price, Server.Config.Currency);
             List<string> shortcuts = new List<string>();
             foreach (Alias a in Alias.aliases) 
             {

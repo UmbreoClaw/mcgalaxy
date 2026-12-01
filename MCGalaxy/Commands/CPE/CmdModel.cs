@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright 2015-2024 MCGalaxy
 
     Dual-licensed under the Educational Community License, Version 2.0 and

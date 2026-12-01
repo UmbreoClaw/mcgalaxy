@@ -28,10 +28,10 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "ReplaceBrush"; } }       
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [block] [brush name] <brush args>",
-            "&HDraws by replacing existing blocks that are the given [block] with the output of the given brush"
-        };
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.replacebrush.help1"),
+                Locale.Get("drawop.brush.replacebrush.help2"),
+            }; } }
         
         public override Brush Construct(BrushArgs args) {
             BlockID include = 0;
@@ -61,10 +61,10 @@ namespace MCGalaxy.Drawing.Brushes
         public override string Name { get { return "ReplaceNotBrush"; } }        
         public override string[] Help { get { return HelpString; } }
         
-        static string[] HelpString = new string[] {
-            "&TArguments: [block] [brush name] <brush args>",
-            "&HDraws by replacing existing blocks that not the given [block] with the output of the given brush"
-        };    
+        static string[] HelpString { get { return new string[] {
+                Locale.Get("drawop.brush.replacenotbrush.help1"),
+                Locale.Get("drawop.brush.replacenotbrush.help2"),
+            }; } }    
                 
         public override Brush Construct(BrushArgs args) {
             BlockID exclude = 0;

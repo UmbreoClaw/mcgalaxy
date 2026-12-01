@@ -102,13 +102,13 @@ namespace MCGalaxy {
                         if (wait < -Config.PhysicsOverload) {
                             if (!Server.Config.PhysicsRestart) SetPhysics(0);
                             ClearPhysics();
-                            Chat.MessageGlobal("Physics shutdown on {0}", ColoredName);
+                            Chat.MessageGlobal(Locale.Get("level.physics_shutdown"), ColoredName);
                             
                             Logger.Log(LogType.Warning, "Physics shutdown on " + name);
                             OnPhysicsStateChangedEvent.Call(this, PhysicsState.Stopped);
                             wait = Config.PhysicsSpeed;
                         } else {
-                            Message("Physics warning!");
+                            Message(Locale.Get("level.physics_warning"));
                             Logger.Log(LogType.Warning, "Physics warning on " + name);
                             OnPhysicsStateChangedEvent.Call(this, PhysicsState.Warning);
                         }

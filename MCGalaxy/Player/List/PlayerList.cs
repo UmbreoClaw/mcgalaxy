@@ -92,7 +92,7 @@ namespace MCGalaxy {
         public void Output(Player p, string group, string listCmd, string modifier) {
             List<string> list = All();
             if (list.Count == 0) {
-                p.Message("There are no {0}.", group);
+                p.Message(Locale.Get("player.list.none", p), group);
             } else {
                 p.Message("{0}:", group.Capitalize());
                 Paginator.Output(p, list, (name) => p.FormatNick(name),
@@ -105,7 +105,7 @@ namespace MCGalaxy {
         public void OutputPlain(Player p, string group, string listCmd, string modifier) {
             List<string> list = All();
             if (list.Count == 0) {
-                p.Message("There are no {0}.", group);
+                p.Message(Locale.Get("player.list.none", p), group);
             } else {
                 p.Message("{0}:", group.Capitalize());
                 Paginator.Output(p, list, (name) => name,

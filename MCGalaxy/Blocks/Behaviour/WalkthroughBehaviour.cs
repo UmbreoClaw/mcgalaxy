@@ -62,7 +62,7 @@ namespace MCGalaxy.Blocks {
 
                 if (Server.Config.CheckpointsRespawnClientside) {
                     p.Session.SendSetSpawnpoint(pos, p.Rot);
-                    p.Message("Your spawnpoint was updated.");
+                    p.Message(Locale.Get("setspawn.spawnpoint_updated", p));
                 }
                 p.lastCheckpointIndex = index;
                 return true;

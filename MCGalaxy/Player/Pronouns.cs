@@ -312,7 +312,7 @@ namespace MCGalaxy {
 
             } catch (Exception e) {
                 Logger.LogError(e);
-                p.Message("&WThere was an error when saving your pronouns: &S{0}", e.Message);
+                p.Message(Locale.Get("player.pronouns_save_error", p), e.Message);
             }
         }
     }

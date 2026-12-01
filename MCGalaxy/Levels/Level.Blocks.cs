@@ -340,7 +340,7 @@ namespace MCGalaxy {
                 return Block.VisuallyEquals(old, block) ? ChangeResult.VisuallySame : ChangeResult.Modified;
             } catch (Exception e) {
                 Logger.LogError(e);
-                Chat.MessageOps(p.name + " triggered a non-fatal error on " + ColoredName + ", &Sat location: " + errorLocation);
+                Chat.MessageOps(string.Format(Locale.Get("level.block_error"), p.name, ColoredName, errorLocation));
                 Logger.Log(LogType.Warning, "{0} triggered a non-fatal error on {1}, &Sat location: {2}",
                            p.name, ColoredName, errorLocation);
                 return 0;

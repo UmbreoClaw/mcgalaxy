@@ -86,7 +86,7 @@ namespace MCGalaxy {
 
         static void SetMotd(Player p, Level lvl, string value) {
             lvl.Config.MOTD = value.Length == 0 ? "ignore" : value;
-            lvl.Message("Map's MOTD was changed to: &b" + lvl.Config.MOTD);
+            lvl.Message(string.Format(Locale.Get("level.options.motd_changed"), lvl.Config.MOTD));
             
             Player[] players = PlayerInfo.Online.Items;
             foreach (Player pl in players) 
@@ -104,7 +104,7 @@ namespace MCGalaxy {
         static void SetOwner(Player p, Level lvl, string value) {
             if (value.Length == 0) {
                 lvl.Config.RealmOwner = "";
-                p.Message("Removed realm owner for this level.");
+                p.Message(Locale.Get("level.options.realm_removed", p));
                 return;
             }
 
@@ -118,43 +118,43 @@ namespace MCGalaxy {
             }
 
             lvl.Config.RealmOwner = names.Join(","); ;
-            p.Message("Set realm owner/owners of this level to {0}.", names.Join((n) => p.FormatNick(n)));
+            p.Message(Locale.Get("level.options.realm_set", p), names.Join((n) => p.FormatNick(n)));
         }
         
         static void SetTree(Player p, Level lvl, string value) {
             if (value.Length == 0) {
-                p.Message("Reset tree type to default.");
+                p.Message(Locale.Get("level.options.tree_reset", p));
                 lvl.Config.TreeType = "fern";
                 return;
             }
             
             Tree tree = Tree.Find(value);
             if (tree == null) {
-                p.Message("Tree type {0} not found.", value);
-                p.Message("Tree types: {0}", Tree.TreeTypes.Join(t => t.Key));
+                p.Message(Locale.Get("level.options.tree_not_found", p), value);
+                p.Message(Locale.Get("level.options.tree_types", p), Tree.TreeTypes.Join(t => t.Key));
                 return;
             }
             
             lvl.Config.TreeType = value.ToLower();
-            p.Message("Set tree type that saplings grow into to {0}.", value);
+            p.Message(Locale.Get("level.options.tree_set", p), value);
         }
         
-        static void SetFinite(Player p, Level l, string v) { Toggle(p, l, ref l.Config.FiniteLiquids, "Finite mode"); }
-        static void SetAI(Player p,     Level l, string v) { Toggle(p, l, ref l.Config.AnimalHuntAI, "Animal AI"); }
-        static void SetEdge(Player p,   Level l, string v) { Toggle(p, l, ref l.Config.EdgeWater, "Edge water"); }
-        static void SetGrass(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.GrassGrow, "Growing grass"); }
-        static void SetDeath(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.SurvivalDeath, "Survival death"); }
-        static void SetKiller(Player p, Level l, string v) { Toggle(p, l, ref l.Config.KillerBlocks, "Killer blocks"); }
-        static void SetUnload(Player p, Level l, string v) { Toggle(p, l, ref l.Config.AutoUnload, "Auto unload"); }
-        static void SetGoto(Player p,   Level l, string v) { Toggle(p, l, ref l.Config.LoadOnGoto, "Load on goto"); }
-        static void SetDecay(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.LeafDecay, "Leaf decay"); }
-        static void SetFlow(Player p,   Level l, string v) { Toggle(p, l, ref l.Config.RandomFlow, "Random flow"); }
-        static void SetTrees(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.GrowTrees, "Tree growing"); }
-        static void SetBuildable(Player p, Level l, string v) { TogglePerms(p, l, ref l.Config.Buildable, "Buildable"); }
-        static void SetDeletable(Player p, Level l, string v) { TogglePerms(p, l, ref l.Config.Deletable, "Deletable"); }
+        static void SetFinite(Player p, Level l, string v) { Toggle(p, l, ref l.Config.FiniteLiquids, "level.options.label.finite_mode"); }
+        static void SetAI(Player p,     Level l, string v) { Toggle(p, l, ref l.Config.AnimalHuntAI, "level.options.label.animal_ai"); }
+        static void SetEdge(Player p,   Level l, string v) { Toggle(p, l, ref l.Config.EdgeWater, "level.options.label.edge_water"); }
+        static void SetGrass(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.GrassGrow, "level.options.label.growing_grass"); }
+        static void SetDeath(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.SurvivalDeath, "level.options.label.survival_death"); }
+        static void SetKiller(Player p, Level l, string v) { Toggle(p, l, ref l.Config.KillerBlocks, "level.options.label.killer_blocks"); }
+        static void SetUnload(Player p, Level l, string v) { Toggle(p, l, ref l.Config.AutoUnload, "level.options.label.auto_unload"); }
+        static void SetGoto(Player p,   Level l, string v) { Toggle(p, l, ref l.Config.LoadOnGoto, "level.options.label.load_on_goto"); }
+        static void SetDecay(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.LeafDecay, "level.options.label.leaf_decay"); }
+        static void SetFlow(Player p,   Level l, string v) { Toggle(p, l, ref l.Config.RandomFlow, "level.options.label.random_flow"); }
+        static void SetTrees(Player p,  Level l, string v) { Toggle(p, l, ref l.Config.GrowTrees, "level.options.label.tree_growing"); }
+        static void SetBuildable(Player p, Level l, string v) { TogglePerms(p, l, ref l.Config.Buildable, "level.options.label.buildable"); }
+        static void SetDeletable(Player p, Level l, string v) { TogglePerms(p, l, ref l.Config.Deletable, "level.options.label.deletable"); }
         
         static void SetChat(Player p, Level l, string v) {
-            Toggle(p, l, ref l.Config.ServerWideChat, "Local level only chat", true);
+            Toggle(p, l, ref l.Config.ServerWideChat, "level.options.label.local_chat", true);
             Player[] players = PlayerInfo.Online.Items;
             foreach (Player pl in players) {
                 if (pl.level == l) TabList.Update(pl, true);
@@ -162,19 +162,19 @@ namespace MCGalaxy {
         }
         
         static void SetDrawing(Player p, Level l, string v) { 
-            Toggle(p, l, ref l.Config.Drawing, "Drawing commands"); 
+            Toggle(p, l, ref l.Config.Drawing, "level.options.label.drawing_commands"); 
         }
         
         static void SetLoadDelay(Player p, Level l, string value) {
             int raw = 0;
             if (!CommandParser.GetInt(p, value, "Load delay", ref raw, 0, 2000)) return;
-            SetInt(l, raw, ref l.Config.LoadDelay, "Load delay");
+            SetInt(l, raw, ref l.Config.LoadDelay, "level.options.label.load_delay");
         }
         
         static void SetSpeed(Player p, Level l, string value) {
             int raw = 0;
             if (!CommandParser.GetInt(p, value, "Physics speed", ref raw, 10)) return;
-            SetInt(l, raw, ref l.Config.PhysicsSpeed, "Physics speed");
+            SetInt(l, raw, ref l.Config.PhysicsSpeed, "level.options.label.physics_speed");
         }
         
         static void SetOverload(Player p, Level l, string value) {
@@ -182,31 +182,31 @@ namespace MCGalaxy {
             if (!CommandParser.GetInt(p, value, "Physics overload", ref raw, 500)) return;
             
             if (p.Rank < LevelPermission.Admin && raw > 2500) {
-                p.Message("Only SuperOPs may set physics overload higher than 2500"); return;
+                p.Message(Locale.Get("level.options.overload_superop", p)); return;
             }
-            SetInt(l, raw, ref l.Config.PhysicsOverload, "Physics overload");
+            SetInt(l, raw, ref l.Config.PhysicsOverload, "level.options.label.physics_overload");
         }
         
         static void SetFall(Player p, Level l, string value) {
             int raw = 0;
             if (!CommandParser.GetInt(p, value, "Fall distance", ref raw)) return;
-            SetInt(l, raw, ref l.Config.FallHeight, "Fall distance");
+            SetInt(l, raw, ref l.Config.FallHeight, "level.options.label.fall_distance");
         }
         
         static void SetDrown(Player p, Level l, string value) {
             int raw = 0;
             if (!CommandParser.GetInt(p, value, "Drown time (in tenths of a second)", ref raw)) return;
-            SetInt(l, raw, ref l.Config.DrownTime, "Drown time (in tenths of a second)");
+            SetInt(l, raw, ref l.Config.DrownTime, "level.options.label.drown_time");
         }
         
         static void SetInt(Level lvl, int raw, ref int target, string name) {
             target = raw;
-            lvl.Message(name + ": &b" + target);
+            lvl.Message(Locale.Get(name) + ": &b" + target);
         }
         
         
         static void SetGuns(Player p, Level lvl, string value) {
-            Toggle(p, lvl, ref lvl.Config.Guns, "Guns allowed");
+            Toggle(p, lvl, ref lvl.Config.Guns, "level.options.label.guns_allowed");
             if (lvl.Config.Guns) return;
             
             Player[] players = PlayerInfo.Online.Items;
@@ -218,7 +218,7 @@ namespace MCGalaxy {
         
         static void SetAuthors(Player p, Level lvl, string value) {
             lvl.Config.Authors = value.Replace(", ", ",").Replace(" ", ",");
-            p.Message("Map authors set to: &b" + lvl.Config.Authors);
+            p.Message(Locale.Get("level.options.authors_set", p), lvl.Config.Authors);
         }
         
         static void TogglePerms(Player p, Level lvl, ref bool target, string name) {
@@ -231,8 +231,8 @@ namespace MCGalaxy {
             bool display = not ? !target : target;
             string targetStr = display ? "&aON" : "&cOFF";
             
-            lvl.Message(name + ": " + targetStr);          
-            if (p.level != lvl) p.Message(name + ": " + targetStr);
+            lvl.Message(Locale.Get(name) + ": " + targetStr);          
+            if (p.level != lvl) p.Message(Locale.Get(name, p) + ": " + targetStr);
         }
     }
 }

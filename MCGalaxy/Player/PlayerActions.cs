@@ -72,7 +72,7 @@ namespace MCGalaxy
             } else {
                 lvl = Matcher.FindLevels(p, name);
                 if (lvl == null) {
-                    p.Message("There is no level \"{0}\" loaded. Did you mean..", name);
+                    p.Message(Locale.Get("player.goto.not_loaded", p), name);
                     Command.Find("Search").Use(p, "levels " + name);
                     return false;
                 }
@@ -86,7 +86,7 @@ namespace MCGalaxy
             cfg.Load(propsPath);
             
             if (!cfg.LoadOnGoto) {
-                p.Message("Level \"{0}\" cannot be loaded using &T/Goto.", map);
+                p.Message(Locale.Get("player.goto.no_load_on_goto", p), map);
                 return false;
             }
             
@@ -99,12 +99,12 @@ namespace MCGalaxy
             Level lvl = LevelInfo.FindExact(map);
             if (lvl != null) return GotoLevel(p, lvl, true);
 
-            p.Message("Level \"{0}\" failed to be auto-loaded.", map);
+            p.Message(Locale.Get("player.goto.autoload_failed", p), map);
             return false;
         }
         
         static bool GotoLevel(Player p, Level lvl, bool autoloaded) {
-            if (p.level == lvl) { p.Message("You are already in {0}&S.", lvl.ColoredName); return false; }
+            if (p.level == lvl) { p.Message(Locale.Get("player.goto.already_in", p), lvl.ColoredName); return false; }
             
             bool canJoin = lvl.CanJoin(p);
             OnJoiningLevelEvent.Call(p, lvl, ref canJoin);

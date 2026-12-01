@@ -84,7 +84,7 @@ namespace MCGalaxy.Modules.Games.TW
         public override RoundsGameConfig GetConfig() { return Config; }
         
         protected override string WelcomeMessage {
-            get { return "&4TNT Wars &Sis running! Type &T/TW go &Sto join"; }
+            get { return Locale.Get("tw.welcome"); }
         }
         
         TWTeam Red  = new TWTeam("Red", Colors.red);
@@ -135,12 +135,12 @@ namespace MCGalaxy.Modules.Games.TW
         
         public override void OutputStatus(Player p) {
             if (Config.Mode == TWGameMode.TDM) {
-                p.Message("{0} team score: &f{1}/{2} points",
+                p.Message(Locale.Get("tw.team_score", p),
                                Red.ColoredName, Red.Score, cfg.ScoreRequired);
-                p.Message("{0} team score: &f{1}/{2} points",
+                p.Message(Locale.Get("tw.team_score", p),
                                Blue.ColoredName, Blue.Score, cfg.ScoreRequired);
             }
-            p.Message("Your score: &f{0}/{1} &Spoints, health: &f{2} &SHP",
+            p.Message(Locale.Get("tw.your_score", p),
                            Get(p).Score, cfg.ScoreRequired, Get(p).Health);
         }
 
@@ -196,10 +196,10 @@ namespace MCGalaxy.Modules.Games.TW
         
         void JoinTeam(Player p, TWTeam team) {
             team.Members.Add(p);
-            Map.Message(p.ColoredName + " &Sjoined the " + team.ColoredName + " &Steam");
+            Map.Message(string.Format(Locale.Get("games.joined_team"), p.ColoredName, team.ColoredName));
             
             p.UpdateColor(team.Color);
-            p.Message("You are now on the " + team.ColoredName + " team!");
+            p.Message(Locale.Get("games.now_on_team", p), team.ColoredName);
             TabList.Update(p, true);
         }
         
@@ -213,16 +213,15 @@ namespace MCGalaxy.Modules.Games.TW
         public void ModeTDM() {
             Config.Mode = TWGameMode.TDM;
             MessageMap(CpeMessageType.Announcement,
-                       "&4Gamemode changed to &fTeam Deathmatch");
+                       Locale.Get("tw.mode_changed_tdm_announce"));
             Player[] players = allPlayers.Items;
             
             foreach (Player pl in players) {
-                string msg = pl.ColoredName + " &Sis now on the ";
+                string name = pl.ColoredName;
                 AutoAssignTeam(pl);
                 
                 // assigning team changed colour of player
-                msg += TeamOf(pl).ColoredName + " team";
-                Map.Message(msg);
+                Map.Message(string.Format(Locale.Get("tw.player_now_on_team"), name, TeamOf(pl).ColoredName));
             }
             Config.Save();
         }
@@ -230,7 +229,7 @@ namespace MCGalaxy.Modules.Games.TW
         public void ModeFFA() {
             Config.Mode = TWGameMode.FFA;
             MessageMap(CpeMessageType.Announcement,
-                       "&4Gamemode changed to &fFree For All");
+                       Locale.Get("tw.mode_changed_ffa_announce"));
             ResetTeams();
             Config.Save();
         }
@@ -238,7 +237,7 @@ namespace MCGalaxy.Modules.Games.TW
         public void SetDifficulty(TWDifficulty diff) {
             Config.Difficulty = diff;
             MessageMap(CpeMessageType.Announcement,
-                       "&4Difficulty changed to &f" + diff);
+                       Locale.Get("tw.difficulty_changed_announce") + diff);
             Config.Save();
             
             bool teamKill = diff >= TWDifficulty.Hard;
@@ -318,7 +317,7 @@ namespace MCGalaxy.Modules.Games.TW
             if (i == 1) col = "&7";
             if (i == 2) col = "&4";
             
-            return String.Format("{0}) {2} - {1}{3} points", i + 1, col,
+            return String.Format(Locale.Get("tw.top_score_entry"), i + 1, col,
                                  p.p.ColoredName, p.Score);
         }
         
@@ -347,8 +346,7 @@ namespace MCGalaxy.Modules.Games.TW
         
         protected override string FormatStatus2(Player p) {
             TWData data = Get(p);
-            return "&aHealth: &f" + data.Health + " HP, &eScore: &f" 
-                + data.Score + "/" + cfg.ScoreRequired + " points";
+            return string.Format(Locale.Get("tw.status2", p), data.Health, data.Score, cfg.ScoreRequired);
         }
     }
 }

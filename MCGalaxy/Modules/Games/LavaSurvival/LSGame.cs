@@ -41,7 +41,7 @@ namespace MCGalaxy.Modules.Games.LS
         public override RoundsGameConfig GetConfig() { return Config; }
         
         protected override string WelcomeMessage {
-            get { return "&cLava Survival &Sis running! Type &T/LS go &Sto join"; }
+            get { return Locale.Get("ls.welcome"); }
         }
         
         bool flooded, fastMode, waterMode, layerMode, floodUp;
@@ -147,7 +147,7 @@ namespace MCGalaxy.Modules.Games.LS
         public override bool HandlesBlockchange(Player p, ushort x, ushort y, ushort z) {
             if (!IsPlayerDead(p)) return false;
             
-            p.Message("You are out of the round, and cannot build.");
+            p.Message(Locale.Get("ls.out_cannot_build", p));
             p.RevertBlock(x, y, z); 
             return true;
         }
@@ -184,8 +184,8 @@ namespace MCGalaxy.Modules.Games.LS
             return pos;
         }
         
-        string FloodBlockName() {
-            return waterMode ? "water" : "lava";
+        string FloodBlockName(Player p) {
+            return waterMode ? Locale.Get("ls.block_water", p) : Locale.Get("ls.block_lava", p);
         }
         
         
@@ -194,10 +194,10 @@ namespace MCGalaxy.Modules.Games.LS
         }
         
         public string DescribeLives(Player p) {
-            if (Config.MaxLives <= 0) return "have &ainfinite &Slives";
+            if (Config.MaxLives <= 0) return Locale.Get("ls.lives_infinite", p);
 
             int lives = Config.MaxLives - Get(p).TimesDied;
-            return lives <= 0 ? "are &4dead" : "have &a" + lives + " &Slives left";
+            return lives <= 0 ? Locale.Get("ls.lives_dead", p) : string.Format(Locale.Get("ls.lives_left", p), lives);
         }
         
         public void AddLives(Player p, int amount, bool silent) {
@@ -208,17 +208,16 @@ namespace MCGalaxy.Modules.Games.LS
             UpdateStatus1(p);
             if (silent) return;
             
-            p.Message("You " + DescribeLives(p));
+            p.Message(Locale.Get("ls.you_lives", p), DescribeLives(p));
             if (!IsPlayerDead(p)) return;
             
-            Chat.MessageFromLevel(p, "λNICK &4ran out of lives, and is out of the round!");
-            p.Message("&4You can still watch, but you cannot build.");
+            Chat.MessageFromLevel(p, Locale.Get("ls.out_of_lives"));
+            p.Message(Locale.Get("ls.can_watch", p));
             // TODO: Buy life message
         }
         
         protected override string FormatStatus1(Player p) {
-            string money = "&a" + p.money + " &S" + Server.Config.Currency;
-            return money + ", you " + DescribeLives(p);
+            return string.Format(Locale.Get("ls.status1", p), p.money, Server.Config.Currency, DescribeLives(p));
         }
     }
 }

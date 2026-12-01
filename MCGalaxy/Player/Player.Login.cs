@@ -34,13 +34,13 @@ namespace MCGalaxy
 
             // TODO move to ClassicProtocol (SetRawName)
             if (Session.ProtocolVersion > Server.VERSION_0030) {
-                Leave(null, "Unsupported protocol version " + Session.ProtocolVersion, true); return false;
+                Leave(null, string.Format(Locale.Get("player.login.bad_protocol", this), Session.ProtocolVersion), true); return false;
             }
             if (user.Length < 1 || user.Length > 16) {
-                Leave(null, "Usernames must be between 1 and 16 characters", true); return false;
+                Leave(null, Locale.Get("player.login.name_length", this), true); return false;
             }
             if (!user.ContainsAllIn(USERNAME_ALPHABET)) {
-                Leave(null, "Invalid player name", true); return false;
+                Leave(null, Locale.Get("player.login.invalid_name", this), true); return false;
             }
             
             if (Server.Config.ClassicubeAccountPlus) name += "+";

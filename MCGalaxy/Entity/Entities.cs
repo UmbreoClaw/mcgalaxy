@@ -123,13 +123,13 @@ namespace MCGalaxy
         public static void DisplayPosition(Player p, Entity src, string displayName) {
             Vec3S32 feet = src.Pos.FeetBlockCoords;
             int x = src.Pos.X, y = src.Pos.Y - Entities.CharacterHeight, z = src.Pos.Z;
-            p.Message("{0} &Sis on {1}", displayName, src.Level.ColoredName);
-            p.Message("     Block coords: &b{0} {1} {2}",
+            p.Message(Locale.Get("entity.pos.on_level", p), displayName, src.Level.ColoredName);
+            p.Message(Locale.Get("entity.pos.block_coords", p),
                       feet.X, feet.Y, feet.Z);
-            p.Message(" Precise coords: &b{0} {1} {2}",
+            p.Message(Locale.Get("entity.pos.precise_coords", p),
                       x, y, z);
 
-            p.Message("Yaw pitch degrees: &b{0} {1}",
+            p.Message(Locale.Get("entity.pos.yaw_pitch", p),
                       Orientation.PackedToDegrees(src.Rot.RotY),
                       Orientation.PackedToDegrees(src.Rot.HeadX));
         }

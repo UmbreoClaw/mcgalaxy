@@ -211,7 +211,7 @@ namespace MCGalaxy.Generator
         }
         
         public static void ListBiomes(Player p) {
-            p.Message("&HAvailable biomes: &f" + Biomes.Join(b => b.Key));
+            p.Message(Locale.Get("mapgen.available_biomes", p), Biomes.Join(b => b.Key));
         }
         
         public static Dictionary<string, MapGenBiome> Biomes = new Dictionary<string, MapGenBiome>()

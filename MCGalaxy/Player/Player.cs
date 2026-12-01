@@ -341,10 +341,10 @@ namespace MCGalaxy {
             if (IsConsole) return true;
             
             if (muted) { 
-                Message("Cannot {0} &Swhile muted", action); return false; 
+                Message(Locale.Get("player.cannot_while_muted", this), action); return false; 
             }
             if (Server.chatmod && !voice) { 
-                Message("Cannot {0} &Swhile chat moderation is on without &T/Voice&S", action); return false; 
+                Message(Locale.Get("player.cannot_while_chatmod", this), action); return false; 
             }
             if (Unverified) {
                 ExtraAuthenticator.Current.RequiresVerification(this, action);
@@ -403,10 +403,10 @@ namespace MCGalaxy {
             if (!(msg.CaselessEq(a) || msg.CaselessEq(b))) return false;
             
             if (p.voted) {
-                p.Message("&cYou have already voted!");
+                p.Message(Locale.Get("player.already_voted", p));
             } else {
                 totalVotes++;
-                p.Message("&aThanks for voting!");
+                p.Message(Locale.Get("player.thanks_for_voting", p));
                 p.voted = true;
             }
             return true;
@@ -474,9 +474,9 @@ namespace MCGalaxy {
                 
                 selIndex++;
                 if (selIndex == 1 && selTitle != null) {
-                    SendCpeMessage(CpeMessageType.BottomRight2, "Mark #1" + FormatSelectionMark(selMarks[0]));
+                    SendCpeMessage(CpeMessageType.BottomRight2, Locale.Get("player.sel.mark1", this) + FormatSelectionMark(selMarks[0]));
                 } else if (selIndex == 2 && selTitle != null) {
-                    SendCpeMessage(CpeMessageType.BottomRight1, "Mark #2" + FormatSelectionMark(selMarks[1]));
+                    SendCpeMessage(CpeMessageType.BottomRight1, Locale.Get("player.sel.mark2", this) + FormatSelectionMark(selMarks[1]));
                 }
                 if (selIndex != selMarks.Length) return;
                 
@@ -501,8 +501,8 @@ namespace MCGalaxy {
         
         void InitSelectionHUD() {
             SendCpeMessage(CpeMessageType.BottomRight3, selTitle);
-            SendCpeMessage(CpeMessageType.BottomRight2, "Mark #1: &S(Not yet set)");
-            string mark2Msg = selMarks.Length >= 2 ? "Mark #2: &S(Not yet set)" : "";
+            SendCpeMessage(CpeMessageType.BottomRight2, Locale.Get("player.sel.mark1_unset", this));
+            string mark2Msg = selMarks.Length >= 2 ? Locale.Get("player.sel.mark2_unset", this) : "";
             SendCpeMessage(CpeMessageType.BottomRight1, mark2Msg);
         }
         

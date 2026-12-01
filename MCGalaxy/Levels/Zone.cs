@@ -65,9 +65,9 @@ namespace MCGalaxy {
             lvl.Save(true);
             Logger.Log(LogType.UserActivity, "{0} on {1} in zone {2}", logMsg, lvl.name, cfg.Name);
 
-            chatMsg += " &Sin " + ColoredName;
+            chatMsg = string.Format(Locale.Get("level.zone.in", p), chatMsg, ColoredName);
             lvl.Message(Chat.LocalPrefix + chatMsg);
-            if (p.level != lvl) p.Message("{0} &Son {1} &Sby you", chatMsg, lvl.ColoredName);
+            if (p.level != lvl) p.Message(Locale.Get("level.zone.by_you", p), chatMsg, lvl.ColoredName);
         }
     }
     
