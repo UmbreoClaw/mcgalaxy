@@ -55,7 +55,11 @@ namespace MCGalaxy.Cli {
         
         static void SetCurrentDirectory() {
 #if !MCG_STANDALONE
-            string path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            // Single-file (standalone) builds report an empty Location; BaseDirectory still
+            //  points at the executable's folder, so server files stay next to the executable
+            string location = Assembly.GetExecutingAssembly().Location;
+            string path = String.IsNullOrEmpty(location) ? AppDomain.CurrentDomain.BaseDirectory
+                                                        : Path.GetDirectoryName(location);
             try {
                 Environment.CurrentDirectory = path;
             } catch {
@@ -77,7 +81,9 @@ namespace MCGalaxy.Cli {
             }
         	
 #if !MCG_STANDALONE
-            Server.RestartPath = Assembly.GetEntryAssembly().Location;
+            string entry = Assembly.GetEntryAssembly().Location;
+            // Single-file builds have no separate entry assembly file: restart the executable itself
+            Server.RestartPath = String.IsNullOrEmpty(entry) ? Server.GetRuntimeExePath() : entry;
 #endif
         }
         
